@@ -3,6 +3,7 @@ unit MainWindow;
 interface
 
 uses
+  Winapi.ShellAPI,
   System.SysUtils,
   System.Generics.Collections,
   RADWinUI.Forms,
@@ -97,6 +98,9 @@ type
     FIconShown: Boolean;
     FSnapshotsPending: Integer;
     FSnapshotError: string;
+    // The icon in the notification area, which stands in for a taskbar button
+    FTrayIcon: Boolean;
+    FTrayData: TNotifyIconData;
     function MakeBrush(AColor: Cardinal): TWinUISolidColorBrush;
     function TileBrush: TWinUISolidColorBrush;
     function Hwnd: THandle;
@@ -165,6 +169,8 @@ type
     function Action(AKind: Char; AIndex: Integer): TProc;
     function AddAppAction(const AApp: TShellApp): TProc;
     procedure Snapshot(const AFileName: string; AElement: TWinUIUIElement = nil);
+    procedure AddTrayIcon;
+    procedure ShowTrayMenu;
     procedure SmokeStep;
   protected
     function HandleMessage(AMsg: Cardinal; AWParam: NativeUInt; ALParam: NativeInt;
@@ -240,6 +246,14 @@ const
   EditGlyphText = #$E713;
   DoneGlyphText = #$E73E;
   SettingsRow = -1;
+  WM_TRAYICON = WM_APP + 1;
+  TrayOpen = 1;
+  TraySettings = 2;
+  TrayQuit = 3;
+
+var
+  // Explorer sends it to every window when the taskbar starts again
+  WM_TASKBARCREATED: Cardinal;
 
 function Vis(AVisible: Boolean): TWinUIVisibility;
 begin
@@ -270,6 +284,9 @@ begin
   inherited;
   // Only the notch takes the pointer, clicks next to it reach the windows below
   HitTestElement := Notch;
+  // A tool window gets no taskbar button, the tray icon stands in for it
+  SetWindowLongPtr(Hwnd, GWL_EXSTYLE, GetWindowLongPtr(Hwnd, GWL_EXSTYLE) or WS_EX_TOOLWINDOW);
+  AddTrayIcon;
   FTestMode := GetEnvironmentVariable('RADWINUI_TEST_MONITOR') <> '';
   FGreen := MakeBrush($FF3DDC84);
   FPurple := MakeBrush($FFA77BFF);
@@ -372,6 +389,9 @@ var
   View: TAgentView;
 begin
   FTimer.Free;
+  // The window is gone by now, FTrayData still names it
+  if FTrayIcon then
+    Shell_NotifyIcon(NIM_DELETE, @FTrayData);
   if FDetails <> nil then
   begin
     FDetails.OnClosed := nil;
@@ -1222,6 +1242,68 @@ begin
     WM_MOUSEACTIVATE:
       if FEditing or FPointerOverNote or FKeyboardOpen then
         Later(TakeKeyboard);
+    WM_TRAYICON:
+      case ALParam of
+        WM_LBUTTONUP:
+          ToggleKeyPressed(nil);
+        WM_RBUTTONUP:
+          ShowTrayMenu;
+      end;
+  else
+    if AMsg = WM_TASKBARCREATED then
+      AddTrayIcon;
+  end;
+end;
+
+{ Tray icon }
+
+procedure TMainWindow.AddTrayIcon;
+begin
+  FTrayData := Default(TNotifyIconData);
+  FTrayData.cbSize := SizeOf(FTrayData);
+  FTrayData.Wnd := Hwnd;
+  FTrayData.uID := 1;
+  FTrayData.uFlags := NIF_MESSAGE or NIF_ICON or NIF_TIP;
+  FTrayData.uCallbackMessage := WM_TRAYICON;
+  // The same icon the window has, the program's own or the RADWinUI logo
+  FTrayData.hIcon := HICON(SendMessage(Hwnd, WM_GETICON, ICON_SMALL, 0));
+  StrPLCopy(FTrayData.szTip, 'Notch', Length(FTrayData.szTip) - 1);
+  FTrayIcon := Shell_NotifyIcon(NIM_ADD, @FTrayData);
+end;
+
+procedure TMainWindow.ShowTrayMenu;
+var
+  Menu: HMENU;
+  Point: TPoint;
+  Command: Integer;
+begin
+  Menu := CreatePopupMenu;
+  try
+    AppendMenu(Menu, MF_STRING, TrayOpen, 'Open');
+    AppendMenu(Menu, MF_STRING, TraySettings, 'Settings');
+    AppendMenu(Menu, MF_SEPARATOR, 0, nil);
+    AppendMenu(Menu, MF_STRING, TrayQuit, 'Quit');
+    SetMenuDefaultItem(Menu, TrayOpen, 0);
+    GetCursorPos(Point);
+    // Without the foreground the menu would stay open after a click somewhere else
+    SetForegroundWindow(Hwnd);
+    Command := Integer(TrackPopupMenu(Menu, TPM_RETURNCMD or TPM_RIGHTBUTTON, Point.X, Point.Y, 0, Hwnd, nil));
+    PostMessage(Hwnd, WM_NULL, 0, 0);
+  finally
+    DestroyMenu(Menu);
+  end;
+  case Command of
+    TrayOpen:
+      if not Notch.IsExpanded then
+        ToggleKeyPressed(nil);
+    TraySettings:
+      begin
+        if not FEditing then
+          SetEditing(True);
+        SelectWidget(SettingsRow);
+      end;
+    TrayQuit:
+      Later(Close);
   end;
 end;
 
@@ -2286,6 +2368,8 @@ begin
           Check(WatchedAgents = [TAgentKind.ClaudeCode, TAgentKind.Codex], 'The agents widget does not watch both');
           Check(WidgetRow.Children.Count = 5, Format('%d tiles for 5 widgets', [WidgetRow.Children.Count]));
           Check(TFile.Exists(FSettings.FileName), 'The default settings were not saved');
+          Check(GetWindowLongPtr(Hwnd, GWL_EXSTYLE) and WS_EX_TOOLWINDOW <> 0, 'The window would get a taskbar button');
+          Check(FTrayIcon, 'The tray icon was not added');
           ToggleKeyPressed(nil);
         end;
       3:
@@ -2623,5 +2707,8 @@ begin
     end;
   end;
 end;
+
+initialization
+  WM_TASKBARCREATED := RegisterWindowMessage('TaskbarCreated');
 
 end.
