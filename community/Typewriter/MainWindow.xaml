@@ -1,0 +1,350 @@
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    x:Class="TMainWindow"
+    Title="Typewriter" Width="1100" Height="860" MinWidth="640" MinHeight="480"
+    WindowStartupLocation="CenterScreen" Backdrop="None" TitleBar="AppTitleBar">
+  <!-- A typewriter on a dark desk: a sheet in the platen, a carriage with a lamp
+       that lights the line being typed, and the sounds of the real machine.
+       The stage is drawn at a fixed size of 1100 x 760 and a Viewbox scales it
+       to the window, so every position inside it is in stage pixels. -->
+  <Grid x:Name="Root" Loaded="RootLoaded">
+    <Grid.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+          <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="DeskBrush" Color="#FF0C0C0E"/>
+            <SolidColorBrush x:Key="PaperBrush" Color="#FF77746E"/>
+            <SolidColorBrush x:Key="PaperEdgeBrush" Color="#FF8E8A82"/>
+            <SolidColorBrush x:Key="CardBrush" Color="#F21C1C1F"/>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#26FFFFFF"/>
+            <SolidColorBrush x:Key="StatusBrush" Color="#FF151517"/>
+            <SolidColorBrush x:Key="StatusBorderBrush" Color="#1FFFFFFF"/>
+            <SolidColorBrush x:Key="GripBrush" Color="#B3FFFFFF"/>
+            <Color x:Key="DeskColor">#FF0C0C0E</Color>
+            <Color x:Key="DeskClearColor">#000C0C0E</Color>
+            <x:Double x:Key="LampStrength">1</x:Double>
+          </ResourceDictionary>
+          <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="DeskBrush" Color="#FFD8D3C9"/>
+            <SolidColorBrush x:Key="PaperBrush" Color="#FFF4F1EA"/>
+            <SolidColorBrush x:Key="PaperEdgeBrush" Color="#FFFFFFFF"/>
+            <SolidColorBrush x:Key="CardBrush" Color="#F2FBFAF7"/>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#1F000000"/>
+            <SolidColorBrush x:Key="StatusBrush" Color="#FFE7E3DA"/>
+            <SolidColorBrush x:Key="StatusBorderBrush" Color="#1F000000"/>
+            <SolidColorBrush x:Key="GripBrush" Color="#99000000"/>
+            <Color x:Key="DeskColor">#FFD8D3C9</Color>
+            <Color x:Key="DeskClearColor">#00D8D3C9</Color>
+            <x:Double x:Key="LampStrength">0.45</x:Double>
+          </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+        <Style x:Key="PageButton" TargetType="Button">
+          <Setter Property="Width" Value="34"/>
+          <Setter Property="Height" Value="32"/>
+          <Setter Property="Padding" Value="0"/>
+          <Setter Property="CornerRadius" Value="16"/>
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="BorderThickness" Value="0"/>
+          <Setter Property="IsTabStop" Value="False"/>
+          <Setter Property="AllowFocusOnInteraction" Value="False"/>
+        </Style>
+        <Style x:Key="StatusText" TargetType="TextBlock">
+          <Setter Property="FontSize" Value="12"/>
+          <Setter Property="VerticalAlignment" Value="Center"/>
+          <Setter Property="Margin" Value="14,0"/>
+        </Style>
+        <Style x:Key="StatusLine" TargetType="Rectangle">
+          <Setter Property="Width" Value="1"/>
+          <Setter Property="Height" Value="16"/>
+          <Setter Property="VerticalAlignment" Value="Center"/>
+          <Setter Property="Fill" Value="{ThemeResource StatusBorderBrush}"/>
+        </Style>
+      </ResourceDictionary>
+    </Grid.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- The desk colour behind the title bar and the menu too -->
+    <Rectangle Grid.RowSpan="4" Fill="{ThemeResource DeskBrush}"/>
+
+    <TitleBar x:Name="AppTitleBar" Title="Typewriter" Subtitle="Untitled">
+      <TitleBar.IconSource>
+        <FontIconSource Glyph="&#xE765;"/>
+      </TitleBar.IconSource>
+    </TitleBar>
+
+    <MenuBar x:Name="AppMenu" Grid.Row="1">
+      <MenuBarItem Title="File">
+        <MenuFlyoutItem x:Name="MenuNew" Text="New" KeyboardAcceleratorTextOverride="Ctrl+N" Click="MenuNewClick"/>
+        <MenuFlyoutItem x:Name="MenuOpen" Text="Open..." KeyboardAcceleratorTextOverride="Ctrl+O" Click="MenuOpenClick"/>
+        <MenuFlyoutItem x:Name="MenuSave" Text="Save" KeyboardAcceleratorTextOverride="Ctrl+S" Click="MenuSaveClick"/>
+        <MenuFlyoutItem x:Name="MenuSaveAs" Text="Save as..." KeyboardAcceleratorTextOverride="Ctrl+Shift+S" Click="MenuSaveAsClick"/>
+        <MenuFlyoutSeparator/>
+        <MenuFlyoutItem x:Name="MenuExit" Text="Exit" Click="MenuExitClick"/>
+      </MenuBarItem>
+      <MenuBarItem Title="Edit">
+        <MenuFlyoutItem x:Name="MenuUndo" Text="Undo" KeyboardAcceleratorTextOverride="Ctrl+Z" Click="MenuUndoClick"/>
+        <MenuFlyoutItem x:Name="MenuRedo" Text="Redo" KeyboardAcceleratorTextOverride="Ctrl+Y" Click="MenuRedoClick"/>
+        <MenuFlyoutSeparator/>
+        <MenuFlyoutItem x:Name="MenuCut" Text="Cut" KeyboardAcceleratorTextOverride="Ctrl+X" Click="MenuCutClick"/>
+        <MenuFlyoutItem x:Name="MenuCopy" Text="Copy" KeyboardAcceleratorTextOverride="Ctrl+C" Click="MenuCopyClick"/>
+        <MenuFlyoutItem x:Name="MenuPaste" Text="Paste" KeyboardAcceleratorTextOverride="Ctrl+V" Click="MenuPasteClick"/>
+        <MenuFlyoutItem x:Name="MenuTypeClipboard" Text="Type the clipboard" KeyboardAcceleratorTextOverride="Ctrl+Shift+V" Click="MenuTypeClipboardClick"/>
+        <MenuFlyoutItem x:Name="MenuDelete" Text="Delete" KeyboardAcceleratorTextOverride="Del" Click="MenuDeleteClick"/>
+        <MenuFlyoutSeparator/>
+        <MenuFlyoutItem x:Name="MenuSelectAll" Text="Select all" KeyboardAcceleratorTextOverride="Ctrl+A" Click="MenuSelectAllClick"/>
+        <MenuFlyoutItem x:Name="MenuTimeDate" Text="Time and date" KeyboardAcceleratorTextOverride="F5" Click="MenuTimeDateClick"/>
+        <MenuFlyoutItem x:Name="MenuPageBreak" Text="New page" KeyboardAcceleratorTextOverride="Ctrl+Enter" Click="MenuPageBreakClick"/>
+      </MenuBarItem>
+      <MenuBarItem Title="View">
+        <MenuFlyoutSubItem Text="Theme">
+          <RadioMenuFlyoutItem x:Name="ThemeLight" Text="Light" GroupName="Theme" Click="ThemeLightClick"/>
+          <RadioMenuFlyoutItem x:Name="ThemeDark" Text="Dark" GroupName="Theme" Click="ThemeDarkClick"/>
+          <RadioMenuFlyoutItem x:Name="ThemeSystem" Text="Use system setting" GroupName="Theme" IsChecked="True" Click="ThemeSystemClick"/>
+        </MenuFlyoutSubItem>
+        <MenuFlyoutSubItem Text="Paper width">
+          <RadioMenuFlyoutItem x:Name="Width40" Text="40 letters a line" GroupName="Width" Click="Width40Click"/>
+          <RadioMenuFlyoutItem x:Name="Width54" Text="54 letters a line" GroupName="Width" IsChecked="True" Click="Width54Click"/>
+          <RadioMenuFlyoutItem x:Name="Width64" Text="64 letters a line" GroupName="Width" Click="Width64Click"/>
+          <RadioMenuFlyoutItem x:Name="Width72" Text="72 letters a line" GroupName="Width" Click="Width72Click"/>
+          <MenuFlyoutSeparator/>
+          <MenuFlyoutItem x:Name="MenuWider" Text="Wider" KeyboardAcceleratorTextOverride="Ctrl+Plus" Click="MenuWiderClick"/>
+          <MenuFlyoutItem x:Name="MenuNarrower" Text="Narrower" KeyboardAcceleratorTextOverride="Ctrl+Minus" Click="MenuNarrowerClick"/>
+        </MenuFlyoutSubItem>
+        <ToggleMenuFlyoutItem x:Name="MenuRightToLeft" Text="Right to left" KeyboardAcceleratorTextOverride="Right Ctrl+Right Shift" Click="MenuRightToLeftClick"/>
+        <MenuFlyoutSeparator/>
+        <MenuFlyoutItem x:Name="MenuPrevPage" Text="Previous page" KeyboardAcceleratorTextOverride="Ctrl+PgUp" Click="MenuPrevPageClick"/>
+        <MenuFlyoutItem x:Name="MenuNextPage" Text="Next page" KeyboardAcceleratorTextOverride="Ctrl+PgDn" Click="MenuNextPageClick"/>
+        <MenuFlyoutSeparator/>
+        <ToggleMenuFlyoutItem x:Name="MenuLamp" Text="Lamp" IsChecked="True" Click="MenuLampClick"/>
+        <ToggleMenuFlyoutItem x:Name="MenuStatusBar" Text="Status bar" IsChecked="True" Click="MenuStatusBarClick"/>
+      </MenuBarItem>
+      <MenuBarItem Title="Sound">
+        <ToggleMenuFlyoutItem x:Name="MenuSound" Text="Sound" IsChecked="True" KeyboardAcceleratorTextOverride="Ctrl+M" Click="MenuSoundClick"/>
+        <ToggleMenuFlyoutItem x:Name="MenuBell" Text="Margin bell" IsChecked="True" Click="MenuBellClick"/>
+        <MenuFlyoutSubItem Text="Volume">
+          <RadioMenuFlyoutItem x:Name="Volume25" Text="25 %" GroupName="Volume" Click="Volume25Click"/>
+          <RadioMenuFlyoutItem x:Name="Volume50" Text="50 %" GroupName="Volume" Click="Volume50Click"/>
+          <RadioMenuFlyoutItem x:Name="Volume80" Text="80 %" GroupName="Volume" IsChecked="True" Click="Volume80Click"/>
+          <RadioMenuFlyoutItem x:Name="Volume100" Text="100 %" GroupName="Volume" Click="Volume100Click"/>
+        </MenuFlyoutSubItem>
+      </MenuBarItem>
+    </MenuBar>
+
+    <Grid x:Name="DeskArea" Grid.Row="2">
+      <!-- Takes the keyboard for the whole desk. A text box is the one element
+           WinUI always lets hold the focus, and it brings every input method;
+           code moves what is typed into it onto the sheet at once. -->
+      <TextBox x:Name="Input" Width="1" Height="1" MinWidth="0" MinHeight="0" Padding="0" Opacity="0"
+               HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" AcceptsReturn="False"
+               PreviewKeyDown="InputPreviewKeyDown" PreviewKeyUp="InputPreviewKeyUp" TextChanged="InputTextChanged"
+               TextCompositionStarted="InputCompositionStarted" TextCompositionEnded="InputCompositionEnded"
+               AutomationProperties.Name="Typewriter sheet"/>
+
+      <Viewbox Stretch="Uniform">
+        <Grid x:Name="Stage" Width="1100" Height="760" Background="{ThemeResource DeskBrush}"
+              PointerPressed="StagePointerPressed" PointerMoved="StagePointerMoved"
+              PointerReleased="StagePointerReleased" PointerCaptureLost="StagePointerCaptureLost"
+              DoubleTapped="StageDoubleTapped" PointerWheelChanged="StagePointerWheelChanged">
+          <Grid.Clip>
+            <RectangleGeometry Rect="0,0,1100,760"/>
+          </Grid.Clip>
+          <Grid.ContextFlyout>
+            <MenuFlyout>
+              <MenuFlyoutItem x:Name="ContextCut" Text="Cut" KeyboardAcceleratorTextOverride="Ctrl+X" Click="MenuCutClick"/>
+              <MenuFlyoutItem x:Name="ContextCopy" Text="Copy" KeyboardAcceleratorTextOverride="Ctrl+C" Click="MenuCopyClick"/>
+              <MenuFlyoutItem x:Name="ContextPaste" Text="Paste" KeyboardAcceleratorTextOverride="Ctrl+V" Click="MenuPasteClick"/>
+              <MenuFlyoutSeparator/>
+              <MenuFlyoutItem x:Name="ContextSelectAll" Text="Select all" KeyboardAcceleratorTextOverride="Ctrl+A" Click="MenuSelectAllClick"/>
+            </MenuFlyout>
+          </Grid.ContextFlyout>
+
+          <Canvas>
+            <!-- The sheet: 230 blank above the first line, 28 per line. Code sets
+                 its width and slides it: sideways to stay centred, up a line at
+                 each return. -->
+            <Canvas x:Name="Sheet" Canvas.Top="336" Width="760" Height="2100">
+              <Border x:Name="Paper" Width="760" Height="2100" CornerRadius="16,16,0,0" Background="{ThemeResource PaperBrush}"
+                      BorderBrush="{ThemeResource PaperEdgeBrush}" BorderThickness="1,1,1,0" Opacity="0.98"/>
+
+              <!-- The lamp on the carriage. It lives on the sheet so the light ends at
+                   the paper's edges: code moves Lamp against the sheet to keep it level
+                   with the platen, and Beam along the line with the carriage. -->
+              <Canvas x:Name="Lamp" Canvas.Left="62" Canvas.Top="271" Opacity="{ThemeResource LampStrength}">
+               <Canvas x:Name="Beam">
+                <!-- The beam, painted by code into this Image (Typewriter.Lamp) -->
+                <Image x:Name="BeamImage" Canvas.Left="-380" Canvas.Top="-580" Width="760" Height="580" Stretch="Fill"/>
+                <Ellipse Canvas.Left="-170" Canvas.Top="-110" Width="340" Height="200">
+                  <Ellipse.Fill>
+                    <RadialGradientBrush>
+                      <GradientStop Color="#CCFFF4DC" Offset="0"/>
+                      <GradientStop Color="#55FFE8BE" Offset="0.45"/>
+                      <GradientStop Color="#00FFE2B0" Offset="1"/>
+                    </RadialGradientBrush>
+                  </Ellipse.Fill>
+                </Ellipse>
+               </Canvas>
+              </Canvas>
+
+              <!-- The selection and the caret, under the letters -->
+              <Grid x:Name="Marks" Canvas.Left="56" Canvas.Top="230" Width="660" Height="1700" IsHitTestVisible="False">
+                <Rectangle x:Name="CaretBar" Width="2" Height="24" Fill="#E6201E1C" HorizontalAlignment="Left"
+                           VerticalAlignment="Top"/>
+              </Grid>
+
+              <!-- The typed letters, one TextBlock each, 12 pixels a letter -->
+              <Grid x:Name="Ink" Canvas.Left="56" Canvas.Top="230" Width="660" Height="1700" IsHitTestVisible="False">
+                <TextBlock x:Name="Placeholder" Text="Start typing here." FontFamily="Courier New" FontSize="20"
+                           Foreground="#FF2A2826" Opacity="0.4" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+              </Grid>
+            </Canvas>
+
+            <!-- The edges of the paper: drag either one to make the sheet wider or narrower -->
+            <Border x:Name="GripLeft" Canvas.Top="380" Width="6" Height="120" CornerRadius="3"
+                    Background="{ThemeResource GripBrush}" Opacity="0.25" IsHitTestVisible="False"/>
+            <Border x:Name="GripRight" Canvas.Top="380" Width="6" Height="120" CornerRadius="3"
+                    Background="{ThemeResource GripBrush}" Opacity="0.25" IsHitTestVisible="False"/>
+
+            <!-- The dark sky above the sheet and the desk below the platen -->
+            <Rectangle Width="1100" Height="150" IsHitTestVisible="False">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="{ThemeResource DeskColor}" Offset="0"/>
+                  <GradientStop Color="{ThemeResource DeskClearColor}" Offset="1"/>
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle Canvas.Top="640" Width="1100" Height="120" IsHitTestVisible="False">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="{ThemeResource DeskClearColor}" Offset="0"/>
+                  <GradientStop Color="{ThemeResource DeskColor}" Offset="0.55"/>
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+
+            <!-- The platen rod across the machine, with its two collars -->
+            <Border Canvas.Top="600" Width="1100" Height="14" CornerRadius="7" IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#FF4A4A4E" Offset="0"/>
+                  <GradientStop Color="#FF1A1A1D" Offset="0.45"/>
+                  <GradientStop Color="#FF060607" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Border Canvas.Left="20" Canvas.Top="596" Width="12" Height="22" CornerRadius="3" Background="#FF141416"
+                    BorderBrush="#FF3A3A3E" BorderThickness="1" IsHitTestVisible="False"/>
+            <Border Canvas.Left="1068" Canvas.Top="596" Width="12" Height="22" CornerRadius="3" Background="#FF141416"
+                    BorderBrush="#FF3A3A3E" BorderThickness="1" IsHitTestVisible="False"/>
+
+            <!-- The carriage: the typebar guide that marks the next letter, and the
+                 lamp housing with its three lights -->
+            <Canvas x:Name="Head" Canvas.Left="22" Canvas.Top="566" IsHitTestVisible="False">
+              <Canvas x:Name="Typebar" Canvas.Left="31" Canvas.Top="0">
+                <Rectangle Width="18" Height="4" RadiusX="1" RadiusY="1" Fill="#FF111111"/>
+                <Rectangle Canvas.Left="7.5" Canvas.Top="3" Width="3" Height="20" Fill="#FF111111"/>
+                <Rectangle Canvas.Left="2" Canvas.Top="21" Width="14" Height="3" RadiusX="1" RadiusY="1" Fill="#FFC9A86A"/>
+              </Canvas>
+              <Border Canvas.Top="26" Width="80" Height="30" CornerRadius="15" BorderThickness="1"
+                      BorderBrush="#66FFFFFF">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#FFEDEAE4" Offset="0"/>
+                    <GradientStop Color="#FFC4C0B9" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel Orientation="Horizontal" Spacing="5" Margin="14,0,0,0" VerticalAlignment="Center">
+                  <Ellipse x:Name="StrikeLight" Width="7" Height="7" Fill="#FFFF9F2E"/>
+                  <Ellipse x:Name="PowerLight" Width="7" Height="7" Fill="#FFFF9F2E"/>
+                  <Ellipse x:Name="MarginLight" Width="7" Height="7" Fill="#FF2A2A2A"/>
+                </StackPanel>
+              </Border>
+            </Canvas>
+          </Canvas>
+        </Grid>
+      </Viewbox>
+
+      <!-- Shown while an edge of the paper is dragged -->
+      <Border x:Name="WidthBadge" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0"
+              Padding="14,6" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource CardBorderBrush}"
+              BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
+        <TextBlock x:Name="WidthBadgeText" Text="54 letters a line" FontSize="13"/>
+      </Border>
+
+      <!-- The pages: first, back, the page number, forward, last, and a new page -->
+      <Border x:Name="PageBar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14"
+              Padding="4" CornerRadius="20" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource CardBorderBrush}"
+              BorderThickness="1">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button x:Name="FirstPageButton" Style="{StaticResource PageButton}" Click="FirstPageButtonClick"
+                  AutomationProperties.Name="First page" ToolTipService.ToolTip="First page">
+            <FontIcon Glyph="&#xE892;" FontSize="12"/>
+          </Button>
+          <Button x:Name="PrevPageButton" Style="{StaticResource PageButton}" Click="PrevPageButtonClick"
+                  AutomationProperties.Name="Previous page" ToolTipService.ToolTip="Previous page (Ctrl+PgUp)">
+            <FontIcon Glyph="&#xE76B;" FontSize="12"/>
+          </Button>
+          <TextBlock x:Name="PageNumberText" Text="Page 1 of 1" FontSize="13" MinWidth="96" TextAlignment="Center"
+                     VerticalAlignment="Center"/>
+          <Button x:Name="NextPageButton" Style="{StaticResource PageButton}" Click="NextPageButtonClick"
+                  AutomationProperties.Name="Next page" ToolTipService.ToolTip="Next page (Ctrl+PgDn)">
+            <FontIcon Glyph="&#xE76C;" FontSize="12"/>
+          </Button>
+          <Button x:Name="LastPageButton" Style="{StaticResource PageButton}" Click="LastPageButtonClick"
+                  AutomationProperties.Name="Last page" ToolTipService.ToolTip="Last page">
+            <FontIcon Glyph="&#xE893;" FontSize="12"/>
+          </Button>
+          <Rectangle Style="{StaticResource StatusLine}" Margin="4,0"/>
+          <Button x:Name="NewPageButton" Style="{StaticResource PageButton}" Click="NewPageButtonClick"
+                  AutomationProperties.Name="New page" ToolTipService.ToolTip="New page (Ctrl+Enter)">
+            <FontIcon Glyph="&#xE710;" FontSize="12"/>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- The status bar, as in Notepad -->
+    <Border x:Name="StatusBar" Grid.Row="3" Height="32" Background="{ThemeResource StatusBrush}"
+            BorderBrush="{ThemeResource StatusBorderBrush}" BorderThickness="0,1,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="PositionText" Style="{StaticResource StatusText}" Text="Ln 1, Col 1" MinWidth="104"/>
+        <Rectangle Grid.Column="1" Style="{StaticResource StatusLine}"/>
+        <TextBlock x:Name="CountText" Grid.Column="2" Style="{StaticResource StatusText}" Text="0 characters"/>
+        <Rectangle Grid.Column="3" Style="{StaticResource StatusLine}"/>
+        <TextBlock x:Name="PageText" Grid.Column="4" Style="{StaticResource StatusText}" Text="Page 1 of 1"/>
+        <TextBlock x:Name="DirectionText" Grid.Column="6" Style="{StaticResource StatusText}" Text="Left to right"/>
+        <Rectangle Grid.Column="7" Style="{StaticResource StatusLine}"/>
+        <TextBlock x:Name="WidthText" Grid.Column="8" Style="{StaticResource StatusText}" Text="54 letters a line"/>
+        <Rectangle Grid.Column="9" Style="{StaticResource StatusLine}"/>
+        <TextBlock x:Name="SoundText" Grid.Column="10" Style="{StaticResource StatusText}" Text="Sound 80 %"/>
+        <Rectangle Grid.Column="11" Style="{StaticResource StatusLine}"/>
+        <TextBlock Grid.Column="12" Style="{StaticResource StatusText}" Text="UTF-8"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

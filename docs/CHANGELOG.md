@@ -4,6 +4,10 @@ All notable changes to RADWinUI.
 
 ## Unreleased
 
+- New sample Stride, a physiotherapy clinic app on frosted glass. It is in `RADWinUISamples.groupproj` and `Test-Samples.ps1`.
+
+- New community app Typewriter: a typewriter on a dark desk with a lamp on the carriage, letters that land with a little jitter and uneven ink, the bell before the margin, a carriage return that feeds the paper, the mouse wheel to read back, Ctrl+V to type the clipboard, and a new sheet. Its key strikes, space bar, return, bell and sheet change are made at run time by its own code and played by a small mixer, with no sound files. It is in `community\Community.groupproj`.
+
 - Four new Tool Palette categories with 26 controls written in Delphi (XAML prefix `rw:`), on a shared drawing base (`RADWinUI.DrawnControls`):
   - Text Fields (`RADWinUI.TextFields`): `TWinUIOtpCodeField` (one box per digit, a mint wave or a red shake on `Verify`), `TWinUICardNumberField` (groups in fours, folds to the last four as expiry and CVC slide in), `TWinUIStrengthMeterField` (four segments that fill with the strength), `TWinUIAutoGrowField` (grows a line at a time, Ctrl+Enter sends), `TWinUITagInputField` (words become chips) and `TWinUIGhostCompleteField` (the rest of a word faintly after the caret, Tab takes it). Each is a real text box underneath.
   - Swipe Actions (`RADWinUI.SwipeActions`): `TWinUISwipeCardStack` (tilting cards with LIKE and NOPE stamps), `TWinUIPinSwipeList` (swipe to pin, the row jumps to the top), `TWinUIPeekSwipeList` (a row peeks to hint at its action), `TWinUILiquidDeleteList` (a goo blob snaps off and pops), `TWinUISnoozeSwipeList` (a clock spins through the snooze times) and `TWinUIUndoSwipeList` (an Undo strip with a countdown).

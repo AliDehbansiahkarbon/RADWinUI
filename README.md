@@ -170,6 +170,7 @@ Open `samples\RADWinUISamples.groupproj`, Build All, and run:
 - **[Crew](docs/samples-Crew.md):** a team directory in a NavigationView: four pages, the person handed to the profile page as a parameter, a People page that keeps its search, a profile that asks before it is left with unsaved changes, and a person card user control used three times.
 - **[Tempo](docs/samples-Tempo.md):** a radio player with several windows: WinUI's TitleBar with a search box and a back button, a tool window, a modal dialog window with a result, a compact overlay mini player, full screen, and a window that opens where you left it.
 - **[Ember](docs/samples-Ember.md):** a coffee roastery's app that brings it all together: a dashboard, FireDAC orders in the data controls, a live roast curve, a compact overlay mini roaster, notifications you answer, and English, German and Persian. Ember_VCL puts the same orders on a VCL form, next to a WinUI card in a `TWinUIHost`.
+- **[Stride](docs/samples-Stride.md):** a physiotherapy clinic on frosted glass, with a day overview, a week schedule with booking, patient records with pain charts and treatment plans, insurer authorizations, an exercise library, billing and four colour scenes.
 - **[Customers_VCL](docs/samples-Customers_VCL.md):** a classic VCL screen whose details panel is WinUI in a `TWinUIHost`, bound two-way to the selected customer.
 - **[AppServicesDemo](docs/samples-AppServicesDemo.md):** one button for each dialog, picker, notification and activation service, with a log of every result, to try them one at a time.
 
@@ -180,6 +181,7 @@ Smaller samples (Counter, Greeter, ListDemo, Contacts, Profile) show one topic e
 Apps that people build with RADWinUI and share as source, with screenshots, are in [community](community/README.md). Build them with `community\Community.groupproj`.
 
 - **[Notch](community/Notch/README.md)** by Ali Dehbansiahkarbon: a desk companion that hangs from an edge of the screen as a black pill with the time and opens into a panel of widgets you pick: your apps, live Claude Code and Codex activity, remote desktops, the calendar, links, notes, the music playing on the PC and a focus timer. Ctrl+Alt+N, or a shortcut you pick, opens it.
+- **[Typewriter](community/Typewriter/README.md)** by Ali Dehbansiahkarbon: a typewriter on a dark desk. A lamp on the carriage lights the line you type, Enter returns the carriage and feeds the paper, and every key sounds like the real machine, with the bell before the margin. The sounds are made by its own code, with no sound files.
 
 Made something with RADWinUI? The [rules for sharing an app](community/README.md#share-your-app) explain how to send it in.
 

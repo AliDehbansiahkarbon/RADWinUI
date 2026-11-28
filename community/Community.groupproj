@@ -8,6 +8,9 @@
         <Projects Include="Notch\Notch.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="Typewriter\Typewriter.dproj">
+            <Dependencies/>
+        </Projects>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Default.Personality.12</Borland.Personality>
@@ -25,14 +28,23 @@
     <Target Name="Notch:Make">
         <MSBuild Projects="Notch\Notch.dproj" Targets="Make"/>
     </Target>
+    <Target Name="Typewriter">
+        <MSBuild Projects="Typewriter\Typewriter.dproj"/>
+    </Target>
+    <Target Name="Typewriter:Clean">
+        <MSBuild Projects="Typewriter\Typewriter.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Typewriter:Make">
+        <MSBuild Projects="Typewriter\Typewriter.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Build">
-        <CallTarget Targets="Notch"/>
+        <CallTarget Targets="Notch;Typewriter"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="Notch:Clean"/>
+        <CallTarget Targets="Notch:Clean;Typewriter:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="Notch:Make"/>
+        <CallTarget Targets="Notch:Make;Typewriter:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

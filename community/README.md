@@ -7,6 +7,7 @@ Apps that people built with RADWinUI and share as source. Each one lives in a fo
 | App | What it is | Author |
 | --- | --- | --- |
 | [Notch](Notch/README.md) | A desk companion that hangs from an edge of the screen: your apps, live AI agent activity, the calendar, notes, music and a focus timer in a notch that opens on hover or with Ctrl+Alt+N. | Ali Dehbansiahkarbon |
+| [Typewriter](Typewriter/README.md) | A typewriter on your desk: a sheet in the platen, a lamp on the carriage that lights the line you type, and the sounds of the real machine, made by its own code. | Ali Dehbansiahkarbon |
 
 Build them all with `community\Community.groupproj`, after `RADWinUI.groupproj` (or `RADWinUI32.groupproj` in the 32-bit IDE) has built `bin\XamlCodeGen.exe`.
 
