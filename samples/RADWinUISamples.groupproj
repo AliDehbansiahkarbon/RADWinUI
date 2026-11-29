@@ -63,6 +63,9 @@
         <Projects Include="Ember_VCL\Ember_VCL.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="Stride\Stride.dproj">
+            <Dependencies/>
+        </Projects>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Default.Personality.12</Borland.Personality>
@@ -251,14 +254,23 @@
     <Target Name="Ember_VCL:Make">
         <MSBuild Projects="Ember_VCL\Ember_VCL.dproj" Targets="Make"/>
     </Target>
+    <Target Name="Stride">
+        <MSBuild Projects="Stride\Stride.dproj"/>
+    </Target>
+    <Target Name="Stride:Clean">
+        <MSBuild Projects="Stride\Stride.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Stride:Make">
+        <MSBuild Projects="Stride\Stride.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Build">
-        <CallTarget Targets="Gallery;Luma;Haven;Lucent;TabBars;ActionButtons;AdvancedComponents;DataControls;Quill;AppServicesDemo;Crew;Tempo;Counter;Greeter;ListDemo;Contacts;Profile;Customers_VCL;Ember;Ember_VCL"/>
+        <CallTarget Targets="Gallery;Luma;Haven;Lucent;TabBars;ActionButtons;AdvancedComponents;DataControls;Quill;AppServicesDemo;Crew;Tempo;Counter;Greeter;ListDemo;Contacts;Profile;Customers_VCL;Ember;Ember_VCL;Stride"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="Gallery:Clean;Luma:Clean;Haven:Clean;Lucent:Clean;TabBars:Clean;ActionButtons:Clean;AdvancedComponents:Clean;DataControls:Clean;Quill:Clean;AppServicesDemo:Clean;Crew:Clean;Tempo:Clean;Counter:Clean;Greeter:Clean;ListDemo:Clean;Contacts:Clean;Profile:Clean;Customers_VCL:Clean;Ember:Clean;Ember_VCL:Clean"/>
+        <CallTarget Targets="Gallery:Clean;Luma:Clean;Haven:Clean;Lucent:Clean;TabBars:Clean;ActionButtons:Clean;AdvancedComponents:Clean;DataControls:Clean;Quill:Clean;AppServicesDemo:Clean;Crew:Clean;Tempo:Clean;Counter:Clean;Greeter:Clean;ListDemo:Clean;Contacts:Clean;Profile:Clean;Customers_VCL:Clean;Ember:Clean;Ember_VCL:Clean;Stride:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="Gallery:Make;Luma:Make;Haven:Make;Lucent:Make;TabBars:Make;ActionButtons:Make;AdvancedComponents:Make;DataControls:Make;Quill:Make;AppServicesDemo:Make;Crew:Make;Tempo:Make;Counter:Make;Greeter:Make;ListDemo:Make;Contacts:Make;Profile:Make;Customers_VCL:Make;Ember:Make;Ember_VCL:Make"/>
+        <CallTarget Targets="Gallery:Make;Luma:Make;Haven:Make;Lucent:Make;TabBars:Make;ActionButtons:Make;AdvancedComponents:Make;DataControls:Make;Quill:Make;AppServicesDemo:Make;Crew:Make;Tempo:Make;Counter:Make;Greeter:Make;ListDemo:Make;Contacts:Make;Profile:Make;Customers_VCL:Make;Ember:Make;Ember_VCL:Make;Stride:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

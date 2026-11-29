@@ -1,0 +1,403 @@
+<Page
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    x:Class="TBillingPage">
+  <!-- Billing: this month's totals, six months of revenue, who pays, and the
+       invoices. A click on an open invoice records the payment or sends a
+       reminder. -->
+  <Page.Resources>
+    <ResourceDictionary>
+      <!-- Stride's look. ClinicTheme.ApplyLook recolours these brushes for the theme
+           and the scene picked in Settings, and sets the strength of the glass. -->
+      <AcrylicBrush x:Key="GlassBrush" TintColor="#14161B" TintOpacity="0.42" TintLuminosityOpacity="0.38" FallbackColor="#E6181A20"/>
+      <AcrylicBrush x:Key="GlassStrongBrush" TintColor="#111318" TintOpacity="0.6" TintLuminosityOpacity="0.5" FallbackColor="#F2131519"/>
+      <LinearGradientBrush x:Key="GlassRimBrush" StartPoint="0,0" EndPoint="0.35,1">
+        <GradientStop Color="#52FFFFFF" Offset="0"/>
+        <GradientStop Color="#17FFFFFF" Offset="0.35"/>
+        <GradientStop Color="#08FFFFFF" Offset="0.7"/>
+        <GradientStop Color="#1FFFFFFF" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="InnerBrush" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="InnerRimBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="LineBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="TextBrush" Color="#F2FFFFFF"/>
+      <SolidColorBrush x:Key="MutedBrush" Color="#A6FFFFFF"/>
+      <SolidColorBrush x:Key="FaintBrush" Color="#66FFFFFF"/>
+      <!-- Ink: the neutral colour at a given strength, white in the dark theme and
+           near black in the light one -->
+      <SolidColorBrush x:Key="Ink0D" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="Ink14" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="Ink1A" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="Ink1F" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="Ink26" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="Ink33" Color="#33FFFFFF"/>
+      <SolidColorBrush x:Key="Ink73" Color="#73FFFFFF"/>
+      <SolidColorBrush x:Key="Ink80" Color="#80FFFFFF"/>
+      <SolidColorBrush x:Key="Ink8C" Color="#8CFFFFFF"/>
+      <SolidColorBrush x:Key="Ink99" Color="#99FFFFFF"/>
+      <SolidColorBrush x:Key="InkA6" Color="#A6FFFFFF"/>
+      <SolidColorBrush x:Key="InkCC" Color="#CCFFFFFF"/>
+      <SolidColorBrush x:Key="InkE6" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="InkF2" Color="#F2FFFFFF"/>
+      <!-- A booked slot in the schedule: nearly solid, so the now line passes under it -->
+      <SolidColorBrush x:Key="SlotBrush" Color="#E61C1E25"/>
+      <SolidColorBrush x:Key="Accent" Color="#F0443A"/>
+      <SolidColorBrush x:Key="AccentSoft" Color="#38F0443A"/>
+      <SolidColorBrush x:Key="AccentFaint" Color="#1CF0443A"/>
+      <SolidColorBrush x:Key="AccentLight" Color="#FF8A78"/>
+      <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF8A78" Offset="0"/>
+        <GradientStop Color="#F0443A" Offset="0.5"/>
+        <GradientStop Color="#B81E2B" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="BarBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F0443A" Offset="0"/>
+        <GradientStop Color="#B3B81E2B" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="HotBarBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0"/>
+        <GradientStop Color="#F0443A" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="RingBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF8A78" Offset="0"/>
+        <GradientStop Color="#F0443A" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="GoodBrush" Color="#4ADE9A"/>
+      <SolidColorBrush x:Key="GoodSoftBrush" Color="#244ADE9A"/>
+      <SolidColorBrush x:Key="WarnBrush" Color="#F5B84A"/>
+      <SolidColorBrush x:Key="WarnSoftBrush" Color="#24F5B84A"/>
+      <SolidColorBrush x:Key="InfoBrush" Color="#8CC2FF"/>
+      <SolidColorBrush x:Key="InfoSoftBrush" Color="#248CC2FF"/>
+      <SolidColorBrush x:Key="MutedSoftBrush" Color="#14FFFFFF"/>
+      <!-- The controls' own state brushes, in the scene's colour -->
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#F0443A"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF8A78"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#B81E2B"/>
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#33FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#4DFFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBackground" Color="#0FFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1CFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#0AFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#29FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F0443A"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF8A78"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#B81E2B"/>
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#F0443A"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FF8A78"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#B81E2B"/>
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#F0443A"/>
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FF8A78"/>
+      <SolidColorBrush x:Key="ToggleButtonBackground" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#F0443A"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#FF8A78"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#B81E2B"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#33FFFFFF"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2EF0443A"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#3DF0443A"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#24F0443A"/>
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#F0443A"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#0FFFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBackground" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#17FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#59000000"/>
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#2EFFFFFF"/>
+      <Style x:Key="Glass" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource GlassBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource GlassRimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="22"/>
+        <Setter Property="Padding" Value="22,20"/>
+      </Style>
+      <Style x:Key="Inner" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource InnerBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource InnerRimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="14,12"/>
+      </Style>
+      <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Label" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+      </Style>
+      <Style x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource FaintBrush}"/>
+      </Style>
+      <Style x:Key="Value" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Disc" TargetType="Border">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Background" Value="{StaticResource AccentSoft}"/>
+      </Style>
+      <Style x:Key="DiscIcon" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentLight}"/>
+      </Style>
+      <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Background" Value="{StaticResource AccentGradient}"/>
+      </Style>
+      <Style x:Key="AvatarText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="9,3"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="PillText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="Chip" TargetType="ToggleButton">
+        <Setter Property="Padding" Value="14,6"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="FontSize" Value="12"/>
+      </Style>
+      <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,9"/>
+      </Style>
+      <Style x:Key="Ghost" TargetType="Button">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,8"/>
+      </Style>
+      <Style x:Key="Round" TargetType="Button">
+        <Setter Property="Width" Value="38"/>
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="19"/>
+      </Style>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid RowSpacing="16" Padding="0,2,0,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <Grid x:Name="Header" ColumnSpacing="10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="2">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Billing"/>
+        <TextBlock x:Name="SummaryText" Style="{StaticResource Label}" FontSize="14" d:Text="November so far: 64 invoices"/>
+      </StackPanel>
+      <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource Ghost}" VerticalAlignment="Center" Click="ExportClick">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon Glyph="&#xEDE1;" FontSize="13"/>
+          <TextBlock Text="Export to CSV"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="0.8*"/>
+        <ColumnDefinition Width="1.6*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="16">
+        <Border x:Name="InvoicedCard" Grid.Column="0" Style="{StaticResource Glass}">
+          <StackPanel Spacing="8">
+            <Border Style="{StaticResource Disc}" HorizontalAlignment="Left"><FontIcon Style="{StaticResource DiscIcon}" Glyph="&#xE8C7;"/></Border>
+            <TextBlock Style="{StaticResource Label}" Text="Invoiced this month"/>
+            <TextBlock x:Name="InvoicedValue" Style="{StaticResource Value}" d:Text="$9,300"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="OpenCard" Grid.Column="0" Style="{StaticResource Glass}">
+          <StackPanel Spacing="8">
+            <Border Style="{StaticResource Disc}" HorizontalAlignment="Left"><FontIcon Style="{StaticResource DiscIcon}" Glyph="&#xE916;"/></Border>
+            <TextBlock Style="{StaticResource Label}" Text="Open, incl. overdue"/>
+            <TextBlock x:Name="OpenValue" Style="{StaticResource Value}" Foreground="{StaticResource AccentLight}" d:Text="$3,120"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <Border x:Name="MonthsCard" Grid.Column="1" Style="{StaticResource Glass}">
+        <Grid RowSpacing="12">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <Grid>
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="Revenue by month"/>
+              <TextBlock x:Name="MonthsHint" Style="{StaticResource Caption}" d:Text="Six months, $51,240"/>
+            </StackPanel>
+            <Border Style="{StaticResource Pill}" Background="{StaticResource GoodSoftBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="10,4">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon Glyph="&#xE8E5;" FontSize="11" Foreground="{StaticResource GoodBrush}"/>
+                <TextBlock x:Name="GrowthText" Style="{StaticResource PillText}" Foreground="{StaticResource GoodBrush}" d:Text="+18% since June"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Grid Grid.Row="1" Height="196" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal0" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.0k"/>
+                <Border x:Name="MBar0" Width="46" Height="60" CornerRadius="10,10,5,5" Background="{StaticResource BarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay0" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal1" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.1k"/>
+                <Border x:Name="MBar1" Width="46" Height="76" CornerRadius="10,10,5,5" Background="{StaticResource BarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay1" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal2" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.2k"/>
+                <Border x:Name="MBar2" Width="46" Height="92" CornerRadius="10,10,5,5" Background="{StaticResource BarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay2" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+              <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal3" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.3k"/>
+                <Border x:Name="MBar3" Width="46" Height="108" CornerRadius="10,10,5,5" Background="{StaticResource BarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay3" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+              <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal4" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.4k"/>
+                <Border x:Name="MBar4" Width="46" Height="124" CornerRadius="10,10,5,5" Background="{StaticResource BarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay4" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+              <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Spacing="6">
+                <TextBlock x:Name="MVal5" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="$8.5k"/>
+                <Border x:Name="MBar5" Width="46" Height="140" CornerRadius="10,10,5,5" Background="{StaticResource HotBarBrush}" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="MDay5" Style="{StaticResource Caption}" HorizontalAlignment="Center" d:Text="Jun"/>
+              </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+      <Border x:Name="PayersCard" Grid.Column="2" Style="{StaticResource Glass}">
+        <StackPanel Spacing="10">
+          <TextBlock Style="{StaticResource CardTitle}" Text="Who pays"/>
+          <TextBlock Style="{StaticResource Caption}" Text="This month, by payer"/>
+          <ItemsControl x:Name="PayerList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="TShareRow">
+                <StackPanel Spacing="6" Padding="0,7">
+                  <Grid>
+                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource InkE6}"/>
+                    <TextBlock Text="{Binding ValueText}" FontWeight="SemiBold" Foreground="{StaticResource InkF2}" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <ProgressBar Value="{Binding Share}" Maximum="100" Foreground="{StaticResource Accent}" Background="{StaticResource Ink14}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border x:Name="ListCard" Grid.Row="2" Style="{StaticResource Glass}" Padding="14,14,14,8">
+      <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid Padding="6,0">
+          <TextBlock Style="{StaticResource CardTitle}" Text="Invoices" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <ToggleButton x:Name="Filter0" Style="{StaticResource Chip}" Tag="all" Click="FilterClick" Content="All"/>
+            <ToggleButton x:Name="Filter1" Style="{StaticResource Chip}" Tag="pending" Click="FilterClick" Content="Pending"/>
+            <ToggleButton x:Name="Filter2" Style="{StaticResource Chip}" Tag="overdue" Click="FilterClick" Content="Overdue"/>
+            <ToggleButton x:Name="Filter3" Style="{StaticResource Chip}" Tag="paid" Click="FilterClick" Content="Paid"/>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" Padding="18,4,18,0" ColumnSpacing="14">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.8*"/>
+            <ColumnDefinition Width="1.7*"/>
+            <ColumnDefinition Width="1.3*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="0.8*"/>
+            <ColumnDefinition Width="100"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Style="{StaticResource Caption}" Text="PATIENT" CharacterSpacing="80"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="TREATMENT" CharacterSpacing="80"/>
+          <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="PAYER" CharacterSpacing="80"/>
+          <TextBlock Grid.Column="3" Style="{StaticResource Caption}" Text="DATE" CharacterSpacing="80"/>
+          <TextBlock Grid.Column="4" Style="{StaticResource Caption}" Text="AMOUNT" CharacterSpacing="80" HorizontalAlignment="Right"/>
+          <TextBlock Grid.Column="5" Style="{StaticResource Caption}" Text="STATUS" CharacterSpacing="80"/>
+        </Grid>
+        <ListView x:Name="InvoiceList" Grid.Row="2" SelectionMode="None" IsItemClickEnabled="True" ItemClick="InvoiceClick" AutomationProperties.Name="Invoices">
+          <ListView.ItemTemplate>
+            <DataTemplate x:DataType="TInvoice">
+              <Grid ColumnSpacing="14" Padding="4,9">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1.8*"/>
+                  <ColumnDefinition Width="1.7*"/>
+                  <ColumnDefinition Width="1.3*"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="0.8*"/>
+                  <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding PatientName}" FontWeight="SemiBold" Foreground="{StaticResource InkF2}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding NumberText}" FontSize="12" Foreground="{StaticResource Ink73}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding What}" VerticalAlignment="Center" Foreground="{StaticResource InkCC}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="2" Text="{Binding Payer}" VerticalAlignment="Center" Foreground="{StaticResource InkCC}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="3" Text="{Binding DateText}" VerticalAlignment="Center" Foreground="{StaticResource InkA6}"/>
+                <TextBlock Grid.Column="4" Text="{Binding AmountText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource InkF2}"/>
+                <Grid Grid.Column="5" VerticalAlignment="Center">
+                  <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Left" Background="{StaticResource GoodSoftBrush}" Visibility="{Binding IsPaid, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GoodBrush}"/>
+                  </Border>
+                  <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Left" Background="{StaticResource WarnSoftBrush}" Visibility="{Binding IsPending, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}"/>
+                  </Border>
+                  <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Left" Background="{StaticResource AccentSoft}" Visibility="{Binding IsOverdue, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentLight}"/>
+                  </Border>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+        </ListView>
+      </Grid>
+    </Border>
+  </Grid>
+</Page>

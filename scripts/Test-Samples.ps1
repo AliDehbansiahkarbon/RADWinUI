@@ -472,6 +472,13 @@ $Results = @(
     Expect-Name $Win 'BadgeTitle' 'Batch #42 is ready'
     Write-Host "  [ok] the batch drops and the pane footer says so"
   }
+  Test-Sample 'Stride' {
+    param($Win)
+    # The glass sidebar with the clinic's name and its pages
+    $null = Get-Named $Win 'PHYSIO CLINIC'
+    foreach ($Page in 'Overview', 'Schedule', 'Patients', 'Authorizations', 'Exercises') { $null = Get-Named $Win $Page }
+    Write-Host "  [ok] the sidebar lists the clinic's pages"
+  }
   Test-Sample 'Ember_VCL' -VclForm 'TOrdersForm' {
     param($Win)
     # The WinUI order card inside the VCL form follows the VCL grid's dataset
