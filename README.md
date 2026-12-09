@@ -250,7 +250,24 @@ More in [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md#troubleshooting).
       <a href="https://youtu.be/qU1OHQKxSKM"><img src="https://img.youtube.com/vi/qU1OHQKxSKM/maxresdefault.jpg" alt="RADWinUI Data Controls" width="100%" /></a><br />
       <b>Data Controls</b> <sub>0:52</sub>
     </td>
-    <td width="33%"></td>
+    <td align="center" width="33%" valign="top">
+      <a href="https://youtu.be/8Kc36rnRa8s"><img src="https://img.youtube.com/vi/8Kc36rnRa8s/maxresdefault.jpg" alt="RADWinUI Create XAML with AI" width="100%" /></a><br />
+      <b>Create XAML with AI</b> <sub>0:31</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%" valign="top">
+      <a href="https://youtu.be/Ef1FaOuDe0w"><img src="https://img.youtube.com/vi/Ef1FaOuDe0w/maxresdefault.jpg" alt="RADWinUI AI Suggestions" width="100%" /></a><br />
+      <b>AI Suggestions</b> <sub>0:31</sub>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <a href="https://youtu.be/J0cyBahnYFo"><img src="https://img.youtube.com/vi/J0cyBahnYFo/maxresdefault.jpg" alt="RADWinUI Hot Reload" width="100%" /></a><br />
+      <b>Hot Reload</b> <sub>0:32</sub>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <a href="https://youtu.be/yY-KALYKqJk"><img src="https://img.youtube.com/vi/yY-KALYKqJk/maxresdefault.jpg" alt="RADWinUI New Project" width="100%" /></a><br />
+      <b>New Project</b> <sub>0:42</sub>
+    </td>
   </tr>
 </table>
 
