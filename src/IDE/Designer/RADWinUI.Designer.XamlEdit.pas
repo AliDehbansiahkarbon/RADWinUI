@@ -34,6 +34,19 @@ type
     Line, Column, Left, Top: Integer;
   end;
 
+  /// <summary>
+  ///   A burst of Ctrl+Arrow keys on a multi-selection. Its first key (MOVEMULTI) is written over the
+  ///   source as it is, which becomes the burst's base. Later keys (NUDGEMULTI) name the elements by
+  ///   their start tags in the base, so they are written over the base, and the result replaces the
+  ///   source: the burst's edits never take anything else back.
+  /// </summary>
+  TXamlNudgeBurst = record
+    Base, Text: string; // the source when the burst began, and as its last key left it
+    At: Cardinal;       // when that key came
+    /// <summary>ASource after AEvent at ANow (ms): what replaces it. Raises EXamlEdit as ApplyDesignerEvent.</summary>
+    function Next(const ASource, AEvent: string; ANow: Cardinal): string;
+  end;
+
   TXamlElement = record
     Tag, Name: string;
     ParentIndex, Line, Column, Start, Stop, TagEnd: Integer;
@@ -1427,6 +1440,19 @@ begin
       if (Move.Line = Position.Line) and (Move.Column = Position.Column) and
         CanNudgeElement(Result, Move.Line, Move.Column) then
         Result := NudgeElement(Result, Move.Line, Move.Column, Move.Left, Move.Top);
+end;
+
+function TXamlNudgeBurst.Next(const ASource, AEvent: string; ANow: Cardinal): string;
+begin
+  if AEvent.StartsWith('NUDGEMULTI ') and (Text <> '') and (ASource = Text) and (ANow - At < 1500) then
+    Result := ApplyDesignerEvent(Base, AEvent)
+  else
+  begin
+    Result := ApplyDesignerEvent(ASource, AEvent);
+    Base := ASource;
+  end;
+  Text := Result;
+  At := ANow;
 end;
 
 function SlashShortCut(AVkScan: SmallInt): Word;

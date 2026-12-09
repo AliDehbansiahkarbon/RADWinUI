@@ -426,10 +426,8 @@ type
     FContextProperty: string; // the property Edit Text... or Edit Items... of the shown menu edits
     FSplitView: Boolean;      // Split View started the docked preview next to the XAML code
     FPreviewFocused: Boolean; // the Split View designer had the keyboard focus at the last tick
-    FNudgeBase, FNudgeText: string; // the XAML before and after the current burst of keyboard moves
-    FNudgeLine, FNudgeColumn: Integer;
+    FNudges: TXamlNudgeBurst; // the current burst of keyboard moves of a multi-selection
     FMulti: TArray<TDesignerSelection>; // a multi-selection (Ctrl+click, marquee, Ctrl+A), FSelection is its first
-    FNudgeAt: Cardinal;
     procedure WatchWindow(const APath: string);
     procedure SyncStructure;
     procedure SelectInStructure(ALine, AColumn: Integer);
@@ -3294,7 +3292,7 @@ end;
 procedure TPreviewCommand.PromptAnswer(const AAnswer, AError: string);
 var
   Request: TXamlAIRequest;
-  Block, Unknown: string;
+  Block, Unknown, Repairs: string;
   Ghost: TXamlGhost;
 begin
   Request := FPromptRequest;
@@ -3314,7 +3312,10 @@ begin
     FPromptBox.ShowError('The answer had no XAML. Describe it differently and press Enter.');
     Exit;
   end;
-  // The same checks as the suggestions: known elements, their case corrected
+  // Known mistakes put right first, then the same checks as the suggestions: known elements, their case corrected
+  Block := RepairXamlAnswer(Block, XamlVocabulary(Request.FFile, Request.FXaml), Repairs);
+  if Repairs <> '' then
+    Log('Create XAML with AI: repaired the answer: ' + Repairs);
   if not CorrectXamlSuggestion('', 0, Block, XamlVocabulary(Request.FFile, Request.FXaml), Ghost, Unknown) then
   begin
     Log('Create XAML with AI: the answer was not applied, unknown ' + Unknown);
@@ -4201,9 +4202,8 @@ begin
           NudgeMulti(Xaml)
         else if Xaml.StartsWith('MOVEMULTI ') then
         begin
-          // A drag of the multi-selection: the same moves, one undo step of its own
-          FNudgeText := '';
-          NudgeMulti('NUDGEMULTI ' + Xaml.Substring(Length('MOVEMULTI ')));
+          // A drag of the multi-selection, or the first key of a Ctrl+Arrow burst
+          NudgeMulti(Xaml);
         end
         else if Xaml.StartsWith('MULTI ') then
         begin
@@ -4574,14 +4574,14 @@ begin
   end;
 end;
 
-/// NUDGE <line> <column> <left> <top>, a Ctrl+Arrow move. The moves of one burst (one element,
-/// less than 1.5 s apart, nothing else edited) are one undo step: each takes back the previous one.
+/// NUDGE <line> <column> <left> <top>, a Ctrl+Arrow move, one edit of the source. No editor Undo:
+/// with the editor's Group undo it also took back the edits before (controls just dropped from the
+/// Tool Palette), and those were lost when its Redo did not bring all of them back.
 procedure TPreviewCommand.NudgeSelection(const AEvent: string);
 var
   Parts: TArray<string>;
   Line, Column, Left, Top: Integer;
   Xaml: string;
-  Buffer: IOTAEditBuffer;
 begin
   Parts := AEvent.Split([' ']);
   if Length(Parts) <> 5 then Exit;
@@ -4592,28 +4592,7 @@ begin
   try
     Xaml := SourceText(FXamlPath);
     if not CanNudgeElement(Xaml, Line, Column) then Exit;
-    if (Xaml = FNudgeText) and (Line = FNudgeLine) and (Column = FNudgeColumn) and
-      (GetTickCount - FNudgeAt < 1500) then
-    begin
-      Buffer := XamlBuffer;
-      if (Buffer <> nil) and Buffer.Undo then
-        if SourceText(FXamlPath) = FNudgeBase then
-          Xaml := FNudgeBase
-        else
-        begin
-          Buffer.Redo; // not the move it should have taken back: this one becomes its own step
-          FNudgeBase := Xaml;
-        end
-      else
-        FNudgeBase := Xaml;
-    end
-    else
-      FNudgeBase := Xaml;
-    FNudgeText := NudgeElement(Xaml, Line, Column, Left, Top);
-    ApplyText(FXamlPath, Xaml, FNudgeText);
-    FNudgeLine := Line;
-    FNudgeColumn := Column;
-    FNudgeAt := GetTickCount;
+    ApplyText(FXamlPath, Xaml, NudgeElement(Xaml, Line, Column, Left, Top));
     FInspectorDirty := True;
   except
     on E: Exception do Log('designer move: ' + E.Message);
@@ -4640,50 +4619,16 @@ begin
       end;
 end;
 
-/// NUDGEMULTI <line> <column> <left> <top>;...: Ctrl+Arrow on a multi-selection, one change. The moves
-/// of one burst are one undo step, as for one element.
+/// NUDGEMULTI <line> <column> <left> <top>;...: Ctrl+Arrow on a multi-selection, one edit of the
+/// source per key (TXamlNudgeBurst). The burst's first key comes as MOVEMULTI, as a drag does, and
+/// every key names the elements by their start tags in the XAML the burst began with.
 procedure TPreviewCommand.NudgeMulti(const AEvent: string);
 var
-  Part, Xaml: string;
-  Parts: TArray<string>;
-  Moves: TArray<TXamlNudge>;
-  Move: TXamlNudge;
-  Buffer: IOTAEditBuffer;
+  Xaml: string;
 begin
-  Moves := nil;
-  for Part in AEvent.Substring(Length('NUDGEMULTI ')).Split([';']) do
-  begin
-    Parts := Part.Split([' ']);
-    if Length(Parts) <> 4 then Continue;
-    Move.Line := StrToIntDef(Parts[0], 0);
-    Move.Column := StrToIntDef(Parts[1], 0);
-    Move.Left := StrToIntDef(Parts[2], 0);
-    Move.Top := StrToIntDef(Parts[3], 0);
-    Moves := Moves + [Move];
-  end;
-  if Moves = nil then Exit;
   try
     Xaml := SourceText(FXamlPath);
-    if (Xaml = FNudgeText) and (FNudgeLine = -1) and (GetTickCount - FNudgeAt < 1500) then
-    begin
-      Buffer := XamlBuffer;
-      if (Buffer <> nil) and Buffer.Undo then
-        if SourceText(FXamlPath) = FNudgeBase then
-          Xaml := FNudgeBase
-        else
-        begin
-          Buffer.Redo; // not the move it should have taken back: this one becomes its own step
-          FNudgeBase := Xaml;
-        end
-      else
-        FNudgeBase := Xaml;
-    end
-    else
-      FNudgeBase := Xaml;
-    FNudgeText := NudgeElements(Xaml, Moves);
-    ApplyText(FXamlPath, Xaml, FNudgeText);
-    FNudgeLine := -1; // a multi move
-    FNudgeAt := GetTickCount;
+    ApplyText(FXamlPath, Xaml, FNudges.Next(Xaml, AEvent, GetTickCount));
     FInspectorDirty := True;
   except
     on E: Exception do Log('designer move: ' + E.Message);
@@ -5196,6 +5141,49 @@ begin
     end, Instances, Selection.Line, Selection.Column);
 end;
 
+/// The dock site named AName in AControl or its children, nil when there is none.
+function FindDockSite(AControl: TWinControl; const AName: string): TWinControl;
+var
+  I: Integer;
+begin
+  if AControl.DockSite and SameText(AControl.Name, AName) then
+    Exit(AControl);
+  for I := 0 to AControl.ControlCount - 1 do
+    if AControl.Controls[I] is TWinControl then
+    begin
+      Result := FindDockSite(TWinControl(AControl.Controls[I]), AName);
+      if Result <> nil then
+        Exit;
+    end;
+  Result := nil;
+end;
+
+/// Docks AForm in the right dock panel of the editor window, half its width.
+procedure DockBesideEditor(AForm: TCustomForm);
+var
+  Window: INTAEditWindow;
+  Site: TWinControl;
+begin
+  Window := (BorlandIDEServices as INTAEditorServices).TopEditWindow;
+  if (Window = nil) or (Window.Form = nil) then
+  begin
+    Log('Split View: no editor window to dock the preview in');
+    Exit;
+  end;
+  // The IDE's own name for the editor window's right dock site, as its desktop files store it
+  Site := FindDockSite(Window.Form, 'DockRightPanel');
+  if Site = nil then
+  begin
+    Log('Split View: the editor window has no right dock panel');
+    Exit;
+  end;
+  AForm.LRDockWidth := Max(320, Window.Form.ClientWidth div 2);
+  AForm.ManualDock(Site, nil, alClient);
+  if Site.Width < AForm.LRDockWidth div 2 then
+    Site.Width := AForm.LRDockWidth;
+  Log('Split View: docked the preview in ' + Site.Name);
+end;
+
 function TPreviewCommand.ShowPreviewDock: Boolean;
 begin
   if FPreviewDockForm = nil then
@@ -5206,7 +5194,13 @@ begin
   end;
   Result := (FPreviewDockForm <> nil) and (FPreviewSurface <> nil);
   if Result then
-    FPreviewDockForm.Show
+  begin
+    // Split View puts the designer beside the code. A desktop that never had the panel docked
+    // (a fresh or reset layout) creates it floating: dock it right of the editor.
+    if FSplitView and FPreviewDockForm.Floating then
+      DockBesideEditor(FPreviewDockForm);
+    FPreviewDockForm.Show;
+  end
   else
     ThemedMessageDlg('RADWinUI Docked Preview could not create its IDE panel.', mtError, [mbOK]);
 end;

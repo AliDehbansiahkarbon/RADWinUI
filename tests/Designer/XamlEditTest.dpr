@@ -13,6 +13,7 @@ program XamlEditTest;
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   RADWinUI.Designer.XamlEdit in '..\..\src\IDE\Designer\RADWinUI.Designer.XamlEdit.pas',
   RADWinUI.Designer.Palette in '..\..\src\IDE\Designer\RADWinUI.Designer.Palette.pas',
@@ -50,11 +51,135 @@ const
     '    <Button>Plain</Button>' + NL +                                     // line 6
     '</StackPanel>';
 
+  // A multi-selection with multi-line start tags: a move adds attribute lines and shifts the tags below
+  NudgeXaml =
+    '<Grid>' + NL +
+    '    <Button x:Name="A"' + NL +
+    '            Content="a"/>' + NL +
+    '    <Button x:Name="B"' + NL +
+    '            Content="b"/>' + NL +
+    '    <Canvas x:Name="Board">' + NL +
+    '        <Border x:Name="C"' + NL +
+    '                Width="20"/>' + NL +
+    '        <Border x:Name="D"' + NL +
+    '                Width="20"/>' + NL +
+    '    </Canvas>' + NL +
+    '</Grid>';
+
+/// A Ctrl+Arrow burst as the preview sends it: every key names the elements by their start tags in
+/// AXaml, the XAML the burst began with, and the IDE writes each key over AXaml again.
+procedure CheckNudgeBurst(const AXaml: string; AKeys: Integer);
+const
+  Names: array[0..3] of string = ('A', 'B', 'C', 'D');
+var
+  Elements: TArray<TXamlElement>;
+  Element: TXamlElement;
+  Text, Event, Name, Value: string;
+  Key, Count: Integer;
+  Right: Boolean;
+begin
+  Text := AXaml;
+  Right := True;
+  for Key := 1 to AKeys do
+  begin
+    Event := '';
+    for Element in XamlElements(AXaml) do
+      if MatchStr(Element.Name, Names) then
+        Event := Event + IfThen(Event <> '', ';') + Format('%d %d %d %d', [Element.Line, Element.Column, Key, 2 * Key]);
+    Text := ApplyDesignerEvent(AXaml, IfThen(Key = 1, 'MOVEMULTI ', 'NUDGEMULTI ') + Event);
+  end;
+  Elements := XamlElements(Text);
+  Check(Length(Elements) = Length(XamlElements(AXaml)), 'a burst of keys keeps every element');
+  for Name in Names do
+  begin
+    Count := 0;
+    for Element in Elements do
+      if Element.Name = Name then
+      begin
+        Inc(Count);
+        if Name < 'C' then
+          Right := Right and GetAttribute(Text, Element.Line, Element.Column, 'Margin', Value) and
+            (Value = Format('%d,%d,0,0', [AKeys, 2 * AKeys]))
+        else
+          Right := Right and GetAttribute(Text, Element.Line, Element.Column, 'Canvas.Left', Value) and
+            (Value = IntToStr(AKeys)) and
+            GetAttribute(Text, Element.Line, Element.Column, 'Canvas.Top', Value) and (Value = IntToStr(2 * AKeys));
+      end;
+    Right := Right and (Count = 1);
+  end;
+  Check(Right, Format('after %d keys every element is once in the XAML, at the offset of the last key', [AKeys]));
+end;
+
+/// A new window, controls dropped from the Tool Palette, then Ctrl+Arrow bursts the way the IDE
+/// writes them (TXamlNudgeBurst): every dropped control is still there after each key.
+procedure CheckDropsThenNudges;
+var
+  Source, Start, Event: string;
+  Burst: TXamlNudgeBurst;
+  Element: TXamlElement;
+  Key, Count, Burst2: Integer;
+  Kept: Boolean;
+
+  function Moves(const AFrom: string; AKey: Integer): string;
+  var
+    E: TXamlElement;
+  begin
+    Result := '';
+    for E in XamlElements(AFrom) do
+      if E.Name <> '' then
+        Result := Result + IfThen(Result <> '', ';') + Format('%d %d %d %d', [E.Line, E.Column, 10 + AKey, 20 + AKey]);
+  end;
+
+begin
+  Source := '<Grid>' + NL + '</Grid>';
+  Source := ApplyDesignerEvent(Source, 'INSERTAT Button 1 1 Grid 0 0 12 8');
+  Source := ApplyDesignerEvent(Source, 'INSERTAT TextBlock 1 1 Grid 0 0 12 60');
+  Source := ApplyDesignerEvent(Source, 'INSERTAT CheckBox 1 1 Grid 0 0 12 120');
+  Count := Length(XamlElements(Source));
+  Burst := Default(TXamlNudgeBurst);
+  Kept := True;
+  for Burst2 := 1 to 3 do
+  begin
+    Start := Source; // the start tags of the burst's first XAML name the elements for all its keys
+    for Key := 1 to 12 do
+    begin
+      Source := Burst.Next(Source, IfThen(Key = 1, 'MOVEMULTI ', 'NUDGEMULTI ') + Moves(Start, Key),
+        Burst2 * 2000 + Key * 50);
+      Kept := Kept and (Length(XamlElements(Source)) = Count);
+    end;
+    // A control dropped between two bursts stays too
+    if Burst2 = 1 then
+    begin
+      Source := ApplyDesignerEvent(Source, 'INSERTAT ToggleSwitch 1 1 Grid 0 0 12 180');
+      Count := Length(XamlElements(Source));
+    end;
+  end;
+  Check(Kept, 'Ctrl+Arrow bursts after Tool Palette drops keep every dropped control');
+  Kept := True;
+  for Element in XamlElements(Source) do
+    if Element.Name <> '' then
+      Kept := Kept and GetAttribute(Source, Element.Line, Element.Column, 'Margin', Event) and (Event = '22,32,0,0');
+  Check(Kept, 'and every one is at the last key''s place');
+  // An edit in the middle of a burst: the next key goes over the source as it is, the edit stays
+  Burst := Default(TXamlNudgeBurst);
+  Source := Burst.Next(Source, 'MOVEMULTI ' + Moves(Source, 1), 100);
+  Source := ApplyDesignerEvent(Source, 'INSERTAT Slider 1 1 Grid 0 0 12 240');
+  Count := Length(XamlElements(Source));
+  try
+    Source := Burst.Next(Source, 'NUDGEMULTI ' + Moves(Source, 2), 150);
+  except
+    on EXamlEdit do; // start tags that no longer fit are refused, nothing is lost
+  end;
+  Check((Length(XamlElements(Source)) = Count) and Source.Contains('<Slider'),
+    'a control dropped during a burst is not taken back by its next key');
+end;
+
 var
   Value: string;
   Raised: Boolean;
   Entry: TPaletteEntry;
   Guide: TSnapGuide;
+  Elements: TArray<TXamlElement>;
 begin
   if (ParamCount = 6) and (ParamStr(1) = 'set') then
   begin
@@ -134,6 +259,14 @@ begin
       Raised := True;
   end;
   Check(Raised, 'a MOVEMULTI with a missing field is refused');
+  // Quick repeated Ctrl+Arrow on a multi-selection
+  CheckDropsThenNudges;
+  CheckNudgeBurst(NudgeXaml, 1);
+  CheckNudgeBurst(NudgeXaml, 40);
+  // The start tags of a moved XAML do not fit the XAML it came from: the reason a burst keeps the first ones
+  Value := ApplyDesignerEvent(NudgeXaml, 'MOVEMULTI 2 5 1 0;4 5 1 0');
+  Elements := XamlElements(Value);
+  Check((Elements[2].Name = 'B') and (Elements[2].Line <> 4), 'a move shifts the start tags below it');
   Same(CopyElement(Xaml, 4, 5), '<Button x:Name="IncrementButton"' + NL +
     '            Content="Increment"/>', 'copy keeps the selected element text');
   Value := PasteElement(Xaml, 4, 5, CopyElement(Xaml, 4, 5));

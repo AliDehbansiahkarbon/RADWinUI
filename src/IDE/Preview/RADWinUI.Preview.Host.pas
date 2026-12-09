@@ -48,9 +48,11 @@ unit RADWinUI.Preview.Host;
   that adds the children of the panel under the press it touches, Ctrl+A selects
   the children of the selected element's panel (or of the window's content).
   MULTI <SELECTED fields>;<SELECTED fields>;... reports them, the first is the
-  primary one. Ctrl+Arrow moves them all: NUDGEMULTI <line> <column> <left>
-  <top>;... and so does a drag that starts on one of them, by the pointer's offset
-  (each in its own Grid or Canvas): MOVEMULTI with the same fields. Delete, Copy and Cut act on them in the IDE.
+  primary one. Ctrl+Arrow moves them all (each in its own Grid or Canvas):
+  MOVEMULTI <line> <column> <left> <top>;... for the first key of a burst, then
+  NUDGEMULTI with the same start tags for the keys that follow. A drag that starts
+  on one of them moves them all by the pointer's offset: MOVEMULTI. Delete, Copy
+  and Cut act on them in the IDE.
 
   Ctrl+Arrow moves the selected child of a Grid or Canvas by 1 DIP, with Shift
   by 8: NUDGE <line> <column> <left> <top>, its new place in the parent (the
@@ -125,6 +127,7 @@ type
     FCtrlPress: Boolean;            // the press had Ctrl: a toggle, or a marquee once it moves
     FMarqueeOn: Boolean;
     FNudges: TDictionary<string, TPoint>; // multi nudge: each element's place sent last ...
+    FNudgeFrom: TDictionary<string, string>; // ... its start tag when the burst began ...
     FNudgesAt: Cardinal;                  // ... and when
     FInserts: TArray<Integer>;
     // x:Uid -> ' Text="..."' attributes from the default Resources.resw beside the XAML
@@ -856,6 +859,7 @@ begin
   FExtra := TList<string>.Create;
   FExtraBoxes := TList<IUIElement>.Create;
   FNudges := TDictionary<string, TPoint>.Create;
+  FNudgeFrom := TDictionary<string, string>.Create;
   FTitleBars := TDictionary<string, string>.Create;
   FUidTexts := TDictionary<string, string>.Create;
   FAdornerTimer := TWinUITimer.Create;
@@ -872,6 +876,8 @@ begin
   FHoverTimer := TWinUITimer.Create;
   FHoverTimer.Interval := 600; // about the VCL designer's hint pause
   FHoverTimer.OnTimer := ShowHover;
+  // Modifiers come from GetKeyState: their state when this key message was queued. GetAsyncKeyState
+  // reads them now, and a key released right after the arrow would already read as up.
   (TWinUIObject.IntfOf(FShell, IUIElement) as IUIElement).add_PreviewKeyDown(TKeyEventHandler.Create(
     procedure(ASender: IInspectable; AArgs: IKeyRoutedEventArgs)
     var
@@ -879,14 +885,14 @@ begin
       At: RADWinUI.Abi.Point;
     begin
       HideHover;
-      if (Ord(AArgs.Key) = VK_F9) and (GetAsyncKeyState(VK_MENU) >= 0) then
+      if (Ord(AArgs.Key) = VK_F9) and (GetKeyState(VK_MENU) >= 0) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
-          if GetAsyncKeyState(VK_SHIFT) < 0 then
+          if GetKeyState(VK_SHIFT) < 0 then
           begin
-            if GetAsyncKeyState(VK_CONTROL) < 0 then Queue('RUNNODEBUG') else Queue('BUILD');
+            if GetKeyState(VK_CONTROL) < 0 then Queue('RUNNODEBUG') else Queue('BUILD');
           end
-          else if GetAsyncKeyState(VK_CONTROL) < 0 then Queue('COMPILE') else Queue('RUN');
+          else if GetKeyState(VK_CONTROL) < 0 then Queue('COMPILE') else Queue('RUN');
         AArgs.Handled := True;
         Exit;
       end;
@@ -898,22 +904,22 @@ begin
       end;
       // Ctrl+Alt+Space: the IDE's Create XAML with AI bar. The designer has the keyboard, and
       // Alt combinations are not passed on as shortcuts below.
-      if (Ord(AArgs.Key) = VK_SPACE) and (GetAsyncKeyState(VK_CONTROL) < 0) and (GetAsyncKeyState(VK_MENU) < 0) and
-        (GetAsyncKeyState(VK_SHIFT) >= 0) then
+      if (Ord(AArgs.Key) = VK_SPACE) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) < 0) and
+        (GetKeyState(VK_SHIFT) >= 0) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
           Queue('XAMLPROMPT');
         AArgs.Handled := True;
         Exit;
       end;
-      if (Ord(AArgs.Key) = VK_DELETE) and (GetAsyncKeyState(VK_CONTROL) >= 0) and (FSelected <> '') then
+      if (Ord(AArgs.Key) = VK_DELETE) and (GetKeyState(VK_CONTROL) >= 0) and (FSelected <> '') then
       begin
         Queue('DELETEKEY');
         AArgs.Handled := True;
         Exit;
       end;
-      if (Ord(AArgs.Key) = VK_ESCAPE) and (FSelected <> '') and (GetAsyncKeyState(VK_CONTROL) >= 0) and
-        (GetAsyncKeyState(VK_SHIFT) >= 0) and (GetAsyncKeyState(VK_MENU) >= 0) then
+      if (Ord(AArgs.Key) = VK_ESCAPE) and (FSelected <> '') and (GetKeyState(VK_CONTROL) >= 0) and
+        (GetKeyState(VK_SHIFT) >= 0) and (GetKeyState(VK_MENU) >= 0) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
           Queue('SELECTPARENT');
@@ -921,8 +927,8 @@ begin
         Exit;
       end;
       // The context menu from the keyboard, at the selected element
-      if ((Ord(AArgs.Key) = VK_APPS) or ((Ord(AArgs.Key) = VK_F10) and (GetAsyncKeyState(VK_SHIFT) < 0))) and
-        (GetAsyncKeyState(VK_CONTROL) >= 0) and (GetAsyncKeyState(VK_MENU) >= 0) then
+      if ((Ord(AArgs.Key) = VK_APPS) or ((Ord(AArgs.Key) = VK_F10) and (GetKeyState(VK_SHIFT) < 0))) and
+        (GetKeyState(VK_CONTROL) >= 0) and (GetKeyState(VK_MENU) >= 0) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
         begin
@@ -936,8 +942,8 @@ begin
         Exit;
       end;
       // Ctrl+A: the children of the selected element's panel, or of the window's content
-      if (AArgs.Key = RADWinUI.Abi.VirtualKey.A) and (GetAsyncKeyState(VK_CONTROL) < 0) and
-        (GetAsyncKeyState(VK_MENU) >= 0) and (GetAsyncKeyState(VK_SHIFT) >= 0) then
+      if (AArgs.Key = RADWinUI.Abi.VirtualKey.A) and (GetKeyState(VK_CONTROL) < 0) and
+        (GetKeyState(VK_MENU) >= 0) and (GetKeyState(VK_SHIFT) >= 0) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
           Queue(SelectAllChildren);
@@ -945,10 +951,10 @@ begin
         Exit;
       end;
       // Ctrl+Arrow moves the selected element, before the arrows could go to the IDE
-      if (GetAsyncKeyState(VK_CONTROL) < 0) and (GetAsyncKeyState(VK_MENU) >= 0) and
+      if (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) and
         (Ord(AArgs.Key) in [VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN]) then
       begin
-        Key := IfThen(GetAsyncKeyState(VK_SHIFT) < 0, 8, 1);
+        Key := IfThen(GetKeyState(VK_SHIFT) < 0, 8, 1);
         if FExtra.Count > 0 then
         begin
           case Ord(AArgs.Key) of
@@ -969,7 +975,7 @@ begin
         AArgs.Handled := True;
         Exit;
       end;
-      if GetAsyncKeyState(VK_CONTROL) < 0 then
+      if GetKeyState(VK_CONTROL) < 0 then
       begin
         AArgs.Handled := True;
         if AArgs.Key = RADWinUI.Abi.VirtualKey.C then
@@ -980,7 +986,7 @@ begin
           Queue('PASTE')
         else if AArgs.Key = RADWinUI.Abi.VirtualKey.Z then
         begin
-          if GetAsyncKeyState(VK_SHIFT) < 0 then Queue('REDO') else Queue('UNDO');
+          if GetKeyState(VK_SHIFT) < 0 then Queue('REDO') else Queue('UNDO');
         end
         else if AArgs.Key = RADWinUI.Abi.VirtualKey.Y then
           Queue('REDO')
@@ -990,14 +996,14 @@ begin
       end;
       // Any other Ctrl combination or F1..F11 runs the IDE action bound to it, Ctrl+S saves
       Key := Ord(AArgs.Key);
-      if (GetAsyncKeyState(VK_MENU) >= 0) and
+      if (GetKeyState(VK_MENU) >= 0) and
         not (Key in [VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN]) and
-        ((GetAsyncKeyState(VK_CONTROL) < 0) or ((Key >= VK_F1) and (Key <= VK_F11))) then
+        ((GetKeyState(VK_CONTROL) < 0) or ((Key >= VK_F1) and (Key <= VK_F11))) then
       begin
         if not AArgs.KeyStatus.WasKeyDown then
         begin
-          if GetAsyncKeyState(VK_SHIFT) < 0 then Inc(Key, $2000);
-          if GetAsyncKeyState(VK_CONTROL) < 0 then Inc(Key, $4000);
+          if GetKeyState(VK_SHIFT) < 0 then Inc(Key, $2000);
+          if GetKeyState(VK_CONTROL) < 0 then Inc(Key, $4000);
           Queue('SHORTCUT ' + IntToStr(Key));
         end;
         AArgs.Handled := True;
@@ -1396,6 +1402,7 @@ begin
   FExtra.Free;
   FExtraBoxes.Free;
   FNudges.Free;
+  FNudgeFrom.Free;
   FTitleBars.Free;
   FUidTexts.Free;
   inherited;
@@ -2182,11 +2189,25 @@ begin
   if (FSelected = '') or (FRoot = nil) then
     Exit;
   // Repeated keys build on the places sent last: the preview shows a move once the IDE has written it
-  Fresh := ARestart or (GetTickCount - FNudgesAt >= 1000);
-  if Fresh then
-    FNudges.Clear;
-  FNudgesAt := GetTickCount;
   Keys := [FSelected] + FExtra.ToArray;
+  Fresh := ARestart or (GetTickCount - FNudgesAt >= 1000);
+  for Key in Keys do
+    Fresh := Fresh or (FElements.ContainsKey(Key) and not FNudgeFrom.ContainsKey(Key));
+  if Fresh then
+  begin
+    FNudges.Clear;
+    FNudgeFrom.Clear;
+    // The whole burst names each element by its start tag in the XAML the burst began with. The
+    // IDE writes every key of a burst over that XAML, while the preview may or may not have
+    // reloaded the previous key's XAML, whose new attribute lines move the start tags below.
+    for Key in Keys do
+      if FElements.ContainsKey(Key) then
+      begin
+        Parts := FElements[Key].Split([' ']);
+        FNudgeFrom.Add(Key, Parts[0] + ' ' + Parts[1]);
+      end;
+  end;
+  FNudgesAt := GetTickCount;
   Result := '';
   for Key in Keys do
   begin
@@ -2213,15 +2234,18 @@ begin
     end;
     Place.Offset(ADX, ADY);
     FNudges.AddOrSetValue(Key, Place);
-    Parts := FElements[Key].Split([' ']);
+    if not FNudgeFrom.ContainsKey(Key) then
+      Continue;
     if Result <> '' then
       Result := Result + ';';
-    Result := Result + Format('%s %s %d %d', [Parts[0], Parts[1], Place.X, Place.Y]);
+    Result := Result + Format('%s %d %d', [FNudgeFrom[Key], Place.X, Place.Y]);
   end;
   if Result = '' then
     Result := 'NONE'
+  else if Fresh then
+    Result := 'MOVEMULTI ' + Result // the first key of a burst: its own undo step, over the XAML as it is
   else
-    Result := 'NUDGEMULTI ' + Result;
+    Result := 'NUDGEMULTI ' + Result; // a later key: the IDE takes back the burst's step and writes it anew
 end;
 
 function TPreviewWindow.Command(const AMessage: string): string;

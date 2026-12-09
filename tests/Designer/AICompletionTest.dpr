@@ -239,6 +239,17 @@ begin
     Check(not CorrectXamlSuggestion('', 0, '<Button content2="x"/>', Vocabulary, Ghost, Reason) and
       (Reason = 'content2 on <Button>'), 'and the unknown attribute (' + Reason + ')');
 
+    // A vision answer with a Grid shorthand and a shape property on a Border
+    Text := RepairXamlAnswer('<Grid ColumnDefinitions="*,*">'#10'  <Border Stroke="Red" StrokeThickness="1"/>'#10 +
+      '  <Rectangle Stroke="Red"/>'#10'</Grid>', Vocabulary, Reason);
+    Check(Text = '<Grid>'#10'    <Grid.ColumnDefinitions>'#10'        <ColumnDefinition Width="*"/>'#10 +
+      '        <ColumnDefinition Width="*"/>'#10'    </Grid.ColumnDefinitions>'#10 +
+      '  <Border BorderBrush="Red" BorderThickness="1"/>'#10'  <Rectangle Stroke="Red"/>'#10'</Grid>',
+      'ColumnDefinitions shorthand is written out, Border Stroke becomes BorderBrush, a Rectangle keeps it');
+    Text := RepairXamlAnswer('<Border Stroke="Red" BorderBrush="Blue"/>', Vocabulary, Reason);
+    Check(Text = '<Border BorderBrush="Blue"/>', 'a Stroke beside a BorderBrush is dropped');
+    Check((RepairXamlAnswer('<Button Content="x"/>', Vocabulary, Reason) = '<Button Content="x"/>') and (Reason = ''),
+      'valid XAML is left alone');
     // What Ali saw: typed "<butt", the answer "<button Content="Button"/>"
     Check(Replay('<StackPanel>'#13#10'    <butt|'#13#10'</StackPanel>', '<button Content="Button"/>') =
       '<StackPanel>'#13#10'    <Button Content="Button"/>'#13#10'</StackPanel>', '"<butt" + Tab writes <Button>, typed part corrected');

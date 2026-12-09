@@ -187,6 +187,13 @@ function CorrectXamlSuggestion(const AXaml: string; ACursor: Integer; const ASug
 function CorrectXamlSuggestion(const AXaml: string; ACursor: Integer; const ASuggestion: string;
   const AVocabulary: IXamlVocabulary; out AGhost: TXamlGhost; out AUnknown: string): Boolean; overload;
 
+/// <summary>AAnswer with the mistakes models often make in WinUI XAML put right: a Grid's
+/// ColumnDefinitions="*,Auto" or RowDefinitions shorthand (other XAML dialects have it, WinUI
+/// does not) written out as Grid.ColumnDefinitions, and Stroke, StrokeThickness or Fill (shape
+/// properties) on an element that is no shape turned into its BorderBrush, BorderThickness or
+/// Background, or dropped when it has none. ARepairs lists what changed, '' when nothing did.</summary>
+function RepairXamlAnswer(const AAnswer: string; const AVocabulary: IXamlVocabulary; out ARepairs: string): string;
+
 /// <summary>Whether AAnswer is a whole new version of AXaml, not a block to place: its root
 /// element and x:Class are the file's.</summary>
 function IsWholeXamlFile(const AXaml, AAnswer: string): Boolean;
@@ -201,6 +208,7 @@ implementation
 
 uses
   System.Math,
+  System.StrUtils,
   System.IOUtils,
   System.Hash,
   System.RegularExpressions,
@@ -833,6 +841,86 @@ begin
   AGhost.TypedFix := Copy(Fragment, 1, Length(Typed));
   AGhost.Text := Copy(Fragment, Length(Typed) + 1, MaxInt);
   Result := AGhost.Text <> '';
+end;
+
+function RepairXamlAnswer(const AAnswer: string; const AVocabulary: IXamlVocabulary; out ARepairs: string): string;
+const
+  ShapeMembers: array[0..2] of string = ('Stroke', 'StrokeThickness', 'Fill');
+  BorderMembers: array[0..2] of string = ('BorderBrush', 'BorderThickness', 'Background');
+var
+  Tags, Attributes: TMatchCollection;
+  Tag, Attribute: TMatch;
+  I, J: Integer;
+  Name, Attrs, Close, Kept, Added, NL, Indent, Track, Size, Member: string;
+
+  procedure Note(const AText: string);
+  begin
+    if ARepairs <> '' then
+      ARepairs := ARepairs + ', ';
+    ARepairs := ARepairs + AText;
+  end;
+
+begin
+  Result := AAnswer;
+  ARepairs := '';
+  NL := IfThen(AAnswer.Contains(#13#10), #13#10, #10);
+  // Start tags from the last one, so the positions of those before stay
+  Tags := TRegEx.Matches(Result, '<([A-Za-z_][\w.:]*)((?:\s+[\w.:]+\s*=\s*(?:"[^"]*"|''[^'']*''))*)(\s*/?>)');
+  for I := Tags.Count - 1 downto 0 do
+  begin
+    Tag := Tags[I];
+    Name := Tag.Groups[1].Value;
+    if Name.Contains(':') or Name.Contains('.') or (AVocabulary.ExactTag(Name) <> Name) then
+      Continue; // property elements, prefixed and unknown controls: nothing is known of their members
+    Attrs := Tag.Groups[2].Value;
+    Close := Tag.Groups[3].Value;
+    Kept := '';
+    Added := '';
+    Indent := TRegEx.Match(Copy(Result, Result.LastIndexOf(#10, Tag.Index - 1) + 2, MaxInt), '^[ ]*').Value;
+    Attributes := TRegEx.Matches(Attrs, '(\s+)([\w.:]+)(\s*=\s*)("[^"]*"|''[^'']*'')');
+    for Attribute in Attributes do
+    begin
+      Member := Attribute.Groups[2].Value;
+      if (Name = 'Grid') and ((Member = 'ColumnDefinitions') or (Member = 'RowDefinitions')) then
+      begin
+        Size := IfThen(Member = 'ColumnDefinitions', 'Width', 'Height');
+        Added := Added + NL + Indent + '    <Grid.' + Member + '>';
+        for Track in Attribute.Groups[4].Value.DeQuotedString(Attribute.Groups[4].Value[1]).Split([',']) do
+          Added := Added + NL + Indent + '        <' + IfThen(Member = 'ColumnDefinitions', 'ColumnDefinition',
+            'RowDefinition') + ' ' + Size + '="' + Track.Trim + '"/>';
+        Added := Added + NL + Indent + '    </Grid.' + Member + '>';
+        Note(Member + '="' + Attribute.Groups[4].Value.DeQuotedString(Attribute.Groups[4].Value[1]) +
+          '" on <Grid> written out');
+        Continue;
+      end;
+      J := IndexStr(Member, ShapeMembers);
+      if (J >= 0) and (AVocabulary.ExactAttribute(Name, Member) = '') then
+      begin
+        if (AVocabulary.ExactAttribute(Name, BorderMembers[J]) <> '') and
+          not TRegEx.IsMatch(Attrs, '\s' + BorderMembers[J] + '\s*=') then
+        begin
+          Kept := Kept + Attribute.Groups[1].Value + BorderMembers[J] + Attribute.Groups[3].Value +
+            Attribute.Groups[4].Value;
+          Note(Member + ' on <' + Name + '> as ' + BorderMembers[J]);
+        end
+        else
+          Note(Member + ' on <' + Name + '> dropped');
+        Continue;
+      end;
+      Kept := Kept + Attribute.Value;
+    end;
+    if (Kept = Attrs) and (Added = '') then
+      Continue;
+    if Added <> '' then
+      if Close.Trim = '/>' then
+        Added := '>' + Added + NL + Indent + '</' + Name + '>'
+      else
+        Added := Close + Added
+    else
+      Added := Close;
+    Result := Copy(Result, 1, Tag.Index - 1) + '<' + Name + Kept + Added +
+      Copy(Result, Tag.Index + Tag.Length, MaxInt);
+  end;
 end;
 
 function IsWholeXamlFile(const AXaml, AAnswer: string): Boolean;
