@@ -151,381 +151,384 @@
     </Ellipse>
 
     <ScrollViewer>
-      <Grid Padding="40,40,40,28" RowSpacing="24" MaxWidth="1300">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <!-- Title and the controls that change every bar at once -->
-        <Grid ColumnSpacing="24">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Spacing="6" VerticalAlignment="Center">
-            <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
-              <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Tab Bars"/>
-            </Border>
-            <TextBlock Text="Six tab bars, ready to drop in" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
-            <TextBlock Text="Set Items in the Object Inspector, point Pages at your views, and the bar does the rest. Tap any tab." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
-          </StackPanel>
-          <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="26">
-              <StackPanel Spacing="8">
-                <TextBlock Style="{StaticResource Caption}" Text="ACCENT"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="VioletSwatch" Style="{StaticResource Swatch}" Click="VioletClick" ToolTipService.ToolTip="Violet to cyan" AutomationProperties.Name="Violet">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6C55FF" Offset="0"/><GradientStop Color="#3CC8FF" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="SunsetSwatch" Style="{StaticResource Swatch}" Click="SunsetClick" ToolTipService.ToolTip="Sunset" AutomationProperties.Name="Sunset">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5F6D" Offset="0"/><GradientStop Color="#FFC371" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="MintSwatch" Style="{StaticResource Swatch}" Click="MintClick" ToolTipService.ToolTip="Mint" AutomationProperties.Name="Mint">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#11B98E" Offset="0"/><GradientStop Color="#7CF29A" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="AuroraSwatch" Style="{StaticResource Swatch}" Click="AuroraClick" ToolTipService.ToolTip="Aurora" AutomationProperties.Name="Aurora">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A23CF5" Offset="0"/><GradientStop Color="#FF6CAB" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                </StackPanel>
-              </StackPanel>
-              <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Style="{StaticResource Caption}" Text="SPEED"/>
-                  <TextBlock x:Name="SpeedText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="500 ms"/>
-                </StackPanel>
-                <Slider x:Name="SpeedSlider" Width="150" Minimum="200" Maximum="1500" StepFrequency="50" Value="500"
-                        ValueChanged="SpeedChanged" AutomationProperties.Name="Speed"/>
-              </StackPanel>
-              <StackPanel Spacing="2">
-                <TextBlock Style="{StaticResource Caption}" Text="LABELS"/>
-                <ToggleSwitch x:Name="LabelsSwitch" OnContent="" OffContent="" MinWidth="0" Toggled="LabelsToggled" AutomationProperties.Name="Labels"/>
-              </StackPanel>
-              <StackPanel Spacing="2">
-                <TextBlock Style="{StaticResource Caption}" Text="TOUR"/>
-                <ToggleSwitch x:Name="TourSwitch" OnContent="" OffContent="" MinWidth="0" Toggled="TourToggled" AutomationProperties.Name="Tour"/>
-              </StackPanel>
-              <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
-                  <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
-                                Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
-                  <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
-                          ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
-                </StackPanel>
-              </StackPanel>
-            </StackPanel>
-          </Border>
-        </Grid>
-
-        <!-- The six bars, each on a card of its own -->
-        <Grid Grid.Row="1" ColumnSpacing="20" RowSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
-            <ColumnDefinition/>
-            <ColumnDefinition/>
-          </Grid.ColumnDefinitions>
+      <!-- The plain Grid keeps the MaxWidth panel centered: as the direct child of a ScrollViewer it is placed off center -->
+      <Grid>
+        <Grid Padding="40,40,40,28" RowSpacing="24" MaxWidth="1300">
           <Grid.RowDefinitions>
-            <RowDefinition/>
-            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
 
-          <!-- 1. Sliding Pill -->
-          <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Sliding Pill"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUISlidingPillTabBar"/>
+          <!-- Title and the controls that change every bar at once -->
+          <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Tab Bars"/>
+              </Border>
+              <TextBlock Text="Six tab bars, ready to drop in" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
+              <TextBlock Text="Set Items in the Object Inspector, point Pages at your views, and the bar does the rest. Tap any tab." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="26">
+                <StackPanel Spacing="8">
+                  <TextBlock Style="{StaticResource Caption}" Text="ACCENT"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="VioletSwatch" Style="{StaticResource Swatch}" Click="VioletClick" ToolTipService.ToolTip="Violet to cyan" AutomationProperties.Name="Violet">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6C55FF" Offset="0"/><GradientStop Color="#3CC8FF" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="SunsetSwatch" Style="{StaticResource Swatch}" Click="SunsetClick" ToolTipService.ToolTip="Sunset" AutomationProperties.Name="Sunset">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5F6D" Offset="0"/><GradientStop Color="#FFC371" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="MintSwatch" Style="{StaticResource Swatch}" Click="MintClick" ToolTipService.ToolTip="Mint" AutomationProperties.Name="Mint">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#11B98E" Offset="0"/><GradientStop Color="#7CF29A" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="AuroraSwatch" Style="{StaticResource Swatch}" Click="AuroraClick" ToolTipService.ToolTip="Aurora" AutomationProperties.Name="Aurora">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A23CF5" Offset="0"/><GradientStop Color="#FF6CAB" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                  </StackPanel>
                 </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Social"/>
-                </Border>
-              </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="PillHome" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE80F;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Good morning"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Three new posts since yesterday"/>
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource Caption}" Text="SPEED"/>
+                    <TextBlock x:Name="SpeedText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="500 ms"/>
+                  </StackPanel>
+                  <Slider x:Name="SpeedSlider" Width="150" Minimum="200" Maximum="1500" StepFrequency="50" Value="500"
+                          ValueChanged="SpeedChanged" AutomationProperties.Name="Speed"/>
                 </StackPanel>
-                <StackPanel x:Name="PillSearch" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE721;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Search"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Find people, places and posts"/>
+                <StackPanel Spacing="2">
+                  <TextBlock Style="{StaticResource Caption}" Text="LABELS"/>
+                  <ToggleSwitch x:Name="LabelsSwitch" OnContent="" OffContent="" MinWidth="0" Toggled="LabelsToggled" AutomationProperties.Name="Labels"/>
                 </StackPanel>
-                <StackPanel x:Name="PillLikes" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Likes"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="128 people liked your photo"/>
+                <StackPanel Spacing="2">
+                  <TextBlock Style="{StaticResource Caption}" Text="TOUR"/>
+                  <ToggleSwitch x:Name="TourSwitch" OnContent="" OffContent="" MinWidth="0" Toggled="TourToggled" AutomationProperties.Name="Tour"/>
                 </StackPanel>
-                <StackPanel x:Name="PillProfile" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Edit your name and photo"/>
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
+                    <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
+                                  Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
+                    <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
+                            ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
+                  </StackPanel>
                 </StackPanel>
-              </Grid>
-              <rw:SlidingPillTabBar x:Name="PillBar" AutomationProperties.Name="Social sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
-                  Items="Home:Home, Search:Search, Likes:Heart, Profile:Contact"
-                  Pages="PillHome, PillSearch, PillLikes, PillProfile" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
+              </StackPanel>
+            </Border>
+          </Grid>
 
-          <!-- 2. Liquid Bulge -->
-          <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Liquid Bulge"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUILiquidBulgeTabBar"/>
-                </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Music"/>
-                </Border>
-              </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="BulgeListen" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8D6;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Now playing"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Night Drive, 3:42 left"/>
-                </StackPanel>
-                <StackPanel x:Name="BulgeExplore" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE774;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Explore"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="New releases every Friday"/>
-                </StackPanel>
-                <StackPanel x:Name="BulgeLibrary" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8F1;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Library"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="24 playlists, 312 songs"/>
-                </StackPanel>
-                <StackPanel x:Name="BulgeMe" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Your music"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Listening stats and settings"/>
-                </StackPanel>
-              </Grid>
-              <rw:LiquidBulgeTabBar x:Name="BulgeBar" AutomationProperties.Name="Music sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
-                  Items="Listen:Music, Explore:Globe, Library:Library, Me:Contact"
-                  Pages="BulgeListen, BulgeExplore, BulgeLibrary, BulgeMe" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
+          <!-- The six bars, each on a card of its own -->
+          <Grid Grid.Row="1" ColumnSpacing="20" RowSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition/>
+              <RowDefinition/>
+            </Grid.RowDefinitions>
 
-          <!-- 3. Floating Notch -->
-          <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Floating Notch"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIFloatingNotchTabBar"/>
-                </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Shop"/>
-                </Border>
+            <!-- 1. Sliding Pill -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Sliding Pill"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUISlidingPillTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Social"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="PillHome" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE80F;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Good morning"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Three new posts since yesterday"/>
+                  </StackPanel>
+                  <StackPanel x:Name="PillSearch" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE721;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Search"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Find people, places and posts"/>
+                  </StackPanel>
+                  <StackPanel x:Name="PillLikes" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Likes"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="128 people liked your photo"/>
+                  </StackPanel>
+                  <StackPanel x:Name="PillProfile" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Edit your name and photo"/>
+                  </StackPanel>
+                </Grid>
+                <rw:SlidingPillTabBar x:Name="PillBar" AutomationProperties.Name="Social sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
+                    Items="Home:Home, Search:Search, Likes:Heart, Profile:Contact"
+                    Pages="PillHome, PillSearch, PillLikes, PillProfile" SelectionChanged="TabChanged"/>
               </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="NotchShop" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE719;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Today's deals"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Up to 40% off headphones"/>
-                </StackPanel>
-                <StackPanel x:Name="NotchCart" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE7BF;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Cart"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Two items, ready to check out"/>
-                </StackPanel>
-                <StackPanel x:Name="NotchSaved" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Saved"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Back in stock: the Aurora lamp"/>
-                </StackPanel>
-                <StackPanel x:Name="NotchAccount" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Account"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Orders, addresses and payment"/>
-                </StackPanel>
-              </Grid>
-              <rw:FloatingNotchTabBar x:Name="NotchBar" AutomationProperties.Name="Shop sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
-                  Items="Shop:Shop, Cart:Cart, Saved:Heart, Account:Contact"
-                  Pages="NotchShop, NotchCart, NotchSaved, NotchAccount" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
+            </Border>
 
-          <!-- 4. Icon Fill -->
-          <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Icon Fill"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIIconFillTabBar"/>
-                </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Chat"/>
-                </Border>
+            <!-- 2. Liquid Bulge -->
+            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Liquid Bulge"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUILiquidBulgeTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Music"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="BulgeListen" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8D6;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Now playing"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Night Drive, 3:42 left"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BulgeExplore" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE774;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Explore"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="New releases every Friday"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BulgeLibrary" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8F1;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Library"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="24 playlists, 312 songs"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BulgeMe" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Your music"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Listening stats and settings"/>
+                  </StackPanel>
+                </Grid>
+                <rw:LiquidBulgeTabBar x:Name="BulgeBar" AutomationProperties.Name="Music sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
+                    Items="Listen:Music, Explore:Globe, Library:Library, Me:Contact"
+                    Pages="BulgeListen, BulgeExplore, BulgeLibrary, BulgeMe" SelectionChanged="TabChanged"/>
               </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="FillFeed" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE80F;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Feed"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Catch up with your friends"/>
-                </StackPanel>
-                <StackPanel x:Name="FillChat" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8F2;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Chat"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Mina: see you at eight?"/>
-                </StackPanel>
-                <StackPanel x:Name="FillLikes" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Likes"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Your post got 56 hearts"/>
-                </StackPanel>
-                <StackPanel x:Name="FillProfile" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="1.2k followers"/>
-                </StackPanel>
-              </Grid>
-              <rw:IconFillTabBar x:Name="FillBar" AutomationProperties.Name="Chat sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
-                  Items="Feed:Home, Chat:Chat, Likes:Heart, Profile:Contact"
-                  Pages="FillFeed, FillChat, FillLikes, FillProfile" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
+            </Border>
 
-          <!-- 5. Expanding Label -->
-          <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Expanding Label"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIExpandingLabelTabBar"/>
-                </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Travel"/>
-                </Border>
+            <!-- 3. Floating Notch -->
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Floating Notch"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIFloatingNotchTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Shop"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="NotchShop" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE719;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Today's deals"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Up to 40% off headphones"/>
+                  </StackPanel>
+                  <StackPanel x:Name="NotchCart" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE7BF;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Cart"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Two items, ready to check out"/>
+                  </StackPanel>
+                  <StackPanel x:Name="NotchSaved" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Saved"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Back in stock: the Aurora lamp"/>
+                  </StackPanel>
+                  <StackPanel x:Name="NotchAccount" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Account"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Orders, addresses and payment"/>
+                  </StackPanel>
+                </Grid>
+                <rw:FloatingNotchTabBar x:Name="NotchBar" AutomationProperties.Name="Shop sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
+                    Items="Shop:Shop, Cart:Cart, Saved:Heart, Account:Contact"
+                    Pages="NotchShop, NotchCart, NotchSaved, NotchAccount" SelectionChanged="TabChanged"/>
               </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="LabelExplore" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE774;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Explore"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Weekend ideas near you"/>
-                </StackPanel>
-                <StackPanel x:Name="LabelTrips" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE709;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Trips"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Lisbon in 12 days"/>
-                </StackPanel>
-                <StackPanel x:Name="LabelSaved" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE734;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Saved"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Nine places on your list"/>
-                </StackPanel>
-                <StackPanel x:Name="LabelProfile" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Passport and preferences"/>
-                </StackPanel>
-              </Grid>
-              <rw:ExpandingLabelTabBar x:Name="LabelBar" AutomationProperties.Name="Travel sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
-                  Items="Explore:Globe, Trips:Airplane, Saved:Star, Profile:Contact"
-                  Pages="LabelExplore, LabelTrips, LabelSaved, LabelProfile" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
+            </Border>
 
-          <!-- 6. Bubble Float -->
-          <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
-            <Grid RowSpacing="14">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <Grid>
-                <StackPanel Spacing="1">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Bubble Float"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIBubbleFloatTabBar"/>
-                </StackPanel>
-                <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
-                  <TextBlock Style="{StaticResource ChipText}" Text="Photos"/>
-                </Border>
+            <!-- 4. Icon Fill -->
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Icon Fill"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIIconFillTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Chat"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="FillFeed" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE80F;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Feed"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Catch up with your friends"/>
+                  </StackPanel>
+                  <StackPanel x:Name="FillChat" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8F2;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Chat"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Mina: see you at eight?"/>
+                  </StackPanel>
+                  <StackPanel x:Name="FillLikes" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xEB51;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Likes"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Your post got 56 hearts"/>
+                  </StackPanel>
+                  <StackPanel x:Name="FillProfile" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="1.2k followers"/>
+                  </StackPanel>
+                </Grid>
+                <rw:IconFillTabBar x:Name="FillBar" AutomationProperties.Name="Chat sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
+                    Items="Feed:Home, Chat:Chat, Likes:Heart, Profile:Contact"
+                    Pages="FillFeed, FillChat, FillLikes, FillProfile" SelectionChanged="TabChanged"/>
               </Grid>
-              <Grid Grid.Row="1" Style="{StaticResource Screen}">
-                <StackPanel x:Name="BubblePhotos" Style="{StaticResource Page}">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE91B;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Photos"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="1,284 photos and videos"/>
-                </StackPanel>
-                <StackPanel x:Name="BubbleAlbums" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8B7;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Albums"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Summer, Family, Screenshots"/>
-                </StackPanel>
-                <StackPanel x:Name="BubbleCamera" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE722;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Camera"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Tap to take a photo"/>
-                </StackPanel>
-                <StackPanel x:Name="BubbleSettings" Style="{StaticResource Page}" Visibility="Collapsed">
-                  <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE713;"/></Border>
-                  <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
-                  <TextBlock Style="{StaticResource PageText}" Text="Backup is on"/>
-                </StackPanel>
-              </Grid>
-              <rw:BubbleFloatTabBar x:Name="BubbleBar" AutomationProperties.Name="Photo sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
-                  Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}" BubbleCount="9"
-                  Items="Photos:Photo, Albums:Folder, Camera:Camera, Settings:Settings"
-                  Pages="BubblePhotos, BubbleAlbums, BubbleCamera, BubbleSettings" SelectionChanged="TabChanged"/>
-            </Grid>
-          </Border>
-        </Grid>
+            </Border>
 
-        <!-- What SelectionChanged reports, and the XAML behind a bar -->
-        <Grid Grid.Row="2" ColumnSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#3CC8FF" VerticalAlignment="Center"/>
-            <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center"
-                       Text="Tap a tab, or turn on the tour. SelectionChanged reports every change here."/>
-          </StackPanel>
-          <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="14,6,14,7">
-            <TextBlock Style="{StaticResource CardClass}" Foreground="{ThemeResource MutedBrush}"
-                       Text="&lt;rw:SlidingPillTabBar Items=&quot;Home:Home, Search:Search&quot; Pages=&quot;HomePage, SearchPage&quot;/&gt;"/>
-          </Border>
+            <!-- 5. Expanding Label -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Expanding Label"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIExpandingLabelTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Travel"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="LabelExplore" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE774;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Explore"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Weekend ideas near you"/>
+                  </StackPanel>
+                  <StackPanel x:Name="LabelTrips" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE709;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Trips"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Lisbon in 12 days"/>
+                  </StackPanel>
+                  <StackPanel x:Name="LabelSaved" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE734;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Saved"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Nine places on your list"/>
+                  </StackPanel>
+                  <StackPanel x:Name="LabelProfile" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE77B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Profile"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Passport and preferences"/>
+                  </StackPanel>
+                </Grid>
+                <rw:ExpandingLabelTabBar x:Name="LabelBar" AutomationProperties.Name="Travel sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}"
+                    Items="Explore:Globe, Trips:Airplane, Saved:Star, Profile:Contact"
+                    Pages="LabelExplore, LabelTrips, LabelSaved, LabelProfile" SelectionChanged="TabChanged"/>
+              </Grid>
+            </Border>
+
+            <!-- 6. Bubble Float -->
+            <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+              <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid>
+                  <StackPanel Spacing="1">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Bubble Float"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIBubbleFloatTabBar"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource ChipText}" Text="Photos"/>
+                  </Border>
+                </Grid>
+                <Grid Grid.Row="1" Style="{StaticResource Screen}">
+                  <StackPanel x:Name="BubblePhotos" Style="{StaticResource Page}">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE91B;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Photos"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="1,284 photos and videos"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BubbleAlbums" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE8B7;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Albums"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Summer, Family, Screenshots"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BubbleCamera" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE722;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Camera"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Tap to take a photo"/>
+                  </StackPanel>
+                  <StackPanel x:Name="BubbleSettings" Style="{StaticResource Page}" Visibility="Collapsed">
+                    <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource PageIcon}" Glyph="&#xE713;"/></Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
+                    <TextBlock Style="{StaticResource PageText}" Text="Backup is on"/>
+                  </StackPanel>
+                </Grid>
+                <rw:BubbleFloatTabBar x:Name="BubbleBar" AutomationProperties.Name="Photo sections" Grid.Row="2" Width="Auto" HorizontalAlignment="Stretch"
+                    Background="{ThemeResource BarBrush}" BorderBrush="{ThemeResource BarEdgeBrush}" Foreground="{ThemeResource BarIconBrush}" BubbleCount="9"
+                    Items="Photos:Photo, Albums:Folder, Camera:Camera, Settings:Settings"
+                    Pages="BubblePhotos, BubbleAlbums, BubbleCamera, BubbleSettings" SelectionChanged="TabChanged"/>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- What SelectionChanged reports, and the XAML behind a bar -->
+          <Grid Grid.Row="2" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#3CC8FF" VerticalAlignment="Center"/>
+              <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center"
+                         Text="Tap a tab, or turn on the tour. SelectionChanged reports every change here."/>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="14,6,14,7">
+              <TextBlock Style="{StaticResource CardClass}" Foreground="{ThemeResource MutedBrush}"
+                         Text="&lt;rw:SlidingPillTabBar Items=&quot;Home:Home, Search:Search&quot; Pages=&quot;HomePage, SearchPage&quot;/&gt;"/>
+            </Border>
+          </Grid>
         </Grid>
       </Grid>
     </ScrollViewer>

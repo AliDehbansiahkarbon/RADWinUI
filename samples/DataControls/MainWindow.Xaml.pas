@@ -27,28 +27,28 @@ type
   protected
     Root: TWinUIGrid;                        // MainWindow.xaml(13) <Grid>
     Glass: TWinUIBorder;                     // MainWindow.xaml(90) <Border>
-    GlassText: TWinUITextBlock;              // MainWindow.xaml(136) <TextBlock>
-    TransparencySwitch: TWinUIToggleSwitch;  // MainWindow.xaml(139) <ToggleSwitch>
-    GlassSlider: TWinUISlider;               // MainWindow.xaml(141) <Slider>
-    CustomersNavigator: TWinUIDBNavigator;   // MainWindow.xaml(170) <DBNavigator>
-    CustomersGrid: TWinUIDBGrid;             // MainWindow.xaml(172) <DBGrid>
-    LogoImage: TWinUIDBImage;                // MainWindow.xaml(184) <DBImage>
-    NameText: TWinUIDBText;                  // MainWindow.xaml(186) <DBText>
-    CityText: TWinUIDBText;                  // MainWindow.xaml(187) <DBText>
-    NameEdit: TWinUIDBEdit;                  // MainWindow.xaml(201) <DBEdit>
-    CityEdit: TWinUIDBEdit;                  // MainWindow.xaml(202) <DBEdit>
-    CountryCombo: TWinUIDBLookupComboBox;    // MainWindow.xaml(203) <DBLookupComboBox>
-    BalanceBox: TWinUIDBNumberBox;           // MainWindow.xaml(205) <DBNumberBox>
-    TierRadio: TWinUIDBRadioGroup;           // MainWindow.xaml(206) <DBRadioGroup>
-    JoinedPicker: TWinUIDBDatePicker;        // MainWindow.xaml(208) <DBDatePicker>
-    ActiveCheck: TWinUIDBCheckBox;           // MainWindow.xaml(209) <DBCheckBox>
-    NewsletterSwitch: TWinUIDBToggleSwitch;  // MainWindow.xaml(210) <DBToggleSwitch>
-    NotesMemo: TWinUIDBMemo;                 // MainWindow.xaml(213) <DBMemo>
-    OrdersNavigator: TWinUIDBNavigator;      // MainWindow.xaml(239) <DBNavigator>
-    OrdersGrid: TWinUIDBGrid;                // MainWindow.xaml(243) <DBGrid>
-    CustomerTiles: TWinUIDBCtrlGrid;         // MainWindow.xaml(258) <DBCtrlGrid>
-    StatusDot: TWinUIEllipse;                // MainWindow.xaml(266) <Ellipse>
-    StatusText: TWinUITextBlock;             // MainWindow.xaml(267) <TextBlock>
+    GlassText: TWinUITextBlock;              // MainWindow.xaml(138) <TextBlock>
+    TransparencySwitch: TWinUIToggleSwitch;  // MainWindow.xaml(141) <ToggleSwitch>
+    GlassSlider: TWinUISlider;               // MainWindow.xaml(143) <Slider>
+    CustomersNavigator: TWinUIDBNavigator;   // MainWindow.xaml(172) <DBNavigator>
+    CustomersGrid: TWinUIDBGrid;             // MainWindow.xaml(174) <DBGrid>
+    LogoImage: TWinUIDBImage;                // MainWindow.xaml(186) <DBImage>
+    NameText: TWinUIDBText;                  // MainWindow.xaml(188) <DBText>
+    CityText: TWinUIDBText;                  // MainWindow.xaml(189) <DBText>
+    NameEdit: TWinUIDBEdit;                  // MainWindow.xaml(203) <DBEdit>
+    CityEdit: TWinUIDBEdit;                  // MainWindow.xaml(204) <DBEdit>
+    CountryCombo: TWinUIDBLookupComboBox;    // MainWindow.xaml(205) <DBLookupComboBox>
+    BalanceBox: TWinUIDBNumberBox;           // MainWindow.xaml(207) <DBNumberBox>
+    TierRadio: TWinUIDBRadioGroup;           // MainWindow.xaml(208) <DBRadioGroup>
+    JoinedPicker: TWinUIDBDatePicker;        // MainWindow.xaml(210) <DBDatePicker>
+    ActiveCheck: TWinUIDBCheckBox;           // MainWindow.xaml(211) <DBCheckBox>
+    NewsletterSwitch: TWinUIDBToggleSwitch;  // MainWindow.xaml(212) <DBToggleSwitch>
+    NotesMemo: TWinUIDBMemo;                 // MainWindow.xaml(215) <DBMemo>
+    OrdersNavigator: TWinUIDBNavigator;      // MainWindow.xaml(241) <DBNavigator>
+    OrdersGrid: TWinUIDBGrid;                // MainWindow.xaml(245) <DBGrid>
+    CustomerTiles: TWinUIDBCtrlGrid;         // MainWindow.xaml(260) <DBCtrlGrid>
+    StatusDot: TWinUIEllipse;                // MainWindow.xaml(268) <Ellipse>
+    StatusText: TWinUITextBlock;             // MainWindow.xaml(269) <TextBlock>
     procedure WireXaml;
     {$IFDEF DEBUG}
     procedure ReloadXaml(const AXaml: string);
@@ -168,162 +168,165 @@ const
     '    </Ellipse>' + sLineBreak +
     '' + sLineBreak +
     '    <ScrollViewer>' + sLineBreak +
-    '      <Grid Padding="36,28,36,16" RowSpacing="20" MaxWidth="1320">' + sLineBreak +
-    '        <Grid.RowDefinitions>' + sLineBreak +
-    '          <RowDefinition Height="Auto" />' + sLineBreak +
-    '          <RowDefinition Height="Auto" />' + sLineBreak +
-    '          <RowDefinition Height="Auto" />' + sLineBreak +
-    '          <RowDefinition Height="Auto" />' + sLineBreak +
-    '        </Grid.RowDefinitions>' + sLineBreak +
+    '      ' + sLineBreak +
+    '      <Grid>' + sLineBreak +
+    '        <Grid Padding="36,28,36,16" RowSpacing="20" MaxWidth="1320">' + sLineBreak +
+    '          <Grid.RowDefinitions>' + sLineBreak +
+    '            <RowDefinition Height="Auto" />' + sLineBreak +
+    '            <RowDefinition Height="Auto" />' + sLineBreak +
+    '            <RowDefinition Height="Auto" />' + sLineBreak +
+    '            <RowDefinition Height="Auto" />' + sLineBreak +
+    '          </Grid.RowDefinitions>' + sLineBreak +
     '' + sLineBreak +
-    '        ' + sLineBreak +
-    '        <Grid ColumnSpacing="24">' + sLineBreak +
-    '          <Grid.ColumnDefinitions>' + sLineBreak +
-    '            <ColumnDefinition Width="*" />' + sLineBreak +
-    '            <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '          </Grid.ColumnDefinitions>' + sLineBreak +
-    '          <StackPanel Spacing="6" VerticalAlignment="Center">' + sLineBreak +
-    '            <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">' + sLineBreak +
-    '              <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  ·  Tool Palette  ·  Data Controls" />' + sLineBreak +
-    '            </Border>' + sLineBreak +
-    '            <TextBlock Text="Customers and their orders" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}" />' + sLineBreak +
-    '            <TextBlock Text="Every control on this page is bound with DataSource and DataField, the Delphi way. The data is three FireDAC memory tables in a data module." FontSize="14" Foreground="{Th' +
-    'emeResource MutedBrush}" TextWrapping="Wrap" />' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '          <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">' + sLineBreak +
-    '            <StackPanel Spacing="2">' + sLineBreak +
-    '              <StackPanel Orientation="Horizontal" Spacing="8">' + sLineBreak +
-    '                <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY" />' + sLineBreak +
-    '                <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '                <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True" AutomationProperties.Name="Transparency" />' + sLineBreak +
-    '                <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35" AutomationProperties.Name="Transparency level" VerticalAlignment="Center" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
+    '          ' + sLineBreak +
+    '          <Grid ColumnSpacing="24">' + sLineBreak +
+    '            <Grid.ColumnDefinitions>' + sLineBreak +
+    '              <ColumnDefinition Width="*" />' + sLineBreak +
+    '              <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '            </Grid.ColumnDefinitions>' + sLineBreak +
+    '            <StackPanel Spacing="6" VerticalAlignment="Center">' + sLineBreak +
+    '              <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">' + sLineBreak +
+    '                <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  ·  Tool Palette  ·  Data Controls" />' + sLineBreak +
+    '              </Border>' + sLineBreak +
+    '              <TextBlock Text="Customers and their orders" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}" />' + sLineBreak +
+    '              <TextBlock Text="Every control on this page is bound with DataSource and DataField, the Delphi way. The data is three FireDAC memory tables in a data module." FontSize="14" Foreground="{' +
+    'ThemeResource MutedBrush}" TextWrapping="Wrap" />' + sLineBreak +
     '            </StackPanel>' + sLineBreak +
-    '          </Border>' + sLineBreak +
-    '        </Grid>' + sLineBreak +
-    '' + sLineBreak +
-    '        ' + sLineBreak +
-    '        <Grid Grid.Row="1" ColumnSpacing="20">' + sLineBreak +
-    '          <Grid.ColumnDefinitions>' + sLineBreak +
-    '            <ColumnDefinition Width="1.25*" />' + sLineBreak +
-    '            <ColumnDefinition Width="*" />' + sLineBreak +
-    '          </Grid.ColumnDefinitions>' + sLineBreak +
-    '' + sLineBreak +
-    '          <Border Style="{StaticResource Card}">' + sLineBreak +
-    '            <Grid RowSpacing="12">' + sLineBreak +
-    '              <Grid.RowDefinitions>' + sLineBreak +
-    '                <RowDefinition Height="Auto" />' + sLineBreak +
-    '                <RowDefinition Height="*" />' + sLineBreak +
-    '              </Grid.RowDefinitions>' + sLineBreak +
-    '              <Grid ColumnSpacing="12">' + sLineBreak +
-    '                <Grid.ColumnDefinitions>' + sLineBreak +
-    '                  <ColumnDefinition Width="*" />' + sLineBreak +
-    '                  <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '                </Grid.ColumnDefinitions>' + sLineBreak +
+    '            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">' + sLineBreak +
+    '              <StackPanel Spacing="2">' + sLineBreak +
+    '                <StackPanel Orientation="Horizontal" Spacing="8">' + sLineBreak +
+    '                  <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY" />' + sLineBreak +
+    '                  <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
     '                <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '                  <TextBlock Style="{StaticResource CardTitle}" Text="Customers" />' + sLineBreak +
-    '                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBGrid  ·  TWinUIDBNavigator" />' + sLineBreak +
+    '                  <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True" AutomationProperties.Name="Transparency" />' + sLineBreak +
+    '                  <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35" AutomationProperties.Name="Transparency level" VerticalAlignment="Center" />' + sLineBreak +
     '                </StackPanel>' + sLineBreak +
-    '                <ns2:DBNavigator x:Name="CustomersNavigator" AutomationProperties.Name="Customers navigator" Grid.Column="1" DataSource="CustomersSource" />' + sLineBreak +
-    '              </Grid>' + sLineBreak +
-    '              <ns2:DBGrid x:Name="CustomersGrid" AutomationProperties.Name="Customers" Grid.Row="1" DataSource="CustomersSource" ReadOnly="True" Width="Auto" Height="452" Columns="Name:180, City:120, ' +
-    'Tier:80, Balance:110, Joined:150" />' + sLineBreak +
-    '            </Grid>' + sLineBreak +
-    '          </Border>' + sLineBreak +
+    '              </StackPanel>' + sLineBreak +
+    '            </Border>' + sLineBreak +
+    '          </Grid>' + sLineBreak +
     '' + sLineBreak +
-    '          <Border Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
-    '            <StackPanel Spacing="14">' + sLineBreak +
-    '              <Grid ColumnSpacing="14">' + sLineBreak +
-    '                <Grid.ColumnDefinitions>' + sLineBreak +
-    '                  <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '                  <ColumnDefinition Width="*" />' + sLineBreak +
-    '                </Grid.ColumnDefinitions>' + sLineBreak +
-    '                <ns2:DBImage x:Name="LogoImage" DataSource="CustomersSource" DataField="Logo" Width="56" Height="56" Stretch="Uniform" />' + sLineBreak +
-    '                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">' + sLineBreak +
-    '                  <ns2:DBText x:Name="NameText" DataSource="CustomersSource" DataField="Name" FontSize="20" FontWeight="SemiBold" />' + sLineBreak +
-    '                  <ns2:DBText x:Name="CityText" DataSource="CustomersSource" DataField="City" Foreground="{ThemeResource MutedBrush}" />' + sLineBreak +
-    '                </StackPanel>' + sLineBreak +
-    '              </Grid>' + sLineBreak +
-    '              <Grid ColumnSpacing="14" RowSpacing="12">' + sLineBreak +
-    '                <Grid.ColumnDefinitions>' + sLineBreak +
-    '                  <ColumnDefinition />' + sLineBreak +
-    '                  <ColumnDefinition />' + sLineBreak +
-    '                </Grid.ColumnDefinitions>' + sLineBreak +
+    '          ' + sLineBreak +
+    '          <Grid Grid.Row="1" ColumnSpacing="20">' + sLineBreak +
+    '            <Grid.ColumnDefinitions>' + sLineBreak +
+    '              <ColumnDefinition Width="1.25*" />' + sLineBreak +
+    '              <ColumnDefinition Width="*" />' + sLineBreak +
+    '            </Grid.ColumnDefinitions>' + sLineBreak +
+    '' + sLineBreak +
+    '            <Border Style="{StaticResource Card}">' + sLineBreak +
+    '              <Grid RowSpacing="12">' + sLineBreak +
     '                <Grid.RowDefinitions>' + sLineBreak +
     '                  <RowDefinition Height="Auto" />' + sLineBreak +
-    '                  <RowDefinition Height="Auto" />' + sLineBreak +
-    '                  <RowDefinition Height="Auto" />' + sLineBreak +
-    '                  <RowDefinition Height="Auto" />' + sLineBreak +
+    '                  <RowDefinition Height="*" />' + sLineBreak +
     '                </Grid.RowDefinitions>' + sLineBreak +
-    '                <ns2:DBEdit x:Name="NameEdit" DataSource="CustomersSource" DataField="Name" Header="Name" />' + sLineBreak +
-    '                <ns2:DBEdit x:Name="CityEdit" Grid.Column="1" DataSource="CustomersSource" DataField="City" Header="City" />' + sLineBreak +
-    '                <ns2:DBLookupComboBox x:Name="CountryCombo" Grid.Row="1" DataSource="CustomersSource" DataField="CountryID" ListSource="CountriesSource" KeyField="ID" ListField="CountryName" Header="C' +
-    'ountry" />' + sLineBreak +
-    '                <ns2:DBNumberBox x:Name="BalanceBox" Grid.Row="1" Grid.Column="1" DataSource="CustomersSource" DataField="Balance" Header="Balance" />' + sLineBreak +
-    '                <ns2:DBRadioGroup x:Name="TierRadio" Grid.Row="2" DataSource="CustomersSource" DataField="Tier" Items="Bronze, Silver, Gold" Columns="3" Header="Tier" />' + sLineBreak +
-    '                <ns2:DBDatePicker x:Name="JoinedPicker" Grid.Row="2" Grid.Column="1" DataSource="CustomersSource" DataField="Joined" Header="Customer since" />' + sLineBreak +
-    '                <ns2:DBCheckBox x:Name="ActiveCheck" Grid.Row="3" DataSource="CustomersSource" DataField="Active" Text="Active customer" />' + sLineBreak +
-    '                <ns2:DBToggleSwitch x:Name="NewsletterSwitch" Grid.Row="3" Grid.Column="1" DataSource="CustomersSource" DataField="Newsletter" ValueChecked="Y" ValueUnchecked="N" Header="Newsletter" /' +
-    '>' + sLineBreak +
+    '                <Grid ColumnSpacing="12">' + sLineBreak +
+    '                  <Grid.ColumnDefinitions>' + sLineBreak +
+    '                    <ColumnDefinition Width="*" />' + sLineBreak +
+    '                    <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '                  </Grid.ColumnDefinitions>' + sLineBreak +
+    '                  <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
+    '                    <TextBlock Style="{StaticResource CardTitle}" Text="Customers" />' + sLineBreak +
+    '                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBGrid  ·  TWinUIDBNavigator" />' + sLineBreak +
+    '                  </StackPanel>' + sLineBreak +
+    '                  <ns2:DBNavigator x:Name="CustomersNavigator" AutomationProperties.Name="Customers navigator" Grid.Column="1" DataSource="CustomersSource" />' + sLineBreak +
+    '                </Grid>' + sLineBreak +
+    '                <ns2:DBGrid x:Name="CustomersGrid" AutomationProperties.Name="Customers" Grid.Row="1" DataSource="CustomersSource" ReadOnly="True" Width="Auto" Height="452" Columns="Name:180, City:120' +
+    ', Tier:80, Balance:110, Joined:150" />' + sLineBreak +
     '              </Grid>' + sLineBreak +
-    '              <ns2:DBMemo x:Name="NotesMemo" DataSource="CustomersSource" DataField="Notes" Header="Notes" Height="72" />' + sLineBreak +
-    '            </StackPanel>' + sLineBreak +
-    '          </Border>' + sLineBreak +
-    '        </Grid>' + sLineBreak +
+    '            </Border>' + sLineBreak +
     '' + sLineBreak +
-    '        ' + sLineBreak +
-    '        <Grid Grid.Row="2" ColumnSpacing="20">' + sLineBreak +
-    '          <Grid.ColumnDefinitions>' + sLineBreak +
-    '            <ColumnDefinition Width="1.25*" />' + sLineBreak +
-    '            <ColumnDefinition Width="*" />' + sLineBreak +
-    '          </Grid.ColumnDefinitions>' + sLineBreak +
-    '' + sLineBreak +
-    '          <Border Style="{StaticResource Card}">' + sLineBreak +
-    '            <Grid RowSpacing="12">' + sLineBreak +
-    '              <Grid.RowDefinitions>' + sLineBreak +
-    '                <RowDefinition Height="Auto" />' + sLineBreak +
-    '                <RowDefinition Height="*" />' + sLineBreak +
-    '              </Grid.RowDefinitions>' + sLineBreak +
-    '              <Grid ColumnSpacing="12">' + sLineBreak +
-    '                <Grid.ColumnDefinitions>' + sLineBreak +
-    '                  <ColumnDefinition Width="*" />' + sLineBreak +
-    '                  <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '                </Grid.ColumnDefinitions>' + sLineBreak +
-    '                <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '                  <TextBlock Style="{StaticResource CardTitle}" Text="Orders of this customer" />' + sLineBreak +
-    '                </StackPanel>' + sLineBreak +
-    '                <ns2:DBNavigator x:Name="OrdersNavigator" AutomationProperties.Name="Orders navigator" Grid.Column="1" DataSource="OrdersSource" VisibleButtons="First, Prior, Next, Last, Insert, Delet' +
-    'e, Post, Cancel" />' + sLineBreak +
-    '              </Grid>' + sLineBreak +
-    '              ' + sLineBreak +
-    '              <ns2:DBGrid x:Name="OrdersGrid" AutomationProperties.Name="Orders" Grid.Row="1" DataSource="OrdersSource" SortOnHeaderClick="False" Width="Auto" Height="180" Columns="OrderNo:80, OrderDa' +
-    'te:110, Product:200, Quantity:60, Total:100, Shipped:80" />' + sLineBreak +
-    '            </Grid>' + sLineBreak +
-    '          </Border>' + sLineBreak +
-    '' + sLineBreak +
-    '          <Border Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
-    '            <Grid RowSpacing="12">' + sLineBreak +
-    '              <Grid.RowDefinitions>' + sLineBreak +
-    '                <RowDefinition Height="Auto" />' + sLineBreak +
-    '                <RowDefinition Height="*" />' + sLineBreak +
-    '              </Grid.RowDefinitions>' + sLineBreak +
-    '              <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '                <TextBlock Style="{StaticResource CardTitle}" Text="All customers" />' + sLineBreak +
-    '                <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBCtrlGrid" />' + sLineBreak +
+    '            <Border Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
+    '              <StackPanel Spacing="14">' + sLineBreak +
+    '                <Grid ColumnSpacing="14">' + sLineBreak +
+    '                  <Grid.ColumnDefinitions>' + sLineBreak +
+    '                    <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '                    <ColumnDefinition Width="*" />' + sLineBreak +
+    '                  </Grid.ColumnDefinitions>' + sLineBreak +
+    '                  <ns2:DBImage x:Name="LogoImage" DataSource="CustomersSource" DataField="Logo" Width="56" Height="56" Stretch="Uniform" />' + sLineBreak +
+    '                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">' + sLineBreak +
+    '                    <ns2:DBText x:Name="NameText" DataSource="CustomersSource" DataField="Name" FontSize="20" FontWeight="SemiBold" />' + sLineBreak +
+    '                    <ns2:DBText x:Name="CityText" DataSource="CustomersSource" DataField="City" Foreground="{ThemeResource MutedBrush}" />' + sLineBreak +
+    '                  </StackPanel>' + sLineBreak +
+    '                </Grid>' + sLineBreak +
+    '                <Grid ColumnSpacing="14" RowSpacing="12">' + sLineBreak +
+    '                  <Grid.ColumnDefinitions>' + sLineBreak +
+    '                    <ColumnDefinition />' + sLineBreak +
+    '                    <ColumnDefinition />' + sLineBreak +
+    '                  </Grid.ColumnDefinitions>' + sLineBreak +
+    '                  <Grid.RowDefinitions>' + sLineBreak +
+    '                    <RowDefinition Height="Auto" />' + sLineBreak +
+    '                    <RowDefinition Height="Auto" />' + sLineBreak +
+    '                    <RowDefinition Height="Auto" />' + sLineBreak +
+    '                    <RowDefinition Height="Auto" />' + sLineBreak +
+    '                  </Grid.RowDefinitions>' + sLineBreak +
+    '                  <ns2:DBEdit x:Name="NameEdit" DataSource="CustomersSource" DataField="Name" Header="Name" />' + sLineBreak +
+    '                  <ns2:DBEdit x:Name="CityEdit" Grid.Column="1" DataSource="CustomersSource" DataField="City" Header="City" />' + sLineBreak +
+    '                  <ns2:DBLookupComboBox x:Name="CountryCombo" Grid.Row="1" DataSource="CustomersSource" DataField="CountryID" ListSource="CountriesSource" KeyField="ID" ListField="CountryName" Header=' +
+    '"Country" />' + sLineBreak +
+    '                  <ns2:DBNumberBox x:Name="BalanceBox" Grid.Row="1" Grid.Column="1" DataSource="CustomersSource" DataField="Balance" Header="Balance" />' + sLineBreak +
+    '                  <ns2:DBRadioGroup x:Name="TierRadio" Grid.Row="2" DataSource="CustomersSource" DataField="Tier" Items="Bronze, Silver, Gold" Columns="3" Header="Tier" />' + sLineBreak +
+    '                  <ns2:DBDatePicker x:Name="JoinedPicker" Grid.Row="2" Grid.Column="1" DataSource="CustomersSource" DataField="Joined" Header="Customer since" />' + sLineBreak +
+    '                  <ns2:DBCheckBox x:Name="ActiveCheck" Grid.Row="3" DataSource="CustomersSource" DataField="Active" Text="Active customer" />' + sLineBreak +
+    '                  <ns2:DBToggleSwitch x:Name="NewsletterSwitch" Grid.Row="3" Grid.Column="1" DataSource="CustomersSource" DataField="Newsletter" ValueChecked="Y" ValueUnchecked="N" Header="Newsletter"' +
+    ' />' + sLineBreak +
+    '                </Grid>' + sLineBreak +
+    '                <ns2:DBMemo x:Name="NotesMemo" DataSource="CustomersSource" DataField="Notes" Header="Notes" Height="72" />' + sLineBreak +
     '              </StackPanel>' + sLineBreak +
-    '              <ns2:DBCtrlGrid x:Name="CustomerTiles" AutomationProperties.Name="Customer tiles" Grid.Row="1" DataSource="CustomersSource" Tiles="True" ReadOnly="True" ItemTemplate="{StaticResource Cus' +
-    'tomerTile}" Width="Auto" Height="158" />' + sLineBreak +
-    '            </Grid>' + sLineBreak +
-    '          </Border>' + sLineBreak +
-    '        </Grid>' + sLineBreak +
+    '            </Border>' + sLineBreak +
+    '          </Grid>' + sLineBreak +
     '' + sLineBreak +
-    '        ' + sLineBreak +
-    '        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '          <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#22C3A6" VerticalAlignment="Center" />' + sLineBreak +
-    '          <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" Text="Ready" />' + sLineBreak +
-    '        </StackPanel>' + sLineBreak +
+    '          ' + sLineBreak +
+    '          <Grid Grid.Row="2" ColumnSpacing="20">' + sLineBreak +
+    '            <Grid.ColumnDefinitions>' + sLineBreak +
+    '              <ColumnDefinition Width="1.25*" />' + sLineBreak +
+    '              <ColumnDefinition Width="*" />' + sLineBreak +
+    '            </Grid.ColumnDefinitions>' + sLineBreak +
+    '' + sLineBreak +
+    '            <Border Style="{StaticResource Card}">' + sLineBreak +
+    '              <Grid RowSpacing="12">' + sLineBreak +
+    '                <Grid.RowDefinitions>' + sLineBreak +
+    '                  <RowDefinition Height="Auto" />' + sLineBreak +
+    '                  <RowDefinition Height="*" />' + sLineBreak +
+    '                </Grid.RowDefinitions>' + sLineBreak +
+    '                <Grid ColumnSpacing="12">' + sLineBreak +
+    '                  <Grid.ColumnDefinitions>' + sLineBreak +
+    '                    <ColumnDefinition Width="*" />' + sLineBreak +
+    '                    <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '                  </Grid.ColumnDefinitions>' + sLineBreak +
+    '                  <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
+    '                    <TextBlock Style="{StaticResource CardTitle}" Text="Orders of this customer" />' + sLineBreak +
+    '                  </StackPanel>' + sLineBreak +
+    '                  <ns2:DBNavigator x:Name="OrdersNavigator" AutomationProperties.Name="Orders navigator" Grid.Column="1" DataSource="OrdersSource" VisibleButtons="First, Prior, Next, Last, Insert, Del' +
+    'ete, Post, Cancel" />' + sLineBreak +
+    '                </Grid>' + sLineBreak +
+    '                ' + sLineBreak +
+    '                <ns2:DBGrid x:Name="OrdersGrid" AutomationProperties.Name="Orders" Grid.Row="1" DataSource="OrdersSource" SortOnHeaderClick="False" Width="Auto" Height="180" Columns="OrderNo:80, Order' +
+    'Date:110, Product:200, Quantity:60, Total:100, Shipped:80" />' + sLineBreak +
+    '              </Grid>' + sLineBreak +
+    '            </Border>' + sLineBreak +
+    '' + sLineBreak +
+    '            <Border Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
+    '              <Grid RowSpacing="12">' + sLineBreak +
+    '                <Grid.RowDefinitions>' + sLineBreak +
+    '                  <RowDefinition Height="Auto" />' + sLineBreak +
+    '                  <RowDefinition Height="*" />' + sLineBreak +
+    '                </Grid.RowDefinitions>' + sLineBreak +
+    '                <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
+    '                  <TextBlock Style="{StaticResource CardTitle}" Text="All customers" />' + sLineBreak +
+    '                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBCtrlGrid" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <ns2:DBCtrlGrid x:Name="CustomerTiles" AutomationProperties.Name="Customer tiles" Grid.Row="1" DataSource="CustomersSource" Tiles="True" ReadOnly="True" ItemTemplate="{StaticResource C' +
+    'ustomerTile}" Width="Auto" Height="158" />' + sLineBreak +
+    '              </Grid>' + sLineBreak +
+    '            </Border>' + sLineBreak +
+    '          </Grid>' + sLineBreak +
+    '' + sLineBreak +
+    '          ' + sLineBreak +
+    '          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10">' + sLineBreak +
+    '            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#22C3A6" VerticalAlignment="Center" />' + sLineBreak +
+    '            <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" Text="Ready" />' + sLineBreak +
+    '          </StackPanel>' + sLineBreak +
+    '        </Grid>' + sLineBreak +
     '      </Grid>' + sLineBreak +
     '    </ScrollViewer>' + sLineBreak +
     '  </Grid>' + sLineBreak;
@@ -383,9 +386,9 @@ begin
   StatusDot := FindElement<TWinUIEllipse>('StatusDot');
   StatusText := FindElement<TWinUITextBlock>('StatusText');
   // Event wiring
-  // MainWindow.xaml(139): Toggled="TransparencyToggled"
+  // MainWindow.xaml(141): Toggled="TransparencyToggled"
   TransparencySwitch.OnToggled := TWinUIRoutedEventHandler(PublishedMethod('TransparencyToggled'));
-  // MainWindow.xaml(141): ValueChanged="GlassChanged"
+  // MainWindow.xaml(143): ValueChanged="GlassChanged"
   GlassSlider.OnValueChanged := TWinUIRangeBaseValueChangedEventHandler(PublishedMethod('GlassChanged'));
 end;
 

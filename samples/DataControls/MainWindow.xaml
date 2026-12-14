@@ -108,164 +108,167 @@
     </Ellipse>
 
     <ScrollViewer>
-      <Grid Padding="36,28,36,16" RowSpacing="20" MaxWidth="1320">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+      <!-- The plain Grid keeps the MaxWidth panel centered: as the direct child of a ScrollViewer it is placed off center -->
+      <Grid>
+        <Grid Padding="36,28,36,16" RowSpacing="20" MaxWidth="1320">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
 
-        <!-- Title and the transparency switch -->
-        <Grid ColumnSpacing="24">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Spacing="6" VerticalAlignment="Center">
-            <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
-              <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Data Controls"/>
-            </Border>
-            <TextBlock Text="Customers and their orders" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
-            <TextBlock Text="Every control on this page is bound with DataSource and DataField, the Delphi way. The data is three FireDAC memory tables in a data module." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
-          </StackPanel>
-          <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
-            <StackPanel Spacing="2">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
-                <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
-                              Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
-                <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
-                        ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
-              </StackPanel>
+          <!-- Title and the transparency switch -->
+          <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Data Controls"/>
+              </Border>
+              <TextBlock Text="Customers and their orders" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
+              <TextBlock Text="Every control on this page is bound with DataSource and DataField, the Delphi way. The data is three FireDAC memory tables in a data module." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
             </StackPanel>
-          </Border>
-        </Grid>
-
-        <!-- The customers: a grid with its navigator, and the current customer as a form -->
-        <Grid Grid.Row="1" ColumnSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1.25*"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-
-          <Border Style="{StaticResource Card}">
-            <Grid RowSpacing="12">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-              </Grid.RowDefinitions>
-              <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
+              <StackPanel Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
+                  <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Customers"/>
-                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBGrid  &#x00B7;  TWinUIDBNavigator"/>
+                  <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
+                                Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
+                  <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
+                          ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
                 </StackPanel>
-                <rw:DBNavigator x:Name="CustomersNavigator" AutomationProperties.Name="Customers navigator" Grid.Column="1" DataSource="CustomersSource"/>
-              </Grid>
-              <rw:DBGrid x:Name="CustomersGrid" AutomationProperties.Name="Customers" Grid.Row="1" DataSource="CustomersSource" ReadOnly="True" Width="Auto" Height="452"
-                         Columns="Name:180, City:120, Tier:80, Balance:110, Joined:150"/>
-            </Grid>
-          </Border>
+              </StackPanel>
+            </Border>
+          </Grid>
 
-          <Border Grid.Column="1" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <Grid ColumnSpacing="14">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <rw:DBImage x:Name="LogoImage" DataSource="CustomersSource" DataField="Logo" Width="56" Height="56" Stretch="Uniform"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                  <rw:DBText x:Name="NameText" DataSource="CustomersSource" DataField="Name" FontSize="20" FontWeight="SemiBold"/>
-                  <rw:DBText x:Name="CityText" DataSource="CustomersSource" DataField="City" Foreground="{ThemeResource MutedBrush}"/>
-                </StackPanel>
-              </Grid>
-              <Grid ColumnSpacing="14" RowSpacing="12">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition/>
-                  <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
+          <!-- The customers: a grid with its navigator, and the current customer as a form -->
+          <Grid Grid.Row="1" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.25*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+              <Grid RowSpacing="12">
                 <Grid.RowDefinitions>
                   <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <rw:DBEdit x:Name="NameEdit" DataSource="CustomersSource" DataField="Name" Header="Name"/>
-                <rw:DBEdit x:Name="CityEdit" Grid.Column="1" DataSource="CustomersSource" DataField="City" Header="City"/>
-                <rw:DBLookupComboBox x:Name="CountryCombo" Grid.Row="1" DataSource="CustomersSource" DataField="CountryID"
-                                     ListSource="CountriesSource" KeyField="ID" ListField="CountryName" Header="Country"/>
-                <rw:DBNumberBox x:Name="BalanceBox" Grid.Row="1" Grid.Column="1" DataSource="CustomersSource" DataField="Balance" Header="Balance"/>
-                <rw:DBRadioGroup x:Name="TierRadio" Grid.Row="2" DataSource="CustomersSource" DataField="Tier"
-                                 Items="Bronze, Silver, Gold" Columns="3" Header="Tier"/>
-                <rw:DBDatePicker x:Name="JoinedPicker" Grid.Row="2" Grid.Column="1" DataSource="CustomersSource" DataField="Joined" Header="Customer since"/>
-                <rw:DBCheckBox x:Name="ActiveCheck" Grid.Row="3" DataSource="CustomersSource" DataField="Active" Text="Active customer"/>
-                <rw:DBToggleSwitch x:Name="NewsletterSwitch" Grid.Row="3" Grid.Column="1" DataSource="CustomersSource" DataField="Newsletter"
-                                   ValueChecked="Y" ValueUnchecked="N" Header="Newsletter"/>
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Customers"/>
+                    <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBGrid  &#x00B7;  TWinUIDBNavigator"/>
+                  </StackPanel>
+                  <rw:DBNavigator x:Name="CustomersNavigator" AutomationProperties.Name="Customers navigator" Grid.Column="1" DataSource="CustomersSource"/>
+                </Grid>
+                <rw:DBGrid x:Name="CustomersGrid" AutomationProperties.Name="Customers" Grid.Row="1" DataSource="CustomersSource" ReadOnly="True" Width="Auto" Height="452"
+                           Columns="Name:180, City:120, Tier:80, Balance:110, Joined:150"/>
               </Grid>
-              <rw:DBMemo x:Name="NotesMemo" DataSource="CustomersSource" DataField="Notes" Header="Notes" Height="72"/>
-            </StackPanel>
-          </Border>
-        </Grid>
+            </Border>
 
-        <!-- The orders of the current customer (a detail table), and every customer as a tile -->
-        <Grid Grid.Row="2" ColumnSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1.25*"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-
-          <Border Style="{StaticResource Card}">
-            <Grid RowSpacing="12">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-              </Grid.RowDefinitions>
-              <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Style="{StaticResource CardTitle}" Text="Orders of this customer"/>
-                </StackPanel>
-                <rw:DBNavigator x:Name="OrdersNavigator" AutomationProperties.Name="Orders navigator" Grid.Column="1" DataSource="OrdersSource"
-                                VisibleButtons="First, Prior, Next, Last, Insert, Delete, Post, Cancel"/>
-              </Grid>
-              <!-- The cells can be edited here. Sorting is off, the detail keeps its master's order -->
-              <rw:DBGrid x:Name="OrdersGrid" AutomationProperties.Name="Orders" Grid.Row="1" DataSource="OrdersSource" SortOnHeaderClick="False" Width="Auto" Height="180"
-                         Columns="OrderNo:80, OrderDate:110, Product:200, Quantity:60, Total:100, Shipped:80"/>
-            </Grid>
-          </Border>
-
-          <Border Grid.Column="1" Style="{StaticResource Card}">
-            <Grid RowSpacing="12">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-              </Grid.RowDefinitions>
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Style="{StaticResource CardTitle}" Text="All customers"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBCtrlGrid"/>
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <Grid ColumnSpacing="14">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <rw:DBImage x:Name="LogoImage" DataSource="CustomersSource" DataField="Logo" Width="56" Height="56" Stretch="Uniform"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <rw:DBText x:Name="NameText" DataSource="CustomersSource" DataField="Name" FontSize="20" FontWeight="SemiBold"/>
+                    <rw:DBText x:Name="CityText" DataSource="CustomersSource" DataField="City" Foreground="{ThemeResource MutedBrush}"/>
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnSpacing="14" RowSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <rw:DBEdit x:Name="NameEdit" DataSource="CustomersSource" DataField="Name" Header="Name"/>
+                  <rw:DBEdit x:Name="CityEdit" Grid.Column="1" DataSource="CustomersSource" DataField="City" Header="City"/>
+                  <rw:DBLookupComboBox x:Name="CountryCombo" Grid.Row="1" DataSource="CustomersSource" DataField="CountryID"
+                                       ListSource="CountriesSource" KeyField="ID" ListField="CountryName" Header="Country"/>
+                  <rw:DBNumberBox x:Name="BalanceBox" Grid.Row="1" Grid.Column="1" DataSource="CustomersSource" DataField="Balance" Header="Balance"/>
+                  <rw:DBRadioGroup x:Name="TierRadio" Grid.Row="2" DataSource="CustomersSource" DataField="Tier"
+                                   Items="Bronze, Silver, Gold" Columns="3" Header="Tier"/>
+                  <rw:DBDatePicker x:Name="JoinedPicker" Grid.Row="2" Grid.Column="1" DataSource="CustomersSource" DataField="Joined" Header="Customer since"/>
+                  <rw:DBCheckBox x:Name="ActiveCheck" Grid.Row="3" DataSource="CustomersSource" DataField="Active" Text="Active customer"/>
+                  <rw:DBToggleSwitch x:Name="NewsletterSwitch" Grid.Row="3" Grid.Column="1" DataSource="CustomersSource" DataField="Newsletter"
+                                     ValueChecked="Y" ValueUnchecked="N" Header="Newsletter"/>
+                </Grid>
+                <rw:DBMemo x:Name="NotesMemo" DataSource="CustomersSource" DataField="Notes" Header="Notes" Height="72"/>
               </StackPanel>
-              <rw:DBCtrlGrid x:Name="CustomerTiles" AutomationProperties.Name="Customer tiles" Grid.Row="1" DataSource="CustomersSource" Tiles="True" ReadOnly="True"
-                             ItemTemplate="{StaticResource CustomerTile}" Width="Auto" Height="158"/>
-            </Grid>
-          </Border>
-        </Grid>
+            </Border>
+          </Grid>
 
-        <!-- What the data sets are doing -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10">
-          <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#22C3A6" VerticalAlignment="Center"/>
-          <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" Text="Ready"/>
-        </StackPanel>
+          <!-- The orders of the current customer (a detail table), and every customer as a tile -->
+          <Grid Grid.Row="2" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.25*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+              <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Orders of this customer"/>
+                  </StackPanel>
+                  <rw:DBNavigator x:Name="OrdersNavigator" AutomationProperties.Name="Orders navigator" Grid.Column="1" DataSource="OrdersSource"
+                                  VisibleButtons="First, Prior, Next, Last, Insert, Delete, Post, Cancel"/>
+                </Grid>
+                <!-- The cells can be edited here. Sorting is off, the detail keeps its master's order -->
+                <rw:DBGrid x:Name="OrdersGrid" AutomationProperties.Name="Orders" Grid.Row="1" DataSource="OrdersSource" SortOnHeaderClick="False" Width="Auto" Height="180"
+                           Columns="OrderNo:80, OrderDate:110, Product:200, Quantity:60, Total:100, Shipped:80"/>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+              <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="All customers"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIDBCtrlGrid"/>
+                </StackPanel>
+                <rw:DBCtrlGrid x:Name="CustomerTiles" AutomationProperties.Name="Customer tiles" Grid.Row="1" DataSource="CustomersSource" Tiles="True" ReadOnly="True"
+                               ItemTemplate="{StaticResource CustomerTile}" Width="Auto" Height="158"/>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- What the data sets are doing -->
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10">
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#22C3A6" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" Text="Ready"/>
+          </StackPanel>
+        </Grid>
       </Grid>
     </ScrollViewer>
   </Grid>

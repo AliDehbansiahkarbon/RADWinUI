@@ -125,186 +125,189 @@
     </Ellipse>
 
     <ScrollViewer>
-      <Grid Padding="40,40,40,28" RowSpacing="24" MaxWidth="1240">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <!-- Title and the controls that change every button at once -->
-        <Grid ColumnSpacing="24">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Spacing="6" VerticalAlignment="Center">
-            <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
-              <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Action Buttons"/>
-            </Border>
-            <TextBlock Text="Six buttons that answer back" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
-            <TextBlock Text="Drop one on a window, set its Text in the Object Inspector and handle one event. Try them all." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
-          </StackPanel>
-          <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="26">
-              <StackPanel Spacing="8">
-                <TextBlock Style="{StaticResource Caption}" Text="ACCENT"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="OriginalSwatch" Style="{StaticResource Swatch}" Click="OriginalClick" ToolTipService.ToolTip="Each button's own colours" AutomationProperties.Name="Original">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6C55FF" Offset="0"/><GradientStop Color="#FF5FA8" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="SunsetSwatch" Style="{StaticResource Swatch}" Click="SunsetClick" ToolTipService.ToolTip="Sunset" AutomationProperties.Name="Sunset">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5F6D" Offset="0"/><GradientStop Color="#FFC371" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="MintSwatch" Style="{StaticResource Swatch}" Click="MintClick" ToolTipService.ToolTip="Mint" AutomationProperties.Name="Mint">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#11B98E" Offset="0"/><GradientStop Color="#7CF29A" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                  <Button x:Name="OceanSwatch" Style="{StaticResource Swatch}" Click="OceanClick" ToolTipService.ToolTip="Ocean" AutomationProperties.Name="Ocean">
-                    <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2B5CFF" Offset="0"/><GradientStop Color="#2BD9FF" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
-                  </Button>
-                </StackPanel>
-              </StackPanel>
-              <StackPanel Spacing="8">
-                <TextBlock Style="{StaticResource Caption}" Text="DEMO"/>
-                <Button x:Name="PlayAllButton" Content="Play all" Click="PlayAllClick" MinWidth="88" CornerRadius="15" Height="30" Padding="14,0,14,0"/>
-              </StackPanel>
-              <StackPanel Spacing="2">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
-                  <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
-                                Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
-                  <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
-                          ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
-                </StackPanel>
-              </StackPanel>
-            </StackPanel>
-          </Border>
-        </Grid>
-
-        <!-- The six buttons, each on a card of its own -->
-        <Grid Grid.Row="1" ColumnSpacing="20" RowSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
-            <ColumnDefinition/>
-            <ColumnDefinition/>
-          </Grid.ColumnDefinitions>
+      <!-- The plain Grid keeps the MaxWidth panel centered: as the direct child of a ScrollViewer it is placed off center -->
+      <Grid>
+        <Grid Padding="40,40,40,28" RowSpacing="24" MaxWidth="1240">
           <Grid.RowDefinitions>
-            <RowDefinition/>
-            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
 
-          <!-- 1. Hold to confirm -->
-          <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="1  Hold to Confirm"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUIHoldButton"/>
-              </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:HoldButton x:Name="HoldButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,12,0,0"
-                    Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceMutedBrush}"
-                    Text="Hold to delete" DoneText="Deleted" Confirmed="HoldConfirmed"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="Hold it down: a ring fills around the button, then it turns into a check. Let go early and the ring runs back."/>
+          <!-- Title and the controls that change every button at once -->
+          <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <Border Style="{StaticResource Chip}" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource ChipText}" Text="RADWinUI  &#x00B7;  Tool Palette  &#x00B7;  Action Buttons"/>
+              </Border>
+              <TextBlock Text="Six buttons that answer back" FontSize="32" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}"/>
+              <TextBlock Text="Drop one on a window, set its Text in the Object Inspector and handle one event. Try them all." FontSize="14" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
             </StackPanel>
-          </Border>
-
-          <!-- 2. Paper plane -->
-          <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="2  Paper Plane"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUISendButton"/>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,14,20,14" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="26">
+                <StackPanel Spacing="8">
+                  <TextBlock Style="{StaticResource Caption}" Text="ACCENT"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="OriginalSwatch" Style="{StaticResource Swatch}" Click="OriginalClick" ToolTipService.ToolTip="Each button's own colours" AutomationProperties.Name="Original">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6C55FF" Offset="0"/><GradientStop Color="#FF5FA8" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="SunsetSwatch" Style="{StaticResource Swatch}" Click="SunsetClick" ToolTipService.ToolTip="Sunset" AutomationProperties.Name="Sunset">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5F6D" Offset="0"/><GradientStop Color="#FFC371" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="MintSwatch" Style="{StaticResource Swatch}" Click="MintClick" ToolTipService.ToolTip="Mint" AutomationProperties.Name="Mint">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#11B98E" Offset="0"/><GradientStop Color="#7CF29A" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                    <Button x:Name="OceanSwatch" Style="{StaticResource Swatch}" Click="OceanClick" ToolTipService.ToolTip="Ocean" AutomationProperties.Name="Ocean">
+                      <Ellipse Width="22" Height="22"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2B5CFF" Offset="0"/><GradientStop Color="#2BD9FF" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <TextBlock Style="{StaticResource Caption}" Text="DEMO"/>
+                  <Button x:Name="PlayAllButton" Content="Play all" Click="PlayAllClick" MinWidth="88" CornerRadius="15" Height="30" Padding="14,0,14,0"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource Caption}" Text="TRANSPARENCY"/>
+                    <TextBlock x:Name="GlassText" Style="{StaticResource Caption}" Foreground="{ThemeResource MutedBrush}" Text="35%"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ToggleSwitch x:Name="TransparencySwitch" OnContent="" OffContent="" MinWidth="0" IsOn="True"
+                                  Toggled="TransparencyToggled" AutomationProperties.Name="Transparency"/>
+                    <Slider x:Name="GlassSlider" Width="110" Minimum="0" Maximum="90" StepFrequency="5" Value="35"
+                            ValueChanged="GlassChanged" AutomationProperties.Name="Transparency level" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </StackPanel>
               </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:SendButton x:Name="SendButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Text="Send" DoneText="Sent!" Click="SendClick"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="The paper plane flies off with a trail and the label flips to &quot;Sent!&quot;. It comes back after ResetAfter."/>
-            </StackPanel>
-          </Border>
+            </Border>
+          </Grid>
 
-          <!-- 3. Confetti burst -->
-          <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="3  Confetti Burst"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUIConfettiButton"/>
+          <!-- The six buttons, each on a card of its own -->
+          <Grid Grid.Row="1" ColumnSpacing="20" RowSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition/>
+              <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. Hold to confirm -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="1  Hold to Confirm"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIHoldButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:HoldButton x:Name="HoldButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,12,0,0"
+                      Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceMutedBrush}"
+                      Text="Hold to delete" DoneText="Deleted" Confirmed="HoldConfirmed"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="Hold it down: a ring fills around the button, then it turns into a check. Let go early and the ring runs back."/>
               </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:ConfettiButton x:Name="ConfettiButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0"
-                    Text="Celebrate" ConfettiCount="48" Click="ConfettiClick"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="A click bursts confetti out of the button. The pieces flutter, turn over and fall."/>
-            </StackPanel>
-          </Border>
+            </Border>
 
-          <!-- 4. Copy feedback -->
-          <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="4  Copy Feedback"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUICopyButton"/>
+            <!-- 2. Paper plane -->
+            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="2  Paper Plane"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUISendButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:SendButton x:Name="SendButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Text="Send" DoneText="Sent!" Click="SendClick"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="The paper plane flies off with a trail and the label flips to &quot;Sent!&quot;. It comes back after ResetAfter."/>
               </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:CopyButton x:Name="CopyButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24,0,0"
-                    Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceTextBrush}"
-                    Text="join.app/x7Kq2" DoneText="Copied!" Copied="CopyCopied"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="A click copies the text to the clipboard. The icon turns into a check and a &quot;Copied!&quot; tooltip pops up."/>
-            </StackPanel>
-          </Border>
+            </Border>
 
-          <!-- 5. Shine sweep -->
-          <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="5  Shine Sweep"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUIShineButton"/>
+            <!-- 3. Confetti burst -->
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="3  Confetti Burst"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIConfettiButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:ConfettiButton x:Name="ConfettiButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0"
+                      Text="Celebrate" ConfettiCount="48" Click="ConfettiClick"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="A click bursts confetti out of the button. The pieces flutter, turn over and fall."/>
               </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:ShineButton x:Name="ShineButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Text="Upgrade to Pro" Click="ShineClick"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="A diagonal shine sweeps across the button and sparkles twinkle around it. Hover it for one more shine."/>
-            </StackPanel>
-          </Border>
+            </Border>
 
-          <!-- 6. Slide to confirm -->
-          <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
-            <StackPanel Spacing="14">
-              <StackPanel Spacing="1">
-                <TextBlock Style="{StaticResource CardTitle}" Text="6  Slide to Confirm"/>
-                <TextBlock Style="{StaticResource CardClass}" Text="TWinUISlideButton"/>
+            <!-- 4. Copy feedback -->
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="4  Copy Feedback"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUICopyButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:CopyButton x:Name="CopyButton1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24,0,0"
+                      Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceTextBrush}"
+                      Text="join.app/x7Kq2" DoneText="Copied!" Copied="CopyCopied"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="A click copies the text to the clipboard. The icon turns into a check and a &quot;Copied!&quot; tooltip pops up."/>
               </StackPanel>
-              <Grid Style="{StaticResource Stage}">
-                <rw:SlideButton x:Name="SlideButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceMutedBrush}"
-                    Text="Slide to confirm" DoneText="Confirmed" Confirmed="SlideConfirmed"/>
-              </Grid>
-              <TextBlock Style="{StaticResource CardText}" Text="Drag the knob to the end: the track fills and the knob turns into a check. Enter or Space slides it too."/>
-            </StackPanel>
-          </Border>
-        </Grid>
+            </Border>
 
-        <!-- What the events report, and the XAML behind a button -->
-        <Grid Grid.Row="2" ColumnSpacing="20">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#FF5FA8" VerticalAlignment="Center"/>
-            <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center"
-                       Text="Use any button, or press Play all. Their events report here."/>
-          </StackPanel>
-          <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="14,6,14,7">
-            <TextBlock Style="{StaticResource CardClass}" Foreground="{ThemeResource MutedBrush}"
-                       Text="&lt;rw:SlideButton Text=&quot;Slide to pay&quot; Confirmed=&quot;PayConfirmed&quot;/&gt;"/>
-          </Border>
+            <!-- 5. Shine sweep -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="5  Shine Sweep"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUIShineButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:ShineButton x:Name="ShineButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Text="Upgrade to Pro" Click="ShineClick"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="A diagonal shine sweeps across the button and sparkles twinkle around it. Hover it for one more shine."/>
+              </StackPanel>
+            </Border>
+
+            <!-- 6. Slide to confirm -->
+            <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="1">
+                  <TextBlock Style="{StaticResource CardTitle}" Text="6  Slide to Confirm"/>
+                  <TextBlock Style="{StaticResource CardClass}" Text="TWinUISlideButton"/>
+                </StackPanel>
+                <Grid Style="{StaticResource Stage}">
+                  <rw:SlideButton x:Name="SlideButton1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceEdgeBrush}" Foreground="{ThemeResource SurfaceMutedBrush}"
+                      Text="Slide to confirm" DoneText="Confirmed" Confirmed="SlideConfirmed"/>
+                </Grid>
+                <TextBlock Style="{StaticResource CardText}" Text="Drag the knob to the end: the track fills and the knob turns into a check. Enter or Space slides it too."/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- What the events report, and the XAML behind a button -->
+          <Grid Grid.Row="2" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#FF5FA8" VerticalAlignment="Center"/>
+              <TextBlock x:Name="StatusText" FontSize="13" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center"
+                         Text="Use any button, or press Play all. Their events report here."/>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="14,6,14,7">
+              <TextBlock Style="{StaticResource CardClass}" Foreground="{ThemeResource MutedBrush}"
+                         Text="&lt;rw:SlideButton Text=&quot;Slide to pay&quot; Confirmed=&quot;PayConfirmed&quot;/&gt;"/>
+            </Border>
+          </Grid>
         </Grid>
       </Grid>
     </ScrollViewer>

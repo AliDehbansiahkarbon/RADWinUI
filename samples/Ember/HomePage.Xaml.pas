@@ -25,56 +25,56 @@ type
   {$M+}
   THomePageBase = class(TWinUIXamlPage)
   protected
-    GreetingText: TWinUITextBlock;         // HomePage.xaml(113) <TextBlock>
-    DateText: TWinUITextBlock;             // HomePage.xaml(114) <TextBlock>
-    NewOrderButton: TWinUIShineButton;     // HomePage.xaml(116) <ShineButton>
-    KpiRow: TWinUIGrid;                    // HomePage.xaml(121) <Grid>
-    RevenueCard: TWinUIBorder;             // HomePage.xaml(128) <Border>
-    RevenueValue: TWinUITextBlock;         // HomePage.xaml(132) <TextBlock>
-    RevenueDelta: TWinUITextBlock;         // HomePage.xaml(133) <TextBlock>
-    OrdersCard: TWinUIBorder;              // HomePage.xaml(136) <Border>
-    OpenOrdersValue: TWinUITextBlock;      // HomePage.xaml(140) <TextBlock>
-    StockCard: TWinUIBorder;               // HomePage.xaml(144) <Border>
-    StockValue: TWinUITextBlock;           // HomePage.xaml(148) <TextBlock>
-    StockBar: TWinUIProgressBar;           // HomePage.xaml(149) <ProgressBar>
-    BatchCard: TWinUIBorder;               // HomePage.xaml(152) <Border>
-    BatchValue: TWinUITextBlock;           // HomePage.xaml(156) <TextBlock>
-    BatchHint: TWinUITextBlock;            // HomePage.xaml(157) <TextBlock>
-    WeekCard: TWinUIBorder;                // HomePage.xaml(168) <Border>
-    WeekTotal: TWinUITextBlock;            // HomePage.xaml(176) <TextBlock>
-    Chart: TWinUIGrid;                     // HomePage.xaml(178) <Grid>
-    Value0: TWinUITextBlock;               // HomePage.xaml(189) <TextBlock>
-    Bar0: TWinUIBorder;                    // HomePage.xaml(190) <Border>
-    Day0: TWinUITextBlock;                 // HomePage.xaml(191) <TextBlock>
-    Value1: TWinUITextBlock;               // HomePage.xaml(194) <TextBlock>
-    Bar1: TWinUIBorder;                    // HomePage.xaml(195) <Border>
-    Day1: TWinUITextBlock;                 // HomePage.xaml(196) <TextBlock>
-    Value2: TWinUITextBlock;               // HomePage.xaml(199) <TextBlock>
-    Bar2: TWinUIBorder;                    // HomePage.xaml(200) <Border>
-    Day2: TWinUITextBlock;                 // HomePage.xaml(201) <TextBlock>
-    Value3: TWinUITextBlock;               // HomePage.xaml(204) <TextBlock>
-    Bar3: TWinUIBorder;                    // HomePage.xaml(205) <Border>
-    Day3: TWinUITextBlock;                 // HomePage.xaml(206) <TextBlock>
-    Value4: TWinUITextBlock;               // HomePage.xaml(209) <TextBlock>
-    Bar4: TWinUIBorder;                    // HomePage.xaml(210) <Border>
-    Day4: TWinUITextBlock;                 // HomePage.xaml(211) <TextBlock>
-    Value5: TWinUITextBlock;               // HomePage.xaml(214) <TextBlock>
-    Bar5: TWinUIBorder;                    // HomePage.xaml(215) <Border>
-    Day5: TWinUITextBlock;                 // HomePage.xaml(216) <TextBlock>
-    Value6: TWinUITextBlock;               // HomePage.xaml(219) <TextBlock>
-    Bar6: TWinUIBorder;                    // HomePage.xaml(220) <Border>
-    Day6: TWinUITextBlock;                 // HomePage.xaml(221) <TextBlock>
-    RoastCard: TWinUIBorder;               // HomePage.xaml(228) <Border>
-    CoffeeBox: TWinUIComboBox;             // HomePage.xaml(252) <ComboBox>
-    KgText: TWinUITextBlock;               // HomePage.xaml(257) <TextBlock>
-    KgSlider: TWinUISlider;                // HomePage.xaml(259) <Slider>
-    CoffeeNotes: TWinUITextBlock;          // HomePage.xaml(261) <TextBlock>
-    StartRoastButton: TWinUISlideButton;   // HomePage.xaml(263) <SlideButton>
-    TopCard: TWinUIBorder;                 // HomePage.xaml(275) <Border>
-    TopList: TWinUIItemsControl;           // HomePage.xaml(278) <ItemsControl>
-    RecentCard: TWinUIBorder;              // HomePage.xaml(299) <Border>
-    AllOrdersLink: TWinUIHyperlinkButton;  // HomePage.xaml(303) <HyperlinkButton>
-    RecentList: TWinUIItemsControl;        // HomePage.xaml(306) <ItemsControl>
+    GreetingText: TWinUITextBlock;         // HomePage.xaml(115) <TextBlock>
+    DateText: TWinUITextBlock;             // HomePage.xaml(116) <TextBlock>
+    NewOrderButton: TWinUIShineButton;     // HomePage.xaml(118) <ShineButton>
+    KpiRow: TWinUIGrid;                    // HomePage.xaml(123) <Grid>
+    RevenueCard: TWinUIBorder;             // HomePage.xaml(130) <Border>
+    RevenueValue: TWinUITextBlock;         // HomePage.xaml(134) <TextBlock>
+    RevenueDelta: TWinUITextBlock;         // HomePage.xaml(135) <TextBlock>
+    OrdersCard: TWinUIBorder;              // HomePage.xaml(138) <Border>
+    OpenOrdersValue: TWinUITextBlock;      // HomePage.xaml(142) <TextBlock>
+    StockCard: TWinUIBorder;               // HomePage.xaml(146) <Border>
+    StockValue: TWinUITextBlock;           // HomePage.xaml(150) <TextBlock>
+    StockBar: TWinUIProgressBar;           // HomePage.xaml(151) <ProgressBar>
+    BatchCard: TWinUIBorder;               // HomePage.xaml(154) <Border>
+    BatchValue: TWinUITextBlock;           // HomePage.xaml(158) <TextBlock>
+    BatchHint: TWinUITextBlock;            // HomePage.xaml(159) <TextBlock>
+    WeekCard: TWinUIBorder;                // HomePage.xaml(170) <Border>
+    WeekTotal: TWinUITextBlock;            // HomePage.xaml(178) <TextBlock>
+    Chart: TWinUIGrid;                     // HomePage.xaml(180) <Grid>
+    Value0: TWinUITextBlock;               // HomePage.xaml(191) <TextBlock>
+    Bar0: TWinUIBorder;                    // HomePage.xaml(192) <Border>
+    Day0: TWinUITextBlock;                 // HomePage.xaml(193) <TextBlock>
+    Value1: TWinUITextBlock;               // HomePage.xaml(196) <TextBlock>
+    Bar1: TWinUIBorder;                    // HomePage.xaml(197) <Border>
+    Day1: TWinUITextBlock;                 // HomePage.xaml(198) <TextBlock>
+    Value2: TWinUITextBlock;               // HomePage.xaml(201) <TextBlock>
+    Bar2: TWinUIBorder;                    // HomePage.xaml(202) <Border>
+    Day2: TWinUITextBlock;                 // HomePage.xaml(203) <TextBlock>
+    Value3: TWinUITextBlock;               // HomePage.xaml(206) <TextBlock>
+    Bar3: TWinUIBorder;                    // HomePage.xaml(207) <Border>
+    Day3: TWinUITextBlock;                 // HomePage.xaml(208) <TextBlock>
+    Value4: TWinUITextBlock;               // HomePage.xaml(211) <TextBlock>
+    Bar4: TWinUIBorder;                    // HomePage.xaml(212) <Border>
+    Day4: TWinUITextBlock;                 // HomePage.xaml(213) <TextBlock>
+    Value5: TWinUITextBlock;               // HomePage.xaml(216) <TextBlock>
+    Bar5: TWinUIBorder;                    // HomePage.xaml(217) <Border>
+    Day5: TWinUITextBlock;                 // HomePage.xaml(218) <TextBlock>
+    Value6: TWinUITextBlock;               // HomePage.xaml(221) <TextBlock>
+    Bar6: TWinUIBorder;                    // HomePage.xaml(222) <Border>
+    Day6: TWinUITextBlock;                 // HomePage.xaml(223) <TextBlock>
+    RoastCard: TWinUIBorder;               // HomePage.xaml(230) <Border>
+    CoffeeBox: TWinUIComboBox;             // HomePage.xaml(254) <ComboBox>
+    KgText: TWinUITextBlock;               // HomePage.xaml(259) <TextBlock>
+    KgSlider: TWinUISlider;                // HomePage.xaml(261) <Slider>
+    CoffeeNotes: TWinUITextBlock;          // HomePage.xaml(263) <TextBlock>
+    StartRoastButton: TWinUISlideButton;   // HomePage.xaml(265) <SlideButton>
+    TopCard: TWinUIBorder;                 // HomePage.xaml(277) <Border>
+    TopList: TWinUIItemsControl;           // HomePage.xaml(280) <ItemsControl>
+    RecentCard: TWinUIBorder;              // HomePage.xaml(301) <Border>
+    AllOrdersLink: TWinUIHyperlinkButton;  // HomePage.xaml(305) <HyperlinkButton>
+    RecentList: TWinUIItemsControl;        // HomePage.xaml(308) <ItemsControl>
     procedure WireXaml;
     {$IFDEF DEBUG}
     procedure ReloadXaml(const AXaml: string);
@@ -183,234 +183,237 @@ const
     '  </Page.Resources>' + sLineBreak +
     '' + sLineBreak +
     '  <ScrollViewer>' + sLineBreak +
-    '    <Grid RowSpacing="18" Padding="0,4,0,8" MaxWidth="1240" HorizontalAlignment="Stretch">' + sLineBreak +
-    '      <Grid.RowDefinitions>' + sLineBreak +
-    '        <RowDefinition Height="Auto" />' + sLineBreak +
-    '        <RowDefinition Height="Auto" />' + sLineBreak +
-    '        <RowDefinition Height="Auto" />' + sLineBreak +
-    '        <RowDefinition Height="Auto" />' + sLineBreak +
-    '      </Grid.RowDefinitions>' + sLineBreak +
-    '' + sLineBreak +
-    '      ' + sLineBreak +
-    '      <Grid ColumnSpacing="16">' + sLineBreak +
-    '        <Grid.ColumnDefinitions>' + sLineBreak +
-    '          <ColumnDefinition Width="*" />' + sLineBreak +
-    '          <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '        </Grid.ColumnDefinitions>' + sLineBreak +
-    '        <StackPanel Spacing="2" VerticalAlignment="Center">' + sLineBreak +
-    '          <TextBlock x:Name="GreetingText" Text="Good morning" FontSize="32" FontWeight="SemiBold" />' + sLineBreak +
-    '          <TextBlock x:Name="DateText" Style="{StaticResource Label}" FontSize="14" />' + sLineBreak +
-    '        </StackPanel>' + sLineBreak +
-    '        <ns2:ShineButton x:Name="NewOrderButton" x:Uid="NewOrderButton" Grid.Column="1" Text="New order" VerticalAlignment="Center" AccentFrom="{ThemeResource EmberFrom}" AccentTo="{ThemeResource Embe' +
-    'rTo}" />' + sLineBreak +
-    '      </Grid>' + sLineBreak +
-    '' + sLineBreak +
-    '      ' + sLineBreak +
-    '      <Grid x:Name="KpiRow" Grid.Row="1" ColumnSpacing="16">' + sLineBreak +
-    '        <Grid.ColumnDefinitions>' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '        </Grid.ColumnDefinitions>' + sLineBreak +
-    '        <Border x:Name="RevenueCard" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="10">' + sLineBreak +
-    '            <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
-    '            <TextBlock x:Uid="RevenueLabel" Style="{StaticResource Label}" Text="Revenue today" />' + sLineBreak +
-    '            <TextBlock x:Name="RevenueValue" Style="{StaticResource Value}" />' + sLineBreak +
-    '            <TextBlock x:Name="RevenueDelta" FontSize="12" Foreground="#2E9E5B" />' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '        <Border x:Name="OrdersCard" Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="10">' + sLineBreak +
-    '            <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
-    '            <TextBlock x:Uid="OpenOrdersLabel" Style="{StaticResource Label}" Text="Open orders" />' + sLineBreak +
-    '            <TextBlock x:Name="OpenOrdersValue" Style="{StaticResource Value}" />' + sLineBreak +
-    '            <TextBlock x:Uid="OpenOrdersHint" FontSize="12" Style="{StaticResource Label}" Text="Waiting to be roasted or shipped" />' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '        <Border x:Name="StockCard" Grid.Column="2" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="10">' + sLineBreak +
-    '            <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
-    '            <TextBlock x:Uid="StockLabel" Style="{StaticResource Label}" Text="Green coffee in stock" />' + sLineBreak +
-    '            <TextBlock x:Name="StockValue" Style="{StaticResource Value}" />' + sLineBreak +
-    '            <ProgressBar x:Name="StockBar" Maximum="1000" Value="632" Margin="0,6,0,0" />' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '        <Border x:Name="BatchCard" Grid.Column="3" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="10">' + sLineBreak +
-    '            <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
-    '            <TextBlock x:Uid="BatchLabel" Style="{StaticResource Label}" Text="Roaster" />' + sLineBreak +
-    '            <TextBlock x:Name="BatchValue" Style="{StaticResource Value}" />' + sLineBreak +
-    '            <TextBlock x:Name="BatchHint" FontSize="12" Style="{StaticResource Label}" />' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '      </Grid>' + sLineBreak +
-    '' + sLineBreak +
-    '      ' + sLineBreak +
-    '      <Grid Grid.Row="2" ColumnSpacing="16">' + sLineBreak +
-    '        <Grid.ColumnDefinitions>' + sLineBreak +
-    '          <ColumnDefinition Width="1.55*" />' + sLineBreak +
-    '          <ColumnDefinition Width="*" />' + sLineBreak +
-    '        </Grid.ColumnDefinitions>' + sLineBreak +
-    '        <Border x:Name="WeekCard" Style="{StaticResource Card}">' + sLineBreak +
-    '          <Grid RowSpacing="12">' + sLineBreak +
-    '            <Grid.RowDefinitions>' + sLineBreak +
-    '              <RowDefinition Height="Auto" />' + sLineBreak +
-    '              <RowDefinition Height="*" />' + sLineBreak +
-    '            </Grid.RowDefinitions>' + sLineBreak +
-    '            <Grid>' + sLineBreak +
-    '              <TextBlock x:Uid="WeekTitle" Style="{StaticResource CardTitle}" Text="Sales this week" />' + sLineBreak +
-    '              <TextBlock x:Name="WeekTotal" HorizontalAlignment="Right" FontWeight="SemiBold" />' + sLineBreak +
-    '            </Grid>' + sLineBreak +
-    '            <Grid x:Name="Chart" Grid.Row="1" Height="232" Padding="4,0">' + sLineBreak +
-    '              <Grid.ColumnDefinitions>' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '                <ColumnDefinition />' + sLineBreak +
-    '              </Grid.ColumnDefinitions>' + sLineBreak +
-    '              <StackPanel VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value0" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar0" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day0" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value1" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar1" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day1" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value2" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar2" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day2" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value3" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar3" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day3" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value4" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar4" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day4" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value5" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar5" Style="{StaticResource Bar}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day5" Style="{StaticResource BarDay}" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '              <StackPanel Grid.Column="6" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
-    '                <TextBlock x:Name="Value6" Style="{StaticResource BarValue}" />' + sLineBreak +
-    '                <Border x:Name="Bar6" Style="{StaticResource Bar}" Background="{StaticResource TodayBarBrush}" />' + sLineBreak +
-    '                <TextBlock x:Name="Day6" Style="{StaticResource BarDay}" FontWeight="SemiBold" />' + sLineBreak +
-    '              </StackPanel>' + sLineBreak +
-    '            </Grid>' + sLineBreak +
-    '          </Grid>' + sLineBreak +
-    '        </Border>' + sLineBreak +
+    '    ' + sLineBreak +
+    '    <Grid>' + sLineBreak +
+    '      <Grid RowSpacing="18" Padding="0,4,0,8" MaxWidth="1240" HorizontalAlignment="Stretch">' + sLineBreak +
+    '        <Grid.RowDefinitions>' + sLineBreak +
+    '          <RowDefinition Height="Auto" />' + sLineBreak +
+    '          <RowDefinition Height="Auto" />' + sLineBreak +
+    '          <RowDefinition Height="Auto" />' + sLineBreak +
+    '          <RowDefinition Height="Auto" />' + sLineBreak +
+    '        </Grid.RowDefinitions>' + sLineBreak +
     '' + sLineBreak +
     '        ' + sLineBreak +
-    '        <Border x:Name="RoastCard" Grid.Column="1" CornerRadius="16" Padding="24,20" Background="{StaticResource EmberBrush}" RequestedTheme="Dark">' + sLineBreak +
-    '          <Border.Resources>' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackValueFill" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderThumbBackground" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="White" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackFill" Color="#59FFFFFF" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#73FFFFFF" />' + sLineBreak +
-    '            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#73FFFFFF" />' + sLineBreak +
-    '          </Border.Resources>' + sLineBreak +
-    '          <Grid RowSpacing="14">' + sLineBreak +
-    '            <Grid.RowDefinitions>' + sLineBreak +
-    '              <RowDefinition Height="Auto" />' + sLineBreak +
-    '              <RowDefinition Height="Auto" />' + sLineBreak +
-    '              <RowDefinition Height="*" />' + sLineBreak +
-    '              <RowDefinition Height="Auto" />' + sLineBreak +
-    '            </Grid.RowDefinitions>' + sLineBreak +
-    '            <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
-    '              <FontIcon Glyph="" FontSize="20" Foreground="White" />' + sLineBreak +
-    '              <TextBlock x:Uid="NextRoastTitle" Text="Next roast" FontSize="18" FontWeight="SemiBold" Foreground="White" />' + sLineBreak +
-    '            </StackPanel>' + sLineBreak +
-    '            <ComboBox x:Name="CoffeeBox" x:Uid="CoffeeBox" Grid.Row="1" Header="Coffee" HorizontalAlignment="Stretch" />' + sLineBreak +
-    '            <StackPanel Grid.Row="2" Spacing="4">' + sLineBreak +
-    '              <Grid>' + sLineBreak +
-    '                <TextBlock x:Uid="BatchSizeLabel" Text="Batch size" Foreground="#E6FFFFFF" />' + sLineBreak +
-    '                <TextBlock x:Name="KgText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="White" />' + sLineBreak +
-    '              </Grid>' + sLineBreak +
-    '              <Slider x:Name="KgSlider" Minimum="5" Maximum="25" StepFrequency="1" Value="12" AutomationProperties.Name="Batch size" />' + sLineBreak +
-    '              <TextBlock x:Name="CoffeeNotes" FontSize="13" Foreground="#D9FFFFFF" TextWrapping="Wrap" />' + sLineBreak +
-    '            </StackPanel>' + sLineBreak +
-    '            <ns2:SlideButton x:Name="StartRoastButton" x:Uid="StartRoastButton" Grid.Row="3" HorizontalAlignment="Stretch" Width="Auto" Text="Slide to start the roast" DoneText="Roasting" AccentFrom="' +
-    '{ThemeResource EmberFrom}" AccentTo="{ThemeResource EmberTo}" />' + sLineBreak +
-    '          </Grid>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '      </Grid>' + sLineBreak +
+    '        <Grid ColumnSpacing="16">' + sLineBreak +
+    '          <Grid.ColumnDefinitions>' + sLineBreak +
+    '            <ColumnDefinition Width="*" />' + sLineBreak +
+    '            <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '          </Grid.ColumnDefinitions>' + sLineBreak +
+    '          <StackPanel Spacing="2" VerticalAlignment="Center">' + sLineBreak +
+    '            <TextBlock x:Name="GreetingText" Text="Good morning" FontSize="32" FontWeight="SemiBold" />' + sLineBreak +
+    '            <TextBlock x:Name="DateText" Style="{StaticResource Label}" FontSize="14" />' + sLineBreak +
+    '          </StackPanel>' + sLineBreak +
+    '          <ns2:ShineButton x:Name="NewOrderButton" x:Uid="NewOrderButton" Grid.Column="1" Text="New order" VerticalAlignment="Center" AccentFrom="{ThemeResource EmberFrom}" AccentTo="{ThemeResource Em' +
+    'berTo}" />' + sLineBreak +
+    '        </Grid>' + sLineBreak +
     '' + sLineBreak +
-    '      ' + sLineBreak +
-    '      <Grid Grid.Row="3" ColumnSpacing="16">' + sLineBreak +
-    '        <Grid.ColumnDefinitions>' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '          <ColumnDefinition />' + sLineBreak +
-    '        </Grid.ColumnDefinitions>' + sLineBreak +
-    '        <Border x:Name="TopCard" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="12">' + sLineBreak +
-    '            <TextBlock x:Uid="TopTitle" Style="{StaticResource CardTitle}" Text="Best sellers, last 30 days" />' + sLineBreak +
-    '            <ItemsControl x:Name="TopList">' + sLineBreak +
-    '              <ItemsControl.ItemTemplate>' + sLineBreak +
-    '                <DataTemplate>' + sLineBreak +
-    '                  <Grid ColumnSpacing="12" Padding="0,6">' + sLineBreak +
-    '                    <Grid.ColumnDefinitions>' + sLineBreak +
-    '                      <ColumnDefinition Width="150" />' + sLineBreak +
-    '                      <ColumnDefinition Width="*" />' + sLineBreak +
-    '                      <ColumnDefinition Width="64" />' + sLineBreak +
-    '                    </Grid.ColumnDefinitions>' + sLineBreak +
-    '                    <StackPanel>' + sLineBreak +
-    '                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />' + sLineBreak +
-    '                      <TextBlock Text="{Binding Origin}" FontSize="12" Opacity="0.65" />' + sLineBreak +
-    '                    </StackPanel>' + sLineBreak +
-    '                    <ProgressBar Grid.Column="1" Value="{Binding Share}" Maximum="100" VerticalAlignment="Center" />' + sLineBreak +
-    '                    <TextBlock Grid.Column="2" Text="{Binding KgText}" HorizontalAlignment="Right" VerticalAlignment="Center" />' + sLineBreak +
-    '                  </Grid>' + sLineBreak +
-    '                </DataTemplate>' + sLineBreak +
-    '              </ItemsControl.ItemTemplate>' + sLineBreak +
-    '            </ItemsControl>' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
-    '        <Border x:Name="RecentCard" Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
-    '          <StackPanel Spacing="12">' + sLineBreak +
-    '            <Grid>' + sLineBreak +
-    '              <TextBlock x:Uid="RecentTitle" Style="{StaticResource CardTitle}" Text="Newest orders" />' + sLineBreak +
-    '              <HyperlinkButton x:Name="AllOrdersLink" x:Uid="AllOrdersLink" Content="All orders" HorizontalAlignment="Right" Padding="4,0" />' + sLineBreak +
+    '        ' + sLineBreak +
+    '        <Grid x:Name="KpiRow" Grid.Row="1" ColumnSpacing="16">' + sLineBreak +
+    '          <Grid.ColumnDefinitions>' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '          </Grid.ColumnDefinitions>' + sLineBreak +
+    '          <Border x:Name="RevenueCard" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="10">' + sLineBreak +
+    '              <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
+    '              <TextBlock x:Uid="RevenueLabel" Style="{StaticResource Label}" Text="Revenue today" />' + sLineBreak +
+    '              <TextBlock x:Name="RevenueValue" Style="{StaticResource Value}" />' + sLineBreak +
+    '              <TextBlock x:Name="RevenueDelta" FontSize="12" Foreground="#2E9E5B" />' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '          <Border x:Name="OrdersCard" Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="10">' + sLineBreak +
+    '              <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
+    '              <TextBlock x:Uid="OpenOrdersLabel" Style="{StaticResource Label}" Text="Open orders" />' + sLineBreak +
+    '              <TextBlock x:Name="OpenOrdersValue" Style="{StaticResource Value}" />' + sLineBreak +
+    '              <TextBlock x:Uid="OpenOrdersHint" FontSize="12" Style="{StaticResource Label}" Text="Waiting to be roasted or shipped" />' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '          <Border x:Name="StockCard" Grid.Column="2" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="10">' + sLineBreak +
+    '              <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
+    '              <TextBlock x:Uid="StockLabel" Style="{StaticResource Label}" Text="Green coffee in stock" />' + sLineBreak +
+    '              <TextBlock x:Name="StockValue" Style="{StaticResource Value}" />' + sLineBreak +
+    '              <ProgressBar x:Name="StockBar" Maximum="1000" Value="632" Margin="0,6,0,0" />' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '          <Border x:Name="BatchCard" Grid.Column="3" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="10">' + sLineBreak +
+    '              <Border Style="{StaticResource Disc}"><FontIcon Style="{StaticResource DiscIcon}" Glyph="" /></Border>' + sLineBreak +
+    '              <TextBlock x:Uid="BatchLabel" Style="{StaticResource Label}" Text="Roaster" />' + sLineBreak +
+    '              <TextBlock x:Name="BatchValue" Style="{StaticResource Value}" />' + sLineBreak +
+    '              <TextBlock x:Name="BatchHint" FontSize="12" Style="{StaticResource Label}" />' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '        </Grid>' + sLineBreak +
+    '' + sLineBreak +
+    '        ' + sLineBreak +
+    '        <Grid Grid.Row="2" ColumnSpacing="16">' + sLineBreak +
+    '          <Grid.ColumnDefinitions>' + sLineBreak +
+    '            <ColumnDefinition Width="1.55*" />' + sLineBreak +
+    '            <ColumnDefinition Width="*" />' + sLineBreak +
+    '          </Grid.ColumnDefinitions>' + sLineBreak +
+    '          <Border x:Name="WeekCard" Style="{StaticResource Card}">' + sLineBreak +
+    '            <Grid RowSpacing="12">' + sLineBreak +
+    '              <Grid.RowDefinitions>' + sLineBreak +
+    '                <RowDefinition Height="Auto" />' + sLineBreak +
+    '                <RowDefinition Height="*" />' + sLineBreak +
+    '              </Grid.RowDefinitions>' + sLineBreak +
+    '              <Grid>' + sLineBreak +
+    '                <TextBlock x:Uid="WeekTitle" Style="{StaticResource CardTitle}" Text="Sales this week" />' + sLineBreak +
+    '                <TextBlock x:Name="WeekTotal" HorizontalAlignment="Right" FontWeight="SemiBold" />' + sLineBreak +
+    '              </Grid>' + sLineBreak +
+    '              <Grid x:Name="Chart" Grid.Row="1" Height="232" Padding="4,0">' + sLineBreak +
+    '                <Grid.ColumnDefinitions>' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                  <ColumnDefinition />' + sLineBreak +
+    '                </Grid.ColumnDefinitions>' + sLineBreak +
+    '                <StackPanel VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value0" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar0" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day0" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value1" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar1" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day1" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value2" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar2" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day2" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value3" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar3" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day3" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="4" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value4" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar4" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day4" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value5" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar5" Style="{StaticResource Bar}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day5" Style="{StaticResource BarDay}" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '                <StackPanel Grid.Column="6" VerticalAlignment="Bottom" Spacing="6">' + sLineBreak +
+    '                  <TextBlock x:Name="Value6" Style="{StaticResource BarValue}" />' + sLineBreak +
+    '                  <Border x:Name="Bar6" Style="{StaticResource Bar}" Background="{StaticResource TodayBarBrush}" />' + sLineBreak +
+    '                  <TextBlock x:Name="Day6" Style="{StaticResource BarDay}" FontWeight="SemiBold" />' + sLineBreak +
+    '                </StackPanel>' + sLineBreak +
+    '              </Grid>' + sLineBreak +
     '            </Grid>' + sLineBreak +
-    '            <ItemsControl x:Name="RecentList">' + sLineBreak +
-    '              <ItemsControl.ItemTemplate>' + sLineBreak +
-    '                <DataTemplate>' + sLineBreak +
-    '                  <Grid ColumnSpacing="12" Padding="0,6">' + sLineBreak +
-    '                    <Grid.ColumnDefinitions>' + sLineBreak +
-    '                      <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '                      <ColumnDefinition Width="*" />' + sLineBreak +
-    '                      <ColumnDefinition Width="Auto" />' + sLineBreak +
-    '                    </Grid.ColumnDefinitions>' + sLineBreak +
-    '                    <PersonPicture DisplayName="{Binding Customer}" Width="34" Height="34" />' + sLineBreak +
-    '                    <StackPanel Grid.Column="1" VerticalAlignment="Center">' + sLineBreak +
-    '                      <TextBlock Text="{Binding Customer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />' + sLineBreak +
-    '                      <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />' + sLineBreak +
-    '                    </StackPanel>' + sLineBreak +
-    '                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">' + sLineBreak +
-    '                      <TextBlock Text="{Binding TotalText}" FontWeight="SemiBold" HorizontalAlignment="Right" />' + sLineBreak +
-    '                      <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" />' + sLineBreak +
-    '                    </StackPanel>' + sLineBreak +
-    '                  </Grid>' + sLineBreak +
-    '                </DataTemplate>' + sLineBreak +
-    '              </ItemsControl.ItemTemplate>' + sLineBreak +
-    '            </ItemsControl>' + sLineBreak +
-    '          </StackPanel>' + sLineBreak +
-    '        </Border>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '' + sLineBreak +
+    '          ' + sLineBreak +
+    '          <Border x:Name="RoastCard" Grid.Column="1" CornerRadius="16" Padding="24,20" Background="{StaticResource EmberBrush}" RequestedTheme="Dark">' + sLineBreak +
+    '            <Border.Resources>' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackValueFill" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderThumbBackground" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="White" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackFill" Color="#59FFFFFF" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#73FFFFFF" />' + sLineBreak +
+    '              <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#73FFFFFF" />' + sLineBreak +
+    '            </Border.Resources>' + sLineBreak +
+    '            <Grid RowSpacing="14">' + sLineBreak +
+    '              <Grid.RowDefinitions>' + sLineBreak +
+    '                <RowDefinition Height="Auto" />' + sLineBreak +
+    '                <RowDefinition Height="Auto" />' + sLineBreak +
+    '                <RowDefinition Height="*" />' + sLineBreak +
+    '                <RowDefinition Height="Auto" />' + sLineBreak +
+    '              </Grid.RowDefinitions>' + sLineBreak +
+    '              <StackPanel Orientation="Horizontal" Spacing="10">' + sLineBreak +
+    '                <FontIcon Glyph="" FontSize="20" Foreground="White" />' + sLineBreak +
+    '                <TextBlock x:Uid="NextRoastTitle" Text="Next roast" FontSize="18" FontWeight="SemiBold" Foreground="White" />' + sLineBreak +
+    '              </StackPanel>' + sLineBreak +
+    '              <ComboBox x:Name="CoffeeBox" x:Uid="CoffeeBox" Grid.Row="1" Header="Coffee" HorizontalAlignment="Stretch" />' + sLineBreak +
+    '              <StackPanel Grid.Row="2" Spacing="4">' + sLineBreak +
+    '                <Grid>' + sLineBreak +
+    '                  <TextBlock x:Uid="BatchSizeLabel" Text="Batch size" Foreground="#E6FFFFFF" />' + sLineBreak +
+    '                  <TextBlock x:Name="KgText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="White" />' + sLineBreak +
+    '                </Grid>' + sLineBreak +
+    '                <Slider x:Name="KgSlider" Minimum="5" Maximum="25" StepFrequency="1" Value="12" AutomationProperties.Name="Batch size" />' + sLineBreak +
+    '                <TextBlock x:Name="CoffeeNotes" FontSize="13" Foreground="#D9FFFFFF" TextWrapping="Wrap" />' + sLineBreak +
+    '              </StackPanel>' + sLineBreak +
+    '              <ns2:SlideButton x:Name="StartRoastButton" x:Uid="StartRoastButton" Grid.Row="3" HorizontalAlignment="Stretch" Width="Auto" Text="Slide to start the roast" DoneText="Roasting" AccentFrom' +
+    '="{ThemeResource EmberFrom}" AccentTo="{ThemeResource EmberTo}" />' + sLineBreak +
+    '            </Grid>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '        </Grid>' + sLineBreak +
+    '' + sLineBreak +
+    '        ' + sLineBreak +
+    '        <Grid Grid.Row="3" ColumnSpacing="16">' + sLineBreak +
+    '          <Grid.ColumnDefinitions>' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '            <ColumnDefinition />' + sLineBreak +
+    '          </Grid.ColumnDefinitions>' + sLineBreak +
+    '          <Border x:Name="TopCard" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="12">' + sLineBreak +
+    '              <TextBlock x:Uid="TopTitle" Style="{StaticResource CardTitle}" Text="Best sellers, last 30 days" />' + sLineBreak +
+    '              <ItemsControl x:Name="TopList">' + sLineBreak +
+    '                <ItemsControl.ItemTemplate>' + sLineBreak +
+    '                  <DataTemplate>' + sLineBreak +
+    '                    <Grid ColumnSpacing="12" Padding="0,6">' + sLineBreak +
+    '                      <Grid.ColumnDefinitions>' + sLineBreak +
+    '                        <ColumnDefinition Width="150" />' + sLineBreak +
+    '                        <ColumnDefinition Width="*" />' + sLineBreak +
+    '                        <ColumnDefinition Width="64" />' + sLineBreak +
+    '                      </Grid.ColumnDefinitions>' + sLineBreak +
+    '                      <StackPanel>' + sLineBreak +
+    '                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />' + sLineBreak +
+    '                        <TextBlock Text="{Binding Origin}" FontSize="12" Opacity="0.65" />' + sLineBreak +
+    '                      </StackPanel>' + sLineBreak +
+    '                      <ProgressBar Grid.Column="1" Value="{Binding Share}" Maximum="100" VerticalAlignment="Center" />' + sLineBreak +
+    '                      <TextBlock Grid.Column="2" Text="{Binding KgText}" HorizontalAlignment="Right" VerticalAlignment="Center" />' + sLineBreak +
+    '                    </Grid>' + sLineBreak +
+    '                  </DataTemplate>' + sLineBreak +
+    '                </ItemsControl.ItemTemplate>' + sLineBreak +
+    '              </ItemsControl>' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '          <Border x:Name="RecentCard" Grid.Column="1" Style="{StaticResource Card}">' + sLineBreak +
+    '            <StackPanel Spacing="12">' + sLineBreak +
+    '              <Grid>' + sLineBreak +
+    '                <TextBlock x:Uid="RecentTitle" Style="{StaticResource CardTitle}" Text="Newest orders" />' + sLineBreak +
+    '                <HyperlinkButton x:Name="AllOrdersLink" x:Uid="AllOrdersLink" Content="All orders" HorizontalAlignment="Right" Padding="4,0" />' + sLineBreak +
+    '              </Grid>' + sLineBreak +
+    '              <ItemsControl x:Name="RecentList">' + sLineBreak +
+    '                <ItemsControl.ItemTemplate>' + sLineBreak +
+    '                  <DataTemplate>' + sLineBreak +
+    '                    <Grid ColumnSpacing="12" Padding="0,6">' + sLineBreak +
+    '                      <Grid.ColumnDefinitions>' + sLineBreak +
+    '                        <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '                        <ColumnDefinition Width="*" />' + sLineBreak +
+    '                        <ColumnDefinition Width="Auto" />' + sLineBreak +
+    '                      </Grid.ColumnDefinitions>' + sLineBreak +
+    '                      <PersonPicture DisplayName="{Binding Customer}" Width="34" Height="34" />' + sLineBreak +
+    '                      <StackPanel Grid.Column="1" VerticalAlignment="Center">' + sLineBreak +
+    '                        <TextBlock Text="{Binding Customer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />' + sLineBreak +
+    '                        <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />' + sLineBreak +
+    '                      </StackPanel>' + sLineBreak +
+    '                      <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">' + sLineBreak +
+    '                        <TextBlock Text="{Binding TotalText}" FontWeight="SemiBold" HorizontalAlignment="Right" />' + sLineBreak +
+    '                        <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" />' + sLineBreak +
+    '                      </StackPanel>' + sLineBreak +
+    '                    </Grid>' + sLineBreak +
+    '                  </DataTemplate>' + sLineBreak +
+    '                </ItemsControl.ItemTemplate>' + sLineBreak +
+    '              </ItemsControl>' + sLineBreak +
+    '            </StackPanel>' + sLineBreak +
+    '          </Border>' + sLineBreak +
+    '        </Grid>' + sLineBreak +
     '      </Grid>' + sLineBreak +
     '    </Grid>' + sLineBreak +
     '  </ScrollViewer>' + sLineBreak +
@@ -491,15 +494,15 @@ begin
   AllOrdersLink := FindElement<TWinUIHyperlinkButton>('AllOrdersLink');
   RecentList := FindElement<TWinUIItemsControl>('RecentList');
   // Event wiring
-  // HomePage.xaml(116): Click="NewOrderClick"
+  // HomePage.xaml(118): Click="NewOrderClick"
   NewOrderButton.OnClick := TWinUIWinValueEventHandler(PublishedMethod('NewOrderClick'));
-  // HomePage.xaml(252): SelectionChanged="CoffeeChanged"
+  // HomePage.xaml(254): SelectionChanged="CoffeeChanged"
   CoffeeBox.OnSelectionChanged := TWinUISelectionChangedEventHandler(PublishedMethod('CoffeeChanged'));
-  // HomePage.xaml(259): ValueChanged="KgChanged"
+  // HomePage.xaml(261): ValueChanged="KgChanged"
   KgSlider.OnValueChanged := TWinUIRangeBaseValueChangedEventHandler(PublishedMethod('KgChanged'));
-  // HomePage.xaml(263): Confirmed="StartRoastConfirmed"
+  // HomePage.xaml(265): Confirmed="StartRoastConfirmed"
   StartRoastButton.OnConfirmed := TWinUIWinValueEventHandler(PublishedMethod('StartRoastConfirmed'));
-  // HomePage.xaml(303): Click="AllOrdersClick"
+  // HomePage.xaml(305): Click="AllOrdersClick"
   AllOrdersLink.Click.Add(NotifyProc<TWinUIRoutedEventArgs>('AllOrdersClick'));
 end;
 
