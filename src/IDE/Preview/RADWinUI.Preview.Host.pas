@@ -1481,6 +1481,38 @@ begin
   end;
 end;
 
+/// True when the framework source of this checkout is newer than the running preview
+/// exe (src\IDE\Preview\<platform>\<config>), so the preview may lack its latest keys,
+/// controls or fixes. Checked once, False outside a checkout.
+function PreviewOutOfDate: Boolean;
+const
+  Folders: array[0..1] of string = ('src\Framework', 'src\Generated');
+{$J+}
+  Checked: Boolean = False;
+  Stale: Boolean = False;
+{$J-}
+var
+  Root, Folder, FileName: string;
+  Built, Stamp: TDateTime;
+begin
+  if not Checked then
+  begin
+    Checked := True;
+    Root := TPath.GetFullPath(TPath.Combine(ExtractFileDir(ParamStr(0)), '..\..\..\..\..'));
+    if FileAge(ParamStr(0), Built) then
+      for Folder in Folders do
+        if TDirectory.Exists(TPath.Combine(Root, Folder)) then
+          for FileName in TDirectory.GetFiles(TPath.Combine(Root, Folder)) do
+            if (SameText(ExtractFileExt(FileName), '.pas') or SameText(ExtractFileExt(FileName), '.json')) and
+              FileAge(FileName, Stamp) and (Stamp > Built) then
+            begin
+              Stale := True;
+              Break;
+            end;
+  end;
+  Result := Stale;
+end;
+
 function TPreviewWindow.Load(const APath, AXaml: string): string;
 var
   Text, Window, Caption, Kept: string;
@@ -1526,6 +1558,11 @@ begin
       Result := StringReplace(Trim(E.Message), sLineBreak, ' ', [rfReplaceAll]);
       if APath <> '' then
         Result := ExtractFileName(APath) + ': ' + Result;
+      if PreviewOutOfDate then
+        Result := Result + sLineBreak + 'The preview is out of date: it is older than the RADWinUI framework ' +
+          'source, so this error may come from an older framework. Build it again (Build All of the RADWinUI ' +
+          'project group, or scripts\Build.ps1 -Project src\IDE\Preview\RADWinUIPreview.dpr -Config Release), ' +
+          'then open the file again.';
       FErrorText.Text := Result;
       FErrorBar.Visibility := TWinUIVisibility.Visible;
     end;

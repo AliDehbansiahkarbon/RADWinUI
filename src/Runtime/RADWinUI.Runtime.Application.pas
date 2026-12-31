@@ -314,8 +314,23 @@ begin
   // the exe's manifest already set the awareness.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   InstallCrashReport; // a native crash leaves a report instead of a silent exit
-  EnsureNotElevated;
-  TWinAppRuntime.Initialize;
+  try
+    EnsureNotElevated;
+    TWinAppRuntime.Initialize;
+  except
+    on E: Exception do
+    begin
+      // Without the runtime there is no app: say why once and end normally, an
+      // exception leaving the program block adds a crash dialog and a leak report
+      MessageBox(0, PChar(E.Message), PChar(ChangeFileExt(ExtractFileName(ParamStr(0)), '')),
+        MB_OK or MB_ICONERROR or MB_TASKMODAL);
+      ExitCode := 1;
+      // The custom types the units registered, which a normal run frees after Application.Start
+      if Assigned(CustomXamlTypesRelease) then
+        CustomXamlTypesRelease;
+      Exit;
+    end;
+  end;
   try
     CheckWinRT(RoInitialize(RO_INIT_SINGLETHREADED), 'RoInitialize');
     try

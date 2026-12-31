@@ -7,8 +7,9 @@
   packages\RADWinUIWizard.dproj (Win64, the 64-bit IDE, bin64\bds.exe)
   and packages\RADWinUIWizard32.dproj (Win32, the classic IDE, bin\bds.exe).
   Each .bpl goes to build\packages\<platform>. Then builds
-  the live preview host its Tools > RADWinUI Preview command starts
-  (src\IDE\Preview\Win64\Release\RADWinUIPreview.exe) and runs
+  the live preview host (src\IDE\Preview\Win64\Release\RADWinUIPreview.exe).
+  The packages start the newest Release build of Win64 and Win32, so this
+  one is used unless a newer Win32 build exists. Then it runs
   Test-WizardPackage.ps1. It does not install or register anything.
 
 .EXAMPLE

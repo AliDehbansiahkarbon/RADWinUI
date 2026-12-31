@@ -1,0 +1,255 @@
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rw="using:RADWinUI.Controls"
+    x:Class="TMainWindow" Title="Atelier" Width="1240" Height="860" MinWidth="980" MinHeight="640"
+    WindowStartupLocation="CenterScreen" Backdrop="Mica">
+  <!-- A style studio: the Styler and the StyleBook of the Tool Palette's
+       Theming category give the whole window its look with no code. The two
+       pickers in the header are the Styler's ThemePicker and PresetPicker, so
+       the Styler fills them and follows them by itself. The left column sets
+       the rest of the Styler's properties, a few lines of MainWindow.pas each.
+       Everything on the right takes its colours from {ThemeResource Styler...}
+       brushes or is a plain WinUI control, and follows every change at once. -->
+  <Grid x:Name="Root" Background="{ThemeResource StylerBaseBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="320"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Soft light behind the showcase, in the style's glow colours -->
+    <Ellipse Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Width="760" Height="760" Opacity="0.30"
+             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-300,-260,0" IsHitTestVisible="False">
+      <Ellipse.Fill>
+        <RadialGradientBrush>
+          <GradientStop Color="{ThemeResource StylerGradientFromColor}" Offset="0"/>
+          <GradientStop Color="#00808080" Offset="1"/>
+        </RadialGradientBrush>
+      </Ellipse.Fill>
+    </Ellipse>
+    <Ellipse Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Width="680" Height="680" Opacity="0.22"
+             HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-200,0,0,-320" IsHitTestVisible="False">
+      <Ellipse.Fill>
+        <RadialGradientBrush>
+          <GradientStop Color="{ThemeResource StylerGradientToColor}" Offset="0"/>
+          <GradientStop Color="#00808080" Offset="1"/>
+        </RadialGradientBrush>
+      </Ellipse.Fill>
+    </Ellipse>
+
+    <!-- Header: the name and the two pickers the Styler fills -->
+    <Grid Grid.Row="0" Grid.ColumnSpan="2" Padding="28,20,28,16" ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <Border Width="40" Height="40" CornerRadius="12" Background="{ThemeResource StylerAccentGradientBrush}">
+          <FontIcon Glyph="&#xE790;" FontSize="20" Foreground="{ThemeResource StylerOnAccentBrush}"/>
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Atelier" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource StylerTextBrush}"/>
+          <TextBlock Text="One Styler, the whole app" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+        </StackPanel>
+      </StackPanel>
+      <ComboBox x:Name="ThemeBox" Grid.Column="2" Header="Theme" MinWidth="170" AutomationProperties.Name="Theme"/>
+      <ComboBox x:Name="PresetBox" Grid.Column="3" Header="Style" MinWidth="200" AutomationProperties.Name="Style"/>
+    </Grid>
+
+    <!-- Left: the Styler's other properties -->
+    <Border Grid.Row="1" Margin="28,0,0,0" CornerRadius="{ThemeResource StylerCardCornerRadius}" Background="{ThemeResource StylerPanelBrush}"
+            BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="1">
+      <ScrollViewer>
+        <StackPanel Padding="20" Spacing="18">
+          <TextBlock Text="STYLE" FontSize="12" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource StylerMutedBrush}"/>
+
+          <StackPanel Spacing="10">
+            <ToggleSwitch x:Name="AccentSwitch" Header="Accent" OffContent="Automatic" OnContent="Manual" Toggled="AccentToggled"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="RoseSwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#E11D48" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Rose" AutomationProperties.Name="Rose" Click="SwatchClick"/>
+              <Button x:Name="ClaySwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#C2410C" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Clay" AutomationProperties.Name="Clay" Click="SwatchClick"/>
+              <Button x:Name="HoneySwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#D97706" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Honey" AutomationProperties.Name="Honey" Click="SwatchClick"/>
+              <Button x:Name="SageSwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#4D7C0F" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Sage" AutomationProperties.Name="Sage" Click="SwatchClick"/>
+              <Button x:Name="TealSwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#0F766E" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Teal" AutomationProperties.Name="Teal" Click="SwatchClick"/>
+              <Button x:Name="IndigoSwatch" Width="32" Height="32" Padding="0" CornerRadius="16" Background="#4F46E5" BorderBrush="{ThemeResource StylerLineBrush}" ToolTipService.ToolTip="Indigo" AutomationProperties.Name="Indigo" Click="SwatchClick"/>
+            </StackPanel>
+            <TextBlock Text="Automatic takes the style's own accent, and under Fluent the Windows accent." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+          </StackPanel>
+
+          <ComboBox x:Name="BackdropBox" Header="Backdrop" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="BackdropChanged">
+            <ComboBoxItem Content="Default"/>
+            <ComboBoxItem Content="None"/>
+            <ComboBoxItem Content="Mica"/>
+            <ComboBoxItem Content="Mica Alt"/>
+            <ComboBoxItem Content="Acrylic"/>
+          </ComboBox>
+          <TextBlock Text="Shows through the window background. Try it in the Dark or Light theme with Mica or Acrylic."
+                     TextWrapping="Wrap" FontSize="12" Margin="0,-10,0,0" Foreground="{ThemeResource StylerMutedBrush}"/>
+          <ComboBox x:Name="CornerBox" Header="Corners" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="CornerChanged">
+            <ComboBoxItem Content="Default"/>
+            <ComboBoxItem Content="Square"/>
+            <ComboBoxItem Content="Rounded"/>
+            <ComboBoxItem Content="Pill"/>
+          </ComboBox>
+          <TextBlock Text="Rounds the buttons, boxes and cards. The Atelier style has corners of its own, so pick another style to try it."
+                     TextWrapping="Wrap" FontSize="12" Margin="0,-10,0,0" Foreground="{ThemeResource StylerMutedBrush}"/>
+          <ComboBox x:Name="DensityBox" Header="Density" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="DensityChanged">
+            <ComboBoxItem Content="Standard"/>
+            <ComboBoxItem Content="Compact"/>
+          </ComboBox>
+          <ToggleSwitch x:Name="TitleBarSwitch" Header="Styled title bar" IsOn="True" Toggled="TitleBarToggled"/>
+          <TextBlock Text="Pick Atelier in the Style box for the StyleBook of this window. Your theme and style are kept for the next start."
+                     TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Right: what the style does to a page -->
+    <ScrollViewer Grid.Row="1" Grid.Column="1">
+      <StackPanel Padding="24,0,28,24" Spacing="18" MaxWidth="900">
+        <!-- Hero card on the accent gradient -->
+        <Border CornerRadius="{ThemeResource StylerCardCornerRadius}" Padding="28" Background="{ThemeResource StylerAccentGradientBrush}">
+          <Grid ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6">
+              <TextBlock Text="Spring collection" FontSize="13" Foreground="{ThemeResource StylerOnAccentBrush}" Opacity="0.85"/>
+              <TextBlock Text="Make it yours" FontSize="30" FontWeight="SemiBold" Foreground="{ThemeResource StylerOnAccentBrush}"/>
+              <TextBlock Text="Every colour on this page comes from the Styler. Change the style, the theme or the accent and watch it all follow."
+                         TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{ThemeResource StylerOnAccentBrush}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+              <TextBlock Text="128" FontSize="40" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{ThemeResource StylerOnAccentBrush}"/>
+              <TextBlock Text="pieces in stock" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource StylerOnAccentBrush}" Opacity="0.85"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Three small cards -->
+        <Grid ColumnSpacing="14">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border CornerRadius="{ThemeResource StylerCardCornerRadius}" Padding="18" Background="{ThemeResource StylerCardBrush}" BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="1">
+            <StackPanel Spacing="6">
+              <Border Width="36" Height="36" CornerRadius="10" HorizontalAlignment="Left" Background="{ThemeResource StylerAccentSoftBrush}">
+                <FontIcon Glyph="&#xE719;" FontSize="16" Foreground="{ThemeResource StylerAccentTextBrush}"/>
+              </Border>
+              <TextBlock Text="Orders today" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+              <TextBlock Text="46" FontSize="26" FontWeight="SemiBold" Foreground="{ThemeResource StylerTextBrush}"/>
+              <TextBlock Text="+12% on last week" FontSize="12" Foreground="{ThemeResource StylerGoodBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" CornerRadius="{ThemeResource StylerCardCornerRadius}" Padding="18" Background="{ThemeResource StylerCardBrush}" BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="1">
+            <StackPanel Spacing="6">
+              <Border Width="36" Height="36" CornerRadius="10" HorizontalAlignment="Left" Background="{ThemeResource StylerAccentSoftBrush}">
+                <FontIcon Glyph="&#xE8D7;" FontSize="16" Foreground="{ThemeResource StylerAccentTextBrush}"/>
+              </Border>
+              <TextBlock Text="Returns" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+              <TextBlock Text="3" FontSize="26" FontWeight="SemiBold" Foreground="{ThemeResource StylerTextBrush}"/>
+              <TextBlock Text="Two wait for a refund" FontSize="12" Foreground="{ThemeResource StylerWarningBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" CornerRadius="{ThemeResource StylerCardCornerRadius}" Padding="18" Background="{ThemeResource StylerCardBrush}" BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="1">
+            <StackPanel Spacing="6">
+              <Border Width="36" Height="36" CornerRadius="10" HorizontalAlignment="Left" Background="{ThemeResource StylerAccentSoftBrush}">
+                <FontIcon Glyph="&#xE734;" FontSize="16" Foreground="{ThemeResource StylerAccentTextBrush}"/>
+              </Border>
+              <TextBlock Text="Rating" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+              <TextBlock Text="4.8" FontSize="26" FontWeight="SemiBold" Foreground="{ThemeResource StylerTextBrush}"/>
+              <TextBlock Text="From 312 reviews" FontSize="12" Foreground="{ThemeResource StylerInfoBrush}"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Title="Live"
+                 Message="These are WinUI's own controls. The Styler recolours them through WinUI's resources, with no template of its own."/>
+
+        <!-- WinUI controls that follow the style -->
+        <Border CornerRadius="{ThemeResource StylerCardCornerRadius}" Padding="20" Background="{ThemeResource StylerCardBrush}" BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="1">
+          <Grid ColumnSpacing="28" RowSpacing="18">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.ColumnSpan="2" Text="Controls" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource StylerTextBrush}"/>
+
+            <StackPanel Grid.Row="1" Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Save draft"/>
+                <Button Content="Publish" Style="{StaticResource AccentButtonStyle}"/>
+              </StackPanel>
+              <ToggleSwitch Header="Show on the shop front" IsOn="True"/>
+              <CheckBox Content="Gift wrapping" IsChecked="True"/>
+            </StackPanel>
+            <RadioButtons Grid.Row="1" Grid.Column="1" Header="Delivery" SelectedIndex="1">
+              <RadioButton Content="Pick up in store"/>
+              <RadioButton Content="Standard, 3 to 5 days"/>
+              <RadioButton Content="Express, next day"/>
+            </RadioButtons>
+
+            <StackPanel Grid.Row="2" Spacing="12">
+              <Slider Header="Discount" Minimum="0" Maximum="50" Value="20" StepFrequency="5"/>
+              <StackPanel Spacing="6">
+                <TextBlock Text="Packing the order" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}"/>
+                <ProgressBar Value="64" Maximum="100"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+              <ProgressRing IsActive="True" Width="36" Height="36" AutomationProperties.Name="Syncing"/>
+              <TextBlock Text="Syncing the catalogue" VerticalAlignment="Center" Foreground="{ThemeResource StylerTextBrush}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Spacing="12">
+              <TextBox Header="Customer" PlaceholderText="Name or e-mail"/>
+              <CalendarDatePicker Header="Ship on" PlaceholderText="Choose a date" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="12">
+              <ComboBox Header="Size" SelectedIndex="1" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Small"/>
+                <ComboBoxItem Content="Medium"/>
+                <ComboBoxItem Content="Large"/>
+              </ComboBox>
+              <HyperlinkButton Content="See the size guide"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Status line, from OnStyleChanged -->
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="28,10" Background="{ThemeResource StylerPanelBrush}"
+            BorderBrush="{ThemeResource StylerLineBrush}" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Ellipse Width="10" Height="10" Fill="{ThemeResource StylerAccentBrush}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="StatusText" Text="Fluent" FontSize="12" Foreground="{ThemeResource StylerMutedBrush}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Border>
+
+    <!-- The look of the app: non-visual, shown as icons in the designer only -->
+    <rw:Styler x:Name="AppStyler" Theme="SystemDefault" Preset="Fluent" StyleBook="AtelierStyle"
+               ThemePicker="ThemeBox" PresetPicker="PresetBox" RememberChoice="True" StyledTitleBar="True"
+               StyleChanged="StyleChanged"/>
+    <rw:StyleBook x:Name="AtelierStyle" Title="Atelier" AccentLight="#B4532A" AccentDark="#F2A57E"
+                  BaseLight="#FAF6F1" BaseDark="#1B1613" TintSurfaces="True"
+                  GradientFrom="#C2410C" GradientTo="#E8A33D" Glow1="#F97316" Glow2="#E8A33D" Glow3="#B4532A"
+                  CornerSize="10"/>
+  </Grid>
+</Window>

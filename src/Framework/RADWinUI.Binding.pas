@@ -888,10 +888,22 @@ begin
 end;
 
 procedure TWinUIBindableList<T>.Insert(AIndex: Integer; AItem: T);
+var
+  I: Integer;
 begin
-  System.Insert(AItem, FItems, AIndex);
-  System.Insert(TWinUIBindable(nil), FBindables, AIndex);
-  System.Insert(IInspectable(nil), FBindableRefs, AIndex);
+  // Shifted by hand: System.Insert here stops the Win32 compiler with an internal error (F2084)
+  SetLength(FItems, Length(FItems) + 1);
+  SetLength(FBindables, Length(FItems));
+  SetLength(FBindableRefs, Length(FItems));
+  for I := High(FItems) downto AIndex + 1 do
+  begin
+    FItems[I] := FItems[I - 1];
+    FBindables[I] := FBindables[I - 1];
+    FBindableRefs[I] := FBindableRefs[I - 1];
+  end;
+  FItems[AIndex] := AItem;
+  FBindables[AIndex] := nil;
+  FBindableRefs[AIndex] := nil;
   Changed(CollectionChange.ItemInserted, AIndex);
 end;
 

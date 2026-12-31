@@ -5,7 +5,8 @@ program StylerTest;
   dictionary into the app's resources, gives windows its theme, fills and
   follows its pickers, recolours {ThemeResource} brushes when the preset, the
   theme or the accent changes, uses a StyleBook for Preset Custom, sets the
-  corners, goes back to Fluent while its StyleBook is out of the window (deleted
+  corners (of the controls on screen too), makes the page see-through over a
+  backdrop, goes back to Fluent while its StyleBook is out of the window (deleted
   in the designer) and takes it again when it is back (undo), remembers the user's choice and takes everything away again when it
   is gone. The window opens where RADWINUI_TEST_MONITOR puts test windows.
 *)
@@ -33,11 +34,14 @@ type
     FMergedBefore: Integer;
     FToggleBefore: Cardinal;
     FBook: IUIElement; // the StyleBook while it is out of the tree
+    FNewButton: IControl; // a Button made after the corners changed
     procedure Check(AOk: Boolean; const AWhat: string);
     procedure Step(Sender: TObject);
     function Styler: TWinUIStyler;
     function ProbeRgb(const AName: string): Cardinal;
     function ResourceRgb(const ATheme, AKey: string): Cardinal;
+    function ResourceAlpha(const ATheme, AKey: string): Integer;
+    function Corner(const AName: string): Double;
     function MergedCount: Integer;
     function SolidBrush(ARgb: Cardinal): TWinUISolidColorBrush;
     procedure StyleChanged(Sender: TObject; const E: TWinValue);
@@ -60,10 +64,19 @@ const
     '<ComboBox x:Name="PresetBox"/>' +
     '<Button Style="{StaticResource AccentButtonStyle}" Content="Accent"/>' +
     '<ToggleSwitch IsOn="True"/>' +
+    '<Button x:Name="CornerButton" Content="Corners"/>' +
+    '<Button x:Name="OwnCornerButton" Content="Own corners" CornerRadius="4"/>' +
+    '<Border x:Name="CardProbe" Width="40" Height="20" CornerRadius="{ThemeResource StylerCardCornerRadius}"/>' +
     '</StackPanel>' +
     '<rw:Styler x:Name="AppStyler" Theme="Dark" Preset="Lagoon" ThemePicker="ThemeBox" PresetPicker="PresetBox"/>' +
     '<rw:StyleBook x:Name="Harbour" Title="Harbour" AccentLight="#0F6E8C" AccentDark="#38BDF8" ' +
     'BaseDark="#0B1A22" BaseLight="#F0F6F8" CornerSize="12" Overrides="Dark:StylerInfoBrush=#FF123456"/>' +
+    '</Grid>';
+
+  RememberXaml =
+    '<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ' +
+    'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:rw="using:RADWinUI.Controls">' +
+    '<rw:Styler x:Name="AppStyler" Theme="Dark" Preset="Fluent" RememberChoice="True"/>' +
     '</Grid>';
 
   PlainXaml =
@@ -148,6 +161,29 @@ begin
     Result := Rgb(Solid.Color);
 end;
 
+// The uniform CornerRadius of a control or a Border, -1 when the corners differ
+function TTestWindow.Corner(const AName: string): Double;
+var
+  Element: TWinUIFrameworkElement;
+  Control: IControl;
+  Border: IBorder;
+  Radius: CornerRadius;
+begin
+  Result := -1;
+  Element := FindElement<TWinUIFrameworkElement>(AName);
+  if Element = nil then
+    Exit;
+  if Supports(TWinUIObject.IntfOf(Element, IInspectable), IControl, Control) then
+    Radius := Control.CornerRadius
+  else if Supports(TWinUIObject.IntfOf(Element, IInspectable), IBorder, Border) then
+    Radius := Border.CornerRadius
+  else
+    Exit;
+  if (Radius.TopLeft = Radius.TopRight) and (Radius.TopLeft = Radius.BottomRight) and
+    (Radius.TopLeft = Radius.BottomLeft) then
+    Result := Radius.TopLeft;
+end;
+
 function TTestWindow.SolidBrush(ARgb: Cardinal): TWinUISolidColorBrush;
 var
   C: TWinUIColor;
@@ -201,6 +237,22 @@ begin
     Result := Rgb(Reference.Value);
 end;
 
+// The alpha of a brush of the Styler's dictionary, -1 when missing
+function TTestWindow.ResourceAlpha(const ATheme, AKey: string): Integer;
+var
+  Merged: IVector_ResourceDictionary;
+  Map: IMap_Object_Object;
+  Solid: ISolidColorBrush;
+begin
+  Result := -1;
+  Merged := RADWinUI.Abi.Application.Current.Resources.MergedDictionaries;
+  Map := Merged.GetAt(Merged.get_Size - 1).ThemeDictionaries.Lookup(PropertyValue.CreateString(WinStr(ATheme)))
+    as IMap_Object_Object;
+  if Map.HasKey(PropertyValue.CreateString(WinStr(AKey))) and
+    Supports(Map.Lookup(PropertyValue.CreateString(WinStr(AKey))), ISolidColorBrush, Solid) then
+    Result := Solid.Color.A;
+end;
+
 procedure TTestWindow.Step(Sender: TObject);
 var
   ThemeBox, PresetBox: TWinUIComboBox;
@@ -208,10 +260,19 @@ var
   Value: Integer;
   Key: HKEY;
   Size, Kind: DWORD;
-  Corner: IInspectable;
+  CornerValue: IInspectable;
   Map: IMap_Object_Object;
   Panel: IPanel;
   Index: Cardinal;
+  Added: IUIElement;
+
+  function NewCorner: Double;
+  begin
+    Result := -1;
+    if (FNewButton <> nil) and (FNewButton.CornerRadius.TopLeft = FNewButton.CornerRadius.BottomRight) then
+      Result := FNewButton.CornerRadius.TopLeft;
+  end;
+
 begin
   Inc(FStep);
   try
@@ -255,9 +316,55 @@ begin
           Check(Content.ActualTheme = TWinUIElementTheme.Light, 'the content shows in the light theme');
           Check(ProbeRgb('AccentProbe') = $3B47E0, Format('the light accent of Sapphire shows (%.6x)',
             [ProbeRgb('AccentProbe')]));
+          // Corners: the controls on screen follow, a CornerRadius of their own stays
+          Check((Corner('CornerButton') = 4) and (Corner('ThemeBox') = 4), 'controls start with WinUI''s corners');
+          Styler.CornerStyle := TWinUICornerStyle.Square;
+          Check((Corner('CornerButton') = 0) and (Corner('ThemeBox') = 0), Format('Square: Button and ComboBox ' +
+            'have square corners (%g, %g)', [Corner('CornerButton'), Corner('ThemeBox')]));
+          Check(Corner('OwnCornerButton') = 4, 'a CornerRadius set in XAML stays');
+          Styler.CornerStyle := TWinUICornerStyle.Rounded;
+          Check((Corner('CornerButton') = 8) and (Corner('ThemeBox') = 8), Format('Rounded: 8 (%g, %g)',
+            [Corner('CornerButton'), Corner('ThemeBox')]));
+          Styler.CornerStyle := TWinUICornerStyle.Pill;
+          Check((Corner('CornerButton') = 16) and (Corner('ThemeBox') = 16), Format('Pill: 16 (%g, %g)',
+            [Corner('CornerButton'), Corner('ThemeBox')]));
+          Check(Corner('CardProbe') = 16, Format('{ThemeResource StylerCardCornerRadius} follows (%g)',
+            [Corner('CardProbe')]));
+          Check(Corner('OwnCornerButton') = 4, 'and the CornerRadius set in XAML still stays');
+          // A control made now takes the style's corners from WinUI's own style
+          Added := RADWinUI.Abi.XamlReader.Load(WinStr('<Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/' +
+            'presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="NewButton" Content="New"/>'))
+            as IUIElement;
+          Panel := TWinUIObject.IntfOf(FindElement<TWinUIFrameworkElement>('CornerButton').Parent, IPanel) as IPanel;
+          Panel.Children.Append(Added);
+          FNewButton := Added as IControl;
         end;
       2:
         begin
+          Check(NewCorner = 16, Format('a Button made afterwards has the Pill corners too (%g)',
+            [NewCorner]));
+          Styler.CornerStyle := TWinUICornerStyle.Default;
+          Check((Corner('CornerButton') = 4) and (Corner('ThemeBox') = 4) and (NewCorner = 4),
+            Format('Default: back to 4 (%g, %g, %g)', [Corner('CornerButton'), Corner('ThemeBox'), NewCorner]));
+          Check(Corner('CardProbe') = 8, Format('and the card corners to 8 (%g)', [Corner('CardProbe')]));
+          // Backdrop: over Mica, Mica Alt or Acrylic the page lets the backdrop show
+          Styler.Preset := TWinUIStylerPreset.Lagoon;
+          Check(ResourceAlpha('Dark', 'StylerBaseBrush') = $FF, 'without a backdrop the room is solid');
+          Styler.Backdrop := TWinUIStylerBackdrop.Acrylic;
+          Check(Backdrop = TWinUIBackdrop.Acrylic, 'Backdrop Acrylic gives the window Acrylic');
+          Check(ResourceAlpha('Dark', 'StylerBaseBrush') = $99, Format('over it the room''s base is a tint (%.2x)',
+            [ResourceAlpha('Dark', 'StylerBaseBrush')]));
+          Check(ResourceAlpha('Dark', 'ApplicationPageBackgroundThemeBrush') = $99, 'and so is WinUI''s page background');
+          Check(ResourceRgb('Dark', 'StylerBaseBrush') = $0A0B0F, 'in the room''s own colour');
+          Styler.Preset := TWinUIStylerPreset.Fluent;
+          Check(ResourceAlpha('Dark', 'StylerBaseBrush') = 0, 'Fluent over a backdrop: the page is the backdrop');
+          Styler.Backdrop := TWinUIStylerBackdrop.None;
+          Check((Backdrop = TWinUIBackdrop.None) and (ResourceAlpha('Dark', 'StylerBaseBrush') = $FF),
+            'Backdrop None: solid again');
+          Styler.Backdrop := TWinUIStylerBackdrop.Default;
+          Check(Backdrop = TWinUIBackdrop.None, 'Default gives the window its own backdrop back');
+          FNewButton := nil;
+          Styler.Preset := TWinUIStylerPreset.Sapphire;
           // Any colour as the accent
           Styler.UseAccent($E11D48);
           Check(Styler.AccentMode = TWinUIAccentMode.Manual, 'UseAccent makes AccentMode Manual');
@@ -274,8 +381,8 @@ begin
           Check(ResourceRgb('Dark', 'StylerInfoBrush') = $123456, 'and its overrides');
           Check(ResourceRgb('Light', 'StylerInfoBrush') <> $123456, 'a Dark: override leaves the light theme alone');
           Map := RADWinUI.Abi.Application.Current.Resources.MergedDictionaries.GetAt(MergedCount - 1) as IMap_Object_Object;
-          Corner := Map.Lookup(PropertyValue.CreateString(WinStr('ControlCornerRadius')));
-          Check(Corner <> nil, 'CornerSize sets ControlCornerRadius');
+          CornerValue := Map.Lookup(PropertyValue.CreateString(WinStr('ControlCornerRadius')));
+          Check(CornerValue <> nil, 'CornerSize sets ControlCornerRadius');
           // A StyleBook change shows at once
           FindElement<TWinUIStyleBook>('Harbour').AccentDark := SolidBrush($22C55E);
           Check(ProbeRgb('AccentProbe') = $22C55E, Format('a StyleBook change shows at once (%.6x)',
@@ -322,12 +429,20 @@ begin
             RegCloseKey(Key);
           end;
           Check(Value = Ord(TWinUIStylerPreset.Emerald), 'RememberChoice keeps the preset');
+          Styler.Theme := TWinUIStylerTheme.Light;
+          // A new start: a Styler that remembers takes the kept theme and preset, both
+          LoadContent(RememberXaml);
+        end;
+      6:
+        begin
+          Check(Styler.Theme = TWinUIStylerTheme.Light, 'RememberChoice restores the theme');
+          Check(Styler.Preset = TWinUIStylerPreset.Emerald, 'and the preset with it');
           RegDeleteKey(HKEY_CURRENT_USER, 'Software\StylerTest\Styler');
           RegDeleteKey(HKEY_CURRENT_USER, 'Software\StylerTest');
           // Content without a Styler: WinUI's own look again
           LoadContent(PlainXaml);
         end;
-      6:
+      7:
         begin
           Check(TWinUIStyler.Current = nil, 'without a Styler there is no current one');
           Check(MergedCount = FMergedBefore, 'the base dictionary is back in its place');

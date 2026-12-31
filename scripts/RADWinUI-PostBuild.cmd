@@ -2,12 +2,17 @@
 rem Post-build step of a RADWinUI project: copies the Windows App SDK bootstrap
 rem DLL next to the exe, and builds resources.pri from the project's
 rem Strings\<language>\*.resw. The SDK release comes from build\WindowsAppSDK.json.
-rem Usage: RADWinUI-PostBuild.cmd "<exe output folder>" ["<project folder>"]
+rem Usage: RADWinUI-PostBuild.cmd "<exe output folder>" ["<project folder>"] ["<platform>"]
 setlocal
 set "ROOT=%~dp0.."
 set "RELEASE="
 for /f tokens^=4^ delims^=^" %%v in ('findstr /c:"\"release\"" "%ROOT%\build\WindowsAppSDK.json"') do set "RELEASE=%%v"
-set "DLL=%ROOT%\third_party\WindowsAppSDK\%RELEASE%\Microsoft.WindowsAppSDK.Foundation\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll"
+rem A 32-bit build takes the x86 DLL: the platform argument says so or, from
+rem projects that do not pass it, an exe folder under Win32
+set "ARCH=win-x64"
+if /i "%~3"=="Win32" set "ARCH=win-x86"
+if "%~3"=="" echo "%~1" | findstr /i /c:"\Win32" >nul && set "ARCH=win-x86"
+set "DLL=%ROOT%\third_party\WindowsAppSDK\%RELEASE%\Microsoft.WindowsAppSDK.Foundation\runtimes\%ARCH%\native\Microsoft.WindowsAppRuntime.Bootstrap.dll"
 if "%RELEASE%"=="" goto NoSdk
 if not exist "%DLL%" goto NoSdk
 if not exist "%~1" mkdir "%~1"

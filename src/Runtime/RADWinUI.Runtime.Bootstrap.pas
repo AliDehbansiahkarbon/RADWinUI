@@ -106,7 +106,7 @@ begin
   if Root = '' then
     Exit('');
   Result := IncludeTrailingPathDelimiter(Root) + 'third_party\WindowsAppSDK\' + WindowsAppSDKVersionText +
-    '\Microsoft.WindowsAppSDK.Foundation\runtimes\win-x64\native';
+    '\Microsoft.WindowsAppSDK.Foundation\runtimes\' + {$IFDEF CPUX86}'win-x86'{$ELSE}'win-x64'{$ENDIF} + '\native';
 end;
 
 class procedure TWinAppRuntime.Initialize(AOptions: Cardinal);

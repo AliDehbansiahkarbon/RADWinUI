@@ -1,0 +1,480 @@
+<Page
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    x:Class="TSettingsPage">
+  <!-- Settings: the workspace gem, appearance, navigation, motion, notifications and the profile. -->
+  <Page.Resources>
+    <ResourceDictionary>
+      <!-- Prism's look, Sapphire dark as written here. PrismTheme.ApplyLook recolours
+           these brushes for the gem and the appearance picked in the theme menu. -->
+      <SolidColorBrush x:Key="BaseBrush" Color="#080B26"/>
+      <SolidColorBrush x:Key="PanelBrush" Color="#E6141842"/>
+      <SolidColorBrush x:Key="CardBrush" Color="#D91A1F55"/>
+      <SolidColorBrush x:Key="FieldBrush" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="PopupBrush" Color="#F7141842"/>
+      <SolidColorBrush x:Key="RimBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="LineBrush" Color="#0FFFFFFF"/>
+      <SolidColorBrush x:Key="TextBrush" Color="#F2FFFFFF"/>
+      <SolidColorBrush x:Key="MutedBrush" Color="#A6FFFFFF"/>
+      <SolidColorBrush x:Key="FaintBrush" Color="#6BFFFFFF"/>
+      <SolidColorBrush x:Key="Ink08" Color="#08FFFFFF"/>
+      <SolidColorBrush x:Key="Ink0D" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="Ink14" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="Ink1F" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="Ink33" Color="#33FFFFFF"/>
+      <SolidColorBrush x:Key="Ink80" Color="#80FFFFFF"/>
+      <SolidColorBrush x:Key="InkCC" Color="#CCFFFFFF"/>
+      <SolidColorBrush x:Key="Accent" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="AccentSoft" Color="#334F5BF5"/>
+      <SolidColorBrush x:Key="AccentFaint" Color="#1A4F5BF5"/>
+      <SolidColorBrush x:Key="AccentText" Color="#7B84F8"/>
+      <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+      <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8F98FF" Offset="0"/>
+        <GradientStop Color="#4F5BF5" Offset="0.55"/>
+        <GradientStop Color="#2A33B8" Offset="1"/>
+      </LinearGradientBrush>
+      <!-- The pipeline funnel: strong at the lead end, fading towards won -->
+      <LinearGradientBrush x:Key="FunnelBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8C4F5BF5" Offset="0"/>
+        <GradientStop Color="#664F5BF5" Offset="0.55"/>
+        <GradientStop Color="#F24F5BF5" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="BarBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8F98FF" Offset="0"/>
+        <GradientStop Color="#4F5BF5" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="GoodBrush" Color="#4ADE9A"/>
+      <SolidColorBrush x:Key="GoodSoftBrush" Color="#244ADE9A"/>
+      <SolidColorBrush x:Key="WarmBrush" Color="#F5B84A"/>
+      <SolidColorBrush x:Key="WarmSoftBrush" Color="#24F5B84A"/>
+      <SolidColorBrush x:Key="HotBrush" Color="#FF6B7D"/>
+      <SolidColorBrush x:Key="HotSoftBrush" Color="#24FF6B7D"/>
+      <SolidColorBrush x:Key="ColdBrush" Color="#7CB2FF"/>
+      <SolidColorBrush x:Key="ColdSoftBrush" Color="#247CB2FF"/>
+      <!-- The controls' own state brushes, in the gem's colour -->
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBackground" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForeground" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#B3FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackground" Color="#00232A6A"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#00FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForeground" Color="#B3FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#294F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#334F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#1F4F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ProgressBarForeground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBackground" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#CC232A6A"/>
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF1A1F55"/>
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlForeground" Color="#F2FFFFFF"/>
+      <!-- Shapes and type -->
+      <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource RimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Padding" Value="20,18"/>
+      </Style>
+      <Style x:Key="Field" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource RimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,10"/>
+      </Style>
+      <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Headline" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Label" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+      </Style>
+      <Style x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource FaintBrush}"/>
+      </Style>
+      <Style x:Key="Overline" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CharacterSpacing" Value="110"/>
+        <Setter Property="Foreground" Value="{StaticResource FaintBrush}"/>
+      </Style>
+      <Style x:Key="Value" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Big" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="40"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{StaticResource AccentSoft}"/>
+      </Style>
+      <Style x:Key="AvatarText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentText}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="PillText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="Chip" TargetType="Button">
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="FontSize" Value="12"/>
+      </Style>
+      <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="Ghost" TargetType="Button">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,8"/>
+      </Style>
+      <Style x:Key="Square" TargetType="Button">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="11"/>
+      </Style>
+      <Style x:Key="Segment" TargetType="ToggleButton">
+        <Setter Property="Padding" Value="14,6"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="BorderThickness" Value="0"/>
+      </Style>
+    </ResourceDictionary>
+  </Page.Resources>
+  <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14" Padding="2,4,10,24" MaxWidth="1500">
+      <StackPanel x:Name="Header" Spacing="2" Margin="4,6,0,0">
+        <TextBlock Text="System" Style="{StaticResource Caption}"/>
+        <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="Make the workspace yours" Style="{StaticResource Label}"/>
+      </StackPanel>
+      <!-- Workspace theme -->
+      <Border x:Name="GemCard" Style="{StaticResource Card}">
+        <StackPanel Spacing="12">
+          <StackPanel>
+            <TextBlock Text="Workspace theme" Style="{StaticResource CardTitle}"/>
+            <TextBlock x:Name="GemHint" Text="Sapphire, deep blue" Style="{StaticResource Caption}"/>
+          </StackPanel>
+          <Grid RowSpacing="10" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+              <Button x:Name="GemTile0" Tag="0" Click="GemClick" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#4F5BF5"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark0" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Sapphire" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Deep blue" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile1" Tag="1" Click="GemClick" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#2BD47A"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark1" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Emerald" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Vivid green" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile2" Tag="2" Click="GemClick" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#F0438C"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark2" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Rubellite" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Intense pink" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile3" Tag="3" Click="GemClick" Grid.Row="0" Grid.Column="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#FF7A2E"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark3" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Topaz" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Imperial orange" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile4" Tag="4" Click="GemClick" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#9A6BFF"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark4" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Amethyst" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Violet" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile5" Tag="5" Click="GemClick" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#4FCBF5"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark5" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Aquamarine" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Light blue" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile6" Tag="6" Click="GemClick" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#C8F135"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark6" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Peridot" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Lime green" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile7" Tag="7" Click="GemClick" Grid.Row="1" Grid.Column="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#2CC2B4"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark7" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Tourmaline" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Teal" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile8" Tag="8" Click="GemClick" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#F2EDE1"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark8" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Onyx" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Black and ivory" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile9" Tag="9" Click="GemClick" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#FFFFFF"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark9" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Diamond" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="White and sparkle" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button x:Name="GemTile10" Tag="10" Click="GemClick" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="12" Background="{StaticResource Ink08}" BorderBrush="{StaticResource RimBrush}" BorderThickness="1.5">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Grid Width="26" Height="26">
+                    <Ellipse Fill="#4CC2FF"/>
+                    <Ellipse Stroke="{StaticResource Ink33}" StrokeThickness="1"/>
+                    <FontIcon x:Name="GemMark10" Glyph="&#xE73E;" FontSize="12" Foreground="#111111" Visibility="Collapsed"/>
+                  </Grid>
+                  <StackPanel>
+                    <TextBlock Text="Windows accent" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="Your accent" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Grid ColumnSpacing="14">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <!-- Look and feel -->
+        <Border x:Name="LookCard" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Look and feel" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Appearance" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="Follow Windows, or keep it dark or light" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ComboBox x:Name="ThemeBox" Grid.Column="1" MinWidth="160" VerticalAlignment="Center" SelectionChanged="ThemeChanged"><ComboBoxItem Content="System default"/><ComboBoxItem Content="Dark"/><ComboBoxItem Content="Light"/></ComboBox>
+            </Grid>
+            <Border Height="1" Background="{StaticResource LineBrush}"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Navigation" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="A sidebar on the left or a floating dock at the bottom" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ComboBox x:Name="NavigationBox" Grid.Column="1" MinWidth="160" VerticalAlignment="Center" SelectionChanged="NavigationChanged"><ComboBoxItem Content="Sidebar"/><ComboBoxItem Content="Floating dock"/></ComboBox>
+            </Grid>
+            <Border Height="1" Background="{StaticResource LineBrush}"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Motion" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="Cards slide in, numbers count up and charts draw themselves" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch x:Name="MotionSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Toggled="MotionSwitchToggled"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <!-- Notifications -->
+        <Border x:Name="NoticeCard" Grid.Column="1" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Notifications" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="New messages" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="When a customer writes in a conversation" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch x:Name="MessagesSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Toggled="NoticeToggled"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource LineBrush}"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Deal changes" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="When a deal moves to another stage" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch x:Name="DealsSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Toggled="NoticeToggled"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource LineBrush}"/>
+            <Grid ColumnSpacing="16" Padding="0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Weekly digest" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="A summary of the pipeline every Monday" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ToggleSwitch x:Name="DigestSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Toggled="NoticeToggled"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <!-- Profile -->
+      <Border x:Name="ProfileCard" Style="{StaticResource Card}">
+        <Grid ColumnSpacing="18">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Border Width="72" Height="72" CornerRadius="36" VerticalAlignment="Top" Background="{StaticResource AccentGradient}">
+            <TextBlock x:Name="ProfileInitials" Text="ND" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource OnAccent}"/>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="10">
+            <TextBlock Text="Profile" Style="{StaticResource CardTitle}"/>
+            <TextBox x:Name="ProfileName" Header="Name" Text="Nora Duarte" TextChanged="ProfileChanged"/>
+            <TextBox x:Name="ProfileRole" Header="Role" Text="Head of sales"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="10">
+            <TextBlock Text=" " Style="{StaticResource CardTitle}"/>
+            <TextBox x:Name="ProfileEmail" Header="Email" Text="nora.duarte@prism.example"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+              <Button x:Name="SaveButton" Content="Save changes" Style="{StaticResource Primary}" Click="SaveClick"/>
+              <Button x:Name="ResetButton" Content="Reset look" Style="{StaticResource Ghost}" Click="ResetClick"/>
+              <TextBlock x:Name="SavedText" Text="" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource GoodBrush}"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

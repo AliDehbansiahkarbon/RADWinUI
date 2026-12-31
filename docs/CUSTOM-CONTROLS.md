@@ -2,7 +2,7 @@
 
 RADWinUI controls do not have to come from WinUI. A class derived from `TWinUICustomControl` (unit `RADWinUI.CustomControls`) is a real XAML element: XAML creates it, its properties are dependency properties, so bindings, styles and animations work on them, and Pascal sees the same object through `FindElement`.
 
-RADWinUI's own controls are built this way. They are in `RADWinUI.Controls`, `RADWinUI.TabBars`, `RADWinUI.ActionButtons`, `RADWinUI.DBControls`, `RADWinUI.TextFields`, `RADWinUI.SwipeActions`, `RADWinUI.Pagination` and `RADWinUI.ProgressSteps`, and on the Tool Palette in the Overlay, Tab Bars, Action Buttons, Data Controls, Text Fields, Swipe Actions, Pagination and Progress Steps categories.
+RADWinUI's own controls are built this way. They are in `RADWinUI.Controls`, `RADWinUI.TabBars`, `RADWinUI.ActionButtons`, `RADWinUI.DBControls`, `RADWinUI.TextFields`, `RADWinUI.SwipeActions`, `RADWinUI.Pagination`, `RADWinUI.ProgressSteps` and `RADWinUI.Styler`, and on the Tool Palette in the Overlay, Tab Bars, Action Buttons, Data Controls, Text Fields, Swipe Actions, Pagination, Progress Steps and Theming categories.
 
 ## Using them in XAML
 
@@ -38,7 +38,7 @@ XamlCodeGen gives every named element a typed field (`Notch: TWinUINotchPanel`) 
 | `TWinUIHotKey` | A system-wide keyboard shortcut, written like `Ctrl+Alt+T`. It fires while any program has the focus. `Registered` is False when another program owns the shortcut already. | `Keys`, `IsActive` | `Pressed` |
 | `TWinUIMediaSession` | The music or video playing on the PC (Spotify, a browser, Media Player), as the Windows volume flyout shows it. `Play`, `Pause`, `PlayPause`, `Next` and `Previous` control it. | `Title`, `Artist`, `AlbumTitle`, `SourceApp`, `IsPlaying`, `HasSession` | `Changed` |
 
-`TWinUIHotKey` and `TWinUIMediaSession` have no look. They stay collapsed wherever you put them.
+`TWinUIHotKey` and `TWinUIMediaSession` have no look. Like the VCL's non-visual components, they show as a small icon on the form in Design, so you can select, copy and delete them there, and stay hidden in the running app. The Object Inspector lists only their own properties and events, and their menu in the designer leaves out the layout and DoubleTapped commands.
 
 The overlay window itself is a set of `TWinUIWindow` properties, described in [FRAMEWORK-API.md](FRAMEWORK-API.md#overlay-windows).
 
@@ -238,6 +238,76 @@ Six controls in the Progress Steps category that show where the user is in a flo
 ```
 
 The text fields, swipe actions, pagers and progress steps all have `AccentFrom` and `AccentTo` (the accent gradient, violet to pink unless set), and use `Background`, `BorderBrush`, `Foreground` and `FontSize` like the action buttons. Without a `Background` they follow the light or dark theme by themselves.
+
+## Theming: the Styler and the StyleBook
+
+Two non-visual components in the Theming category (unit `RADWinUI.Styler`) give the whole app its look with no code. Put one of each in the main window. The designer allows one Styler and one StyleBook per window.
+
+```xml
+<rw:Styler x:Name="AppStyler" Theme="SystemDefault" Preset="Fluent" StyleBook="MyStyle"
+           ThemePicker="ThemeBox" PresetPicker="StyleBox" RememberChoice="True"/>
+<rw:StyleBook x:Name="MyStyle" Title="Harbour" AccentLight="#0F6E8C" AccentDark="#38BDF8"
+              BaseLight="#F0F6F8" BaseDark="#0B1A22" CornerSize="12"/>
+```
+
+### TWinUIStyler
+
+| Property | What it does |
+| --- | --- |
+| `Theme` | `SystemDefault` (follows Windows, or the IDE at design time), `Dark` or `Light`. |
+| `Preset` | The style: `Fluent` (the Windows accent), the ten gems `Sapphire`, `Emerald`, `Rubellite`, `Topaz`, `Amethyst`, `Aquamarine`, `Peridot`, `Tourmaline`, `Onyx` and `Diamond`, then `Coral`, `Lagoon`, `Iris`, `Amber`, `Violet`, `Sunset`, `Mint`, `Aurora` and `Ocean`, and `Custom` for the StyleBook. |
+| `AccentMode`, `AccentColor` | `Automatic` takes the style's accent (under Fluent the Windows accent, followed live). `Manual` uses `AccentColor`. `UseAccent($RRGGBB)` sets both from code. |
+| `StyledSurfaces` | A style with a room of its own paints the page, panel and card surfaces in it. True by default. |
+| `Backdrop` | `Default` leaves every window its own backdrop, or `None`, `Mica`, `MicaAlt`, `Acrylic` for all of them. Over Mica, Mica Alt or Acrylic (this one, or the window's own with `Default`) `StylerBaseBrush` and the page background keys are see-through: clear under Fluent, a tint of the room's colour under a style with a room. |
+| `CornerStyle` | `Default` (WinUI's 4 and 8), `Square`, `Rounded` or `Pill`, for controls, flyouts, dialogs and menus. Controls already on screen follow too. A `CornerRadius` set in XAML or code stays. A StyleBook's `CornerSize` wins over it under Preset `Custom`. |
+| `Density` | `Standard` or `Compact`, WinUI's compact sizing for lists, text boxes and buttons. |
+| `AppFont` | The font of the whole app, empty for Segoe UI Variable. |
+| `StyleBook` | The x:Name of the StyleBook that `Preset="Custom"` uses. The Object Inspector lists the window's StyleBooks. |
+| `ThemePicker`, `PresetPicker` | The x:Name of a ComboBox, ListBox or RadioButtons (a ToggleSwitch for the theme, on is dark). The Styler fills it and follows it, so the end user picks with no code. The StyleBook shows in the style picker by its `Title`. |
+| `RememberChoice` | Keeps the theme and style the user picked under `HKEY_CURRENT_USER\Software\<exe name>\Styler` for the next start. |
+| `StyledTitleBar` | The windows' title bars and caption buttons take the style's colours at run time, in the theme in effect. True by default. |
+| `OnStyleChanged` | After every change of the look: theme, style, accent and the rest. |
+
+Changes show at once in Design, after a hot reload and while the app runs. A page without a Styler of its own previews with the project's Styler, so pages look in the designer as they do at run time. Deleting the StyleBook sends the Styler back to Fluent at once, and Ctrl+Z brings the StyleBook and its style back.
+
+### TWinUIStyleBook
+
+A custom style kept as XAML attributes, used when the Styler's `Preset` is `Custom`. Colours left empty are derived from the accent.
+
+| Property | What it does |
+| --- | --- |
+| `Title` | The name of the style in a style picker. |
+| `AccentLight`, `AccentDark` | The accent in the light and the dark theme. |
+| `Bright`, `Deep` | The lighter and darker shades of the accent. |
+| `OnAccentLight`, `OnAccentDark` | Text on the accent, per theme. |
+| `BaseLight`, `BaseDark` | The room behind panels and cards. Empty: WinUI's own surfaces. With `TintSurfaces` the panels and cards of the room take a little of the accent. |
+| `GradientFrom`, `GradientTo` | The accent gradient. |
+| `Glow1`, `Glow2`, `Glow3` | Glow colours for backgrounds. |
+| `CornerSize` | The corner radius of controls in DIPs, -1 for the Styler's `CornerStyle`. |
+| `AppFont` | The font of the app, empty for the Styler's `AppFont`. |
+| `Overrides` | Any app or WinUI brush by key, as `Key=#AARRGGBB` pairs split by `;`. `Light:Key=...` or `Dark:Key=...` sets it for one theme only. |
+
+**The Style Designer.** Double-click the StyleBook in Design, or choose Design Style... on its menu. It shows the 13 colours with their derived defaults, lets you start from any preset, sets the corners, the font and the overrides, and paints a live picture of the light and the dark theme. Open and Save read and write `.rwstyle` files, to use a style in other projects. OK writes the attributes back to the XAML as one undoable edit.
+
+**Colours in the Object Inspector.** Every colour property, of the StyleBook and of any other control, has a **...** button that opens a colour dialog. It starts from the current `#RRGGBB` or `#AARRGGBB` value and keeps its alpha.
+
+### The Styler brushes
+
+The Styler sets WinUI's own accent and surface keys (`AccentFillColorDefaultBrush`, `ToggleSwitchFillOn`, `ApplicationPageBackgroundThemeBrush` and the rest), so WinUI's controls follow the style with no template of their own. It also has brushes for your XAML, in a light and a dark set:
+
+| Key | Use |
+| --- | --- |
+| `StylerAccentBrush`, `StylerAccentBrightBrush`, `StylerAccentDeepBrush` | The accent and its shades. |
+| `StylerAccentTextBrush` | Accent coloured text that reads on the page. |
+| `StylerOnAccentBrush` | Text and icons on the accent. |
+| `StylerAccentSoftBrush`, `StylerAccentFaintBrush` | Light tints of the accent, behind icons and chips. |
+| `StylerAccentGradientBrush` | The accent gradient, for hero cards and headers. |
+| `StylerGlow1Brush`, `StylerGlow2Brush`, `StylerGlow3Brush` | Glow colours. |
+| `StylerBaseBrush`, `StylerPanelBrush`, `StylerCardBrush`, `StylerFieldBrush` | The room, panels, cards and input fields. |
+| `StylerTextBrush`, `StylerMutedBrush`, `StylerFaintBrush`, `StylerLineBrush` | Text, secondary text, faint text and lines. |
+| `StylerGoodBrush`, `StylerWarningBrush`, `StylerErrorBrush`, `StylerInfoBrush` | Status colours. |
+
+The colours `StylerAccentColor`, `StylerGradientFromColor` and `StylerGradientToColor` are there for gradient stops. `StylerCardCornerRadius` is the corner of cards and panels, WinUI's overlay corner of the style (8 by default, 0, 12 or 16 for `Square`, `Rounded` and `Pill`, a StyleBook's `CornerSize` plus 4): `CornerRadius="{ThemeResource StylerCardCornerRadius}"`. Use them all with `{ThemeResource ...}`, for example `Background="{ThemeResource StylerCardBrush}"`. XAML that uses them loads with or without a Styler, in Fluent colours when there is none. The [Atelier](samples-Atelier.md) sample shows them all.
 
 ## Writing your own
 

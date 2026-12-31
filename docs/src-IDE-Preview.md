@@ -1,6 +1,6 @@
 # Live preview
 
-A separate Win64 process that renders a window's XAML with the real WinUI runtime, so a WinUI crash never affects RAD Studio.
+A separate process that renders a window's XAML with the real WinUI runtime, so a WinUI crash never affects RAD Studio. Being its own process, a 64-bit or a 32-bit build serves both IDEs: the package starts the newest Release build of `src\IDE\Preview\Win64` and `src\IDE\Preview\Win32`, or a Debug build when there is no Release one. After a change to the framework, build the preview again, or Design keeps showing the older framework.
 
 ```
 .\scripts\Build.ps1 -Project src\IDE\Preview\RADWinUIPreview.dpr -Config Release

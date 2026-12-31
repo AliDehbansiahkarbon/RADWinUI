@@ -3,7 +3,8 @@
   Assembles the folder an end user gets for a RADWinUI app, and checks it runs on its own.
 
 .DESCRIPTION
-  Builds the project in Release (scripts\Build.ps1) and writes <Out> with:
+  Builds the project in Release for -Platform Win64 (default) or Win32 (scripts\Build.ps1)
+  and writes <Out> with the files of that architecture (x64 or x86):
   - <Project>.exe
   - A small app (the default): Microsoft.WindowsAppRuntime.Bootstrap.dll;
     the end user installs the Windows App Runtime once (see docs\DEPLOYMENT.md)
@@ -16,8 +17,8 @@
   All of these are files the Windows App SDK NuGet packages place next to an app,
   redistributable under license section 3.a.i.
   With -Verify (the default) it copies the folder outside the repository,
-  runs it there with RADWINUI_ROOT cleared, on a secondary monitor without
-  taking the focus, waits for the WinUI window, closes it and checks exit
+  runs it there with RADWINUI_ROOT cleared, on a secondary monitor (or offscreen
+  with -Monitor offscreen) without taking the focus, waits for the WinUI window, closes it and checks exit
   code 0, a self-contained app must also load every Windows App SDK module from
   its own folder. It installs, registers and signs nothing. Pass -Dcc64 to select
   a specific RAD Studio compiler without using registry discovery.
@@ -25,6 +26,7 @@
 .EXAMPLE
   .\scripts\Deploy-App.ps1 -Project samples\Counter\Counter.dpr
   .\scripts\Deploy-App.ps1 -Project samples\Counter\Counter.dpr -SelfContained
+  .\scripts\Deploy-App.ps1 -Project samples\Counter\Counter.dpr -Platform Win32
 #>
 [CmdletBinding()]
 param(
@@ -34,7 +36,12 @@ param(
   # Default: build\deploy\<project name>
   [string]$Out,
   [bool]$Verify = $true,
-  [switch]$SelfContained
+  [switch]$SelfContained,
+  [ValidateSet('Win64', 'Win32')]
+  [string]$Platform = 'Win64',
+  # Where -Verify opens the window: secondary (another monitor) or offscreen
+  [ValidateSet('secondary', 'offscreen')]
+  [string]$Monitor = 'secondary'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,14 +51,16 @@ if (-not $Out) { $Out = Join-Path $RepoRoot "build\deploy\$Name" }
 $Sdk = Get-Content (Join-Path $RepoRoot 'build\WindowsAppSDK.json') -Raw | ConvertFrom-Json
 $SdkRoot = Join-Path $RepoRoot "third_party\WindowsAppSDK\$($Sdk.release)"
 $Foundation = Join-Path $SdkRoot 'Microsoft.WindowsAppSDK.Foundation'
-$Dll = Join-Path $Foundation 'runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll'
+# The NuGet runtime identifier of the app's architecture
+$Arch = @{ Win64 = 'x64'; Win32 = 'x86' }[$Platform]
+$Dll = Join-Path $Foundation "runtimes\win-$Arch\native\Microsoft.WindowsAppRuntime.Bootstrap.dll"
 if (-not (Test-Path $Dll)) { throw "Bootstrap DLL not found: run scripts\Get-WindowsAppSDK.ps1 first ($Dll)" }
 
 # The self-contained payload, as Microsoft.WindowsAppSDK.SelfContained.targets (package
 # Microsoft.WindowsAppSDK.Base) binplaces it: runtimes-framework of each component package
 $Components = 'Microsoft.WindowsAppSDK.Foundation', 'Microsoft.WindowsAppSDK.InteractiveExperiences', 'Microsoft.WindowsAppSDK.WinUI'
 $Payload = foreach ($Component in $Components) {
-  $Native = Join-Path $SdkRoot "$Component\runtimes-framework\win-x64\native"
+  $Native = Join-Path $SdkRoot "$Component\runtimes-framework\win-$Arch\native"
   # A release checkout has only the bootstrap DLL, the default mode does not need the rest
   if (-not (Test-Path -LiteralPath $Native)) { continue }
   Get-ChildItem -LiteralPath $Native -Recurse -File |
@@ -60,7 +69,7 @@ $Payload = foreach ($Component in $Components) {
 }
 if ($SelfContained -and -not $Payload) { throw "The Windows App SDK runtime files are missing: run scripts\Get-WindowsAppSDK.ps1 first ($SdkRoot)" }
 # WinUI registers WebView2's WinRT component, the WebView2 package places it next to the app
-$Payload += [pscustomobject]@{ Source = Join-Path $SdkRoot 'Microsoft.Web.WebView2\runtimes\win-x64\native_uap\Microsoft.Web.WebView2.Core.dll'; Path = 'Microsoft.Web.WebView2.Core.dll' }
+$Payload += [pscustomobject]@{ Source = Join-Path $SdkRoot "Microsoft.Web.WebView2\runtimes\win-$Arch\native_uap\Microsoft.Web.WebView2.Core.dll"; Path = 'Microsoft.Web.WebView2.Core.dll' }
 
 # An existing -Out is replaced only when it holds nothing but files this script writes (in
 # either mode), so a mistyped path (a drive, the checkout, a user folder) is refused, never emptied
@@ -77,9 +86,13 @@ if (Test-Path -LiteralPath $Out) {
   }
 }
 
-& (Join-Path $PSScriptRoot 'Build.ps1') -Project $Project -Config Release -Dcc64 $Dcc64 | Out-Host
+& (Join-Path $PSScriptRoot 'Build.ps1') -Project $Project -Config Release -Platform $Platform -Dcc64 $Dcc64 | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Building $Project failed" }
-$Exe = Join-Path (Split-Path (Join-Path $RepoRoot $Project)) "Win64\Release\$Name.exe"
+$Exe = Join-Path (Split-Path (Join-Path $RepoRoot $Project)) "$Platform\Release\$Name.exe"
+# The runtime files must match the exe: the PE header names its machine
+$Bytes = [IO.File]::ReadAllBytes($Exe)
+$Machine = [BitConverter]::ToUInt16($Bytes, [BitConverter]::ToInt32($Bytes, 0x3C) + 4)
+if ($Machine -ne @{ Win64 = 0x8664; Win32 = 0x14C }[$Platform]) { throw ("$Exe is not a $Platform exe (machine 0x{0:X})" -f $Machine) }
 
 foreach ($File in $OwnFiles) { Remove-Item -LiteralPath (Join-Path $Out $File) -Force -ErrorAction SilentlyContinue }
 foreach ($Folder in $OwnFolders | Sort-Object Length -Descending) {
@@ -175,8 +188,8 @@ Corporation, under the BSD-style license included as Microsoft.Web.WebView2.LICE
 "@
 } else {
   Copy-Item $Dll $Out
-  $Requirement = "- Windows App Runtime $($Sdk.release) (x64), version $($Sdk.runtimeVersion) or later in the 2.x line.
-  Install it once per machine with Microsoft's installer (WindowsAppRuntimeInstall-x64.exe)
+  $Requirement = "- Windows App Runtime $($Sdk.release) ($Arch), version $($Sdk.runtimeVersion) or later in the 2.x line.
+  Install it once per machine with Microsoft's installer (WindowsAppRuntimeInstall-$Arch.exe)
   from https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads
   When it is missing, $Name.exe reports it at start."
   $Keep = "Keep Microsoft.WindowsAppRuntime.Bootstrap.dll next to $Name.exe."
@@ -189,7 +202,7 @@ Corporation"
 $Name
 
 Requirements
-- Windows 10 version 1809 or later, 64-bit
+- Windows 10 version 1809 or later, $(@{ Win64 = '64-bit'; Win32 = '32-bit or 64-bit' }[$Platform])
 $Requirement
 
 $Keep
@@ -215,7 +228,7 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $AE = [Windows.Automation.AutomationElement]
 $SavedRoot = $env:RADWINUI_ROOT
 $env:RADWINUI_ROOT = ''
-$env:RADWINUI_TEST_MONITOR = 'secondary'
+$env:RADWINUI_TEST_MONITOR = $Monitor
 try {
   $Proc = Start-Process (Join-Path $Check "$Name.exe") -WorkingDirectory $Check -PassThru
   $null = $Proc.Handle
@@ -230,14 +243,36 @@ try {
   if ($SelfContained) {
     # Proof it does not use an installed Windows App Runtime: each loaded runtime DLL comes from
     # the app folder, and nothing comes from a framework package (WindowsApps)
-    $Proc.Refresh()
+    # Process.Modules lists only the 64-bit modules of a 32-bit process: ask psapi for all of them
+    if (-not ('RADWinUI.Modules' -as [type])) {
+      Add-Type -Namespace RADWinUI -Name Modules -MemberDefinition @'
+[DllImport("psapi", SetLastError = true)]
+static extern bool EnumProcessModulesEx(IntPtr process, IntPtr[] modules, int size, out int needed, uint filter);
+[DllImport("psapi", CharSet = CharSet.Unicode)]
+static extern uint GetModuleFileNameEx(IntPtr process, IntPtr module, System.Text.StringBuilder name, int size);
+public static string[] Files(IntPtr process) {
+  int needed;
+  var modules = new IntPtr[1024];
+  if (!EnumProcessModulesEx(process, modules, modules.Length * IntPtr.Size, out needed, 3 /* LIST_MODULES_ALL */))
+    throw new System.ComponentModel.Win32Exception();
+  var result = new string[Math.Min(needed / IntPtr.Size, modules.Length)];
+  for (int i = 0; i < result.Length; i++) {
+    var name = new System.Text.StringBuilder(1024);
+    GetModuleFileNameEx(process, modules[i], name, name.Capacity);
+    result[i] = name.ToString();
+  }
+  return result;
+}
+'@
+    }
+    $Loaded = [RADWinUI.Modules]::Files($Proc.Handle)
     $PayloadDlls = @($Payload.Path | Where-Object { $_ -like '*.dll' } | Split-Path -Leaf)
-    $Modules = @($Proc.Modules | Where-Object { $PayloadDlls -contains $_.ModuleName })
-    $Outside = @($Proc.Modules | Where-Object {
-      ($PayloadDlls -contains $_.ModuleName -and -not $_.FileName.StartsWith($Check, [StringComparison]::OrdinalIgnoreCase)) -or
-      $_.FileName -like '*\WindowsApps\*' })
+    $Modules = @($Loaded | Where-Object { $PayloadDlls -contains (Split-Path $_ -Leaf) })
+    $Outside = @($Loaded | Where-Object {
+      ($PayloadDlls -contains (Split-Path $_ -Leaf) -and -not $_.StartsWith($Check, [StringComparison]::OrdinalIgnoreCase)) -or
+      $_ -like '*\WindowsApps\*' })
     if ($Modules.Count -lt 5 -or $Outside) {
-      throw "the self-contained $Name.exe loaded Windows App SDK modules from elsewhere: $(($Outside.FileName) -join ', ')"
+      throw "the self-contained $Name.exe loaded Windows App SDK modules from elsewhere: $($Outside -join ', ')"
     }
     Write-Host "  [ok] all $($Modules.Count) Windows App SDK modules load from the app folder (none from an installed runtime)"
   }

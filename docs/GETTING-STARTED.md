@@ -53,9 +53,11 @@ File > New > Other > Delphi Projects > **RADWinUI Application**. Give it a name 
 | `MainWindow.pas` | `TMainWindow`, your code: event handlers and logic |
 | `MainWindow.Xaml.pas` | `TMainWindowBase`, generated from the XAML before each build. Do not edit |
 | `MainViewModel.pas` | `TMainViewModel`, the data the XAML binds to |
-| `<Name>.dpr`, `<Name>.dproj` | Win64 project, the pre-build step runs XamlCodeGen, the post-build step copies the bootstrap DLL next to the exe |
+| `<Name>.dpr`, `<Name>.dproj` | a project with the Windows 64-bit (default) and Windows 32-bit platforms, the pre-build step runs XamlCodeGen, the post-build step copies the bootstrap DLL next to the exe |
 
 Press F9. A WinUI window opens with a counter, Increment shows "Count: 1".
+
+For a 32-bit exe, pick Windows 32-bit under Target Platforms in the Projects window: it builds into `Win32\<Config>` with the x86 bootstrap DLL. The samples have both platforms too. A project made before both were added gets Windows 32-bit with right-click Target Platforms > Add Platform.
 
 Another window: File > New > Other > Delphi Files > **RADWinUI Window**. A page that a frame navigates to: **RADWinUI Page**. A control of your own to use in other XAML of the project: **RADWinUI User Control**. The [Crew](samples-Crew.md) sample shows pages and a user control together. Several windows, modal ones and a title bar of your own: see the [Tempo](samples-Tempo.md) sample.
 

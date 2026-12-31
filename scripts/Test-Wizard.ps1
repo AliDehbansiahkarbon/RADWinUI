@@ -16,6 +16,9 @@
 param(
   [ValidateSet('Debug', 'Release')]
   [string]$Config = 'Debug',
+  # The platform the new project is built and run for
+  [ValidateSet('Win64', 'Win32')]
+  [string]$Platform = 'Win64',
   # secondary: another monitor without the focus, offscreen: outside every monitor
   [ValidateSet('secondary', 'offscreen')]
   [string]$Monitor = 'secondary'
@@ -46,8 +49,8 @@ if (Test-Path $ProjectDir) { Remove-Item -Recurse -Force $ProjectDir }
 if ($LASTEXITCODE -ne 0) { Fail 'WizardTest reported failures' }
 
 $Dll = 'Microsoft.WindowsAppRuntime.Bootstrap.dll'
-if (-not (Test-Path (Join-Path $ProjectDir "Win64\Debug\$Dll"))) { Fail 'the new project has no bootstrap DLL in Win64\Debug before its first build' }
-Write-Host '  [ok] new project: bootstrap DLL already in Win64\Debug (first Run works without a build)'
+if (-not (Test-Path (Join-Path $ProjectDir "$Platform\Debug\$Dll"))) { Fail "the new project has no bootstrap DLL in $Platform\Debug before its first build" }
+Write-Host "  [ok] new project: bootstrap DLL already in $Platform\Debug (first Run works without a build)"
 
 # 2. The wizard leaves MainWindow.Xaml.pas to XamlCodeGen (it runs the tool after writing the files)
 $XamlUnit = Join-Path $ProjectDir 'MainWindow.Xaml.pas'
@@ -78,15 +81,15 @@ Write-Host '  [ok] post-build event is one line'
 
 # 3. Build the .dproj the way the IDE does
 $Bds = (Get-ItemProperty 'HKCU:\Software\Embarcadero\BDS\37.0').RootDir
-$Log = Join-Path $RepoRoot "build\logs\$Name-msbuild.log"
-cmd /c "`"$(Join-Path $Bds 'bin\rsvars.bat')`" && msbuild `"$ProjectDir\$Name.dproj`" /t:Build /p:Config=$Config /p:Platform=Win64 /nologo /v:minimal" > $Log 2>&1
+$Log = Join-Path $RepoRoot "build\logs\$Name-$Platform-msbuild.log"
+cmd /c "`"$(Join-Path $Bds 'bin\rsvars.bat')`" && msbuild `"$ProjectDir\$Name.dproj`" /t:Build /p:Config=$Config /p:Platform=$Platform /nologo /v:minimal" > $Log 2>&1
 if ($LASTEXITCODE -ne 0) { Get-Content $Log | Select-Object -Last 20; Fail "MSBuild failed (log: $Log)" }
-$Exe = Join-Path $ProjectDir "Win64\$Config\$Name.exe"
+$Exe = Join-Path $ProjectDir "$Platform\$Config\$Name.exe"
 if (-not (Test-Path $Exe)) { Fail "no $Exe" }
-if (-not (Test-Path (Join-Path $ProjectDir "Win64\$Config\Microsoft.WindowsAppRuntime.Bootstrap.dll"))) { Fail 'post-build did not copy the bootstrap DLL' }
+if (-not (Test-Path (Join-Path $ProjectDir "$Platform\$Config\Microsoft.WindowsAppRuntime.Bootstrap.dll"))) { Fail 'post-build did not copy the bootstrap DLL' }
 Write-Host "  [ok] MSBuild built $Name.exe, post-build copied the bootstrap DLL"
 # WizardTest added Strings\en-US and de-DE (RADWinUI Resource File): the post-build step indexes them
-if (-not (Test-Path (Join-Path $ProjectDir "Win64\$Config\resources.pri"))) { Fail 'post-build did not build resources.pri from Strings' }
+if (-not (Test-Path (Join-Path $ProjectDir "$Platform\$Config\resources.pri"))) { Fail 'post-build did not build resources.pri from Strings' }
 Write-Host "  [ok] post-build built resources.pri from Strings\<language>\Resources.resw"
 if (-not (Test-Path $XamlUnit) -or -not (Select-String -Path $XamlUnit -Pattern 'DO NOT EDIT' -Quiet)) { Fail 'pre-build did not generate MainWindow.Xaml.pas' }
 Write-Host '  [ok] pre-build generated MainWindow.Xaml.pas with XamlCodeGen'
@@ -212,10 +215,10 @@ try {
 }
 # 5. Builds the IDE also does: Compile only, and another exe folder
 function Invoke-MSBuild([string]$Arguments) {
-  cmd /c "`"$(Join-Path $Bds 'bin\rsvars.bat')`" && msbuild `"$ProjectDir\$Name.dproj`" $Arguments /p:Platform=Win64 /nologo /v:minimal" >> $Log 2>&1
+  cmd /c "`"$(Join-Path $Bds 'bin\rsvars.bat')`" && msbuild `"$ProjectDir\$Name.dproj`" $Arguments /p:Platform=$Platform /nologo /v:minimal" >> $Log 2>&1
   if ($LASTEXITCODE -ne 0) { Fail "MSBuild $Arguments failed (log: $Log)" }
 }
-$DebugDll = Join-Path $ProjectDir "Win64\Debug\$Dll"
+$DebugDll = Join-Path $ProjectDir "$Platform\Debug\$Dll"
 Remove-Item $DebugDll
 Invoke-MSBuild '/t:Make /p:Config=Debug'
 if (-not (Test-Path $DebugDll)) { Fail 'Compile (Make) did not run the post-build copy' }
@@ -223,6 +226,10 @@ Write-Host '  [ok] Compile (Make) copies the bootstrap DLL'
 Invoke-MSBuild '/t:Build /p:Config=Debug "/p:DCC_ExeOutput=.\Custom Out\Bin"'
 if (-not (Test-Path (Join-Path $ProjectDir "Custom Out\Bin\$Name.exe")) -or
     -not (Test-Path (Join-Path $ProjectDir "Custom Out\Bin\$Dll"))) { Fail 'another exe folder did not get the exe and the DLL' }
+# The folder name does not say the platform: the DLL must still match the exe
+$Bytes = [IO.File]::ReadAllBytes((Join-Path $ProjectDir "Custom Out\Bin\$Dll"))
+$Machine = [BitConverter]::ToUInt16($Bytes, [BitConverter]::ToInt32($Bytes, 0x3C) + 4)
+if ($Machine -ne @{ Win64 = 0x8664; Win32 = 0x14C }[$Platform]) { Fail ("the DLL in another exe folder is for machine 0x{0:X}, not {1}" -f $Machine, $Platform) }
 Write-Host '  [ok] another exe folder (with spaces) gets the exe and the bootstrap DLL'
 
 # 6. No DLL next to the exe: the Debug build loads it from the RADWinUI checkout

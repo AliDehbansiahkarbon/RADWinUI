@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-  Builds a RADWinUI Delphi project for Win64 with the command-line compiler.
+  Builds a RADWinUI Delphi project for Win64 or Win32 with the command-line compiler.
 
 .DESCRIPTION
   Finds dcc64.exe of the newest RAD Studio installed (or the one given with
-  -Dcc64), compiles the project into <project folder>\Win64\<Config> and
+  -Dcc64), or dcc32.exe next to it for -Platform Win32, compiles the project
+  into <project folder>\<Platform>\<Config> and
   writes the full compiler output to build\logs\<project>.log.
 
 .PARAMETER Project
@@ -12,6 +13,9 @@
 
 .PARAMETER Config
   Debug (default) or Release.
+
+.PARAMETER Platform
+  Win64 (default) or Win32.
 
 .PARAMETER Dcc64
   Full path of dcc64.exe, when the registry lookup picks the wrong version.
@@ -23,12 +27,15 @@
   .\scripts\Build.ps1
   .\scripts\Build.ps1 -Run
   .\scripts\Build.ps1 -Project samples\Counter\Counter.dpr -Config Release
+  .\scripts\Build.ps1 -Project samples\Counter\Counter.dpr -Platform Win32
 #>
 [CmdletBinding()]
 param(
   [string]$Project = 'samples\Counter\Counter.dpr',
   [ValidateSet('Debug', 'Release')]
   [string]$Config = 'Debug',
+  [ValidateSet('Win64', 'Win32')]
+  [string]$Platform = 'Win64',
   [string]$Dcc64,
   [switch]$Run
 )
@@ -65,14 +72,17 @@ if ($Dcc64) {
 $ProjectPath = Resolve-Path (Join-Path $RepoRoot $Project)
 $ProjectDir = Split-Path -Parent $ProjectPath
 $ProjectName = [IO.Path]::GetFileNameWithoutExtension($ProjectPath)
-$OutDir = Join-Path $ProjectDir "Win64\$Config"
+# The app compiler; XamlCodeGen is always a 64-bit tool
+$Dcc = if ($Platform -eq 'Win32') { Join-Path $BdsRoot 'bin\dcc32.exe' } else { $Dcc64 }
+$OutDir = Join-Path $ProjectDir "$Platform\$Config"
 $DcuDir = Join-Path $OutDir 'dcu'
 $LogDir = Join-Path $RepoRoot 'build\logs'
 New-Item -ItemType Directory -Force -Path $OutDir, $DcuDir, $LogDir | Out-Null
 $Log = Join-Path $LogDir "$ProjectName.log"
 
-$Lib = Join-Path $BdsRoot "lib\win64\$($Config.ToLowerInvariant())"
-$LibRelease = Join-Path $BdsRoot 'lib\win64\release'
+$Lib = Join-Path $BdsRoot "lib\$($Platform.ToLowerInvariant())\$($Config.ToLowerInvariant())"
+$LibRelease = Join-Path $BdsRoot "lib\$($Platform.ToLowerInvariant())\release"
+$LibRelease64 = Join-Path $BdsRoot 'lib\win64\release'
 $Search = @(
   $Lib, $LibRelease,
   (Join-Path $RepoRoot 'src\Interop'),
@@ -101,7 +111,7 @@ $CodeGenSources = @(Get-ChildItem (Join-Path $RepoRoot 'tools\XamlCodeGen\*') -I
 if (-not (Test-Path $CodeGen) -or @($CodeGenSources | Where-Object { $_.LastWriteTime -gt (Get-Item $CodeGen).LastWriteTime })) {
   $CodeGenDcu = Join-Path $RepoRoot 'build\temp\codegen-dcu'
   New-Item -ItemType Directory -Force (Split-Path $CodeGen), $CodeGenDcu | Out-Null
-  & $Dcc64 -B -Q '-NSSystem' "-E$(Split-Path $CodeGen)" "-NU$CodeGenDcu" "-U$LibRelease" `
+  & $Dcc64 -B -Q '-NSSystem' "-E$(Split-Path $CodeGen)" "-NU$CodeGenDcu" "-U$LibRelease64" `
     (Join-Path $RepoRoot 'tools\XamlCodeGen\XamlCodeGen.dpr') > (Join-Path $LogDir 'XamlCodeGen.log')
   if ($LASTEXITCODE -ne 0) { Write-Host 'Building XamlCodeGen.exe FAILED (log: build\logs\XamlCodeGen.log)' -ForegroundColor Red; exit 1 }
 }
@@ -130,12 +140,12 @@ if (-not (Test-Path $Res) -and (Select-String -Path $ProjectPath -Pattern '^\s*\
   & $Rc.FullName /nologo /fo $Res $Rcs
   if ($LASTEXITCODE -ne 0) { Write-Host "Writing $ProjectName.res FAILED" -ForegroundColor Red; exit 1 }
 }
-Write-Host "Building $ProjectName ($Config, Win64)"
+Write-Host "Building $ProjectName ($Config, $Platform)"
 $Started = Get-Date
 # From the project folder, like the IDE: 'in' paths in the .dpr are relative to it
 Push-Location $ProjectDir
 try {
-  & $Dcc64 @DccArgs 2>&1 | Tee-Object -FilePath $Log
+  & $Dcc @DccArgs 2>&1 | Tee-Object -FilePath $Log
   $ExitCode = $LASTEXITCODE
 } finally {
   Pop-Location
@@ -147,7 +157,7 @@ if ($ExitCode -ne 0) {
 }
 # WinUI apps load the bootstrap DLL from their own folder
 $Release = (Get-Content (Join-Path $RepoRoot 'build\WindowsAppSDK.json') -Raw | ConvertFrom-Json).release
-$Bootstrap = Join-Path $RepoRoot "third_party\WindowsAppSDK\$Release\Microsoft.WindowsAppSDK.Foundation\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll"
+$Bootstrap = Join-Path $RepoRoot "third_party\WindowsAppSDK\$Release\Microsoft.WindowsAppSDK.Foundation\runtimes\$(@{ Win64 = 'win-x64'; Win32 = 'win-x86' }[$Platform])\native\Microsoft.WindowsAppRuntime.Bootstrap.dll"
 if ((Test-Path $Bootstrap) -and -not (Test-Path (Join-Path $OutDir 'Microsoft.WindowsAppRuntime.Bootstrap.dll'))) {
   Copy-Item $Bootstrap $OutDir
 }

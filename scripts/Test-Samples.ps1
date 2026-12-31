@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Drives the samples (Counter, Greeter, ListDemo, Contacts, Profile, Customers_VCL, Ember...) with UI Automation.
+  Drives the samples (Counter, Greeter, ListDemo, Contacts, Profile, Customers_VCL, Ember, Atelier...) with UI Automation.
 
 .DESCRIPTION
-  Starts each sample from samples\<Name>\Win64\<Config>, performs its
+  Starts each sample from samples\<Name>\<Platform>\<Config>, performs its
   scenario, checks the visible result, closes the window and checks the
   process exits with code 0 within 15 seconds (a leak report or an error
   dialog would keep it open). Build the samples first with scripts\Build.ps1.
@@ -15,6 +15,9 @@
 [CmdletBinding()]
 param(
   [string]$Config = 'Debug',
+  # Win32 runs the 32-bit builds in samples\<Name>\Win32\<Config>
+  [ValidateSet('Win64', 'Win32')]
+  [string]$Platform = 'Win64',
   # Run only these samples (for example -Only Counter), all when empty
   [string[]]$Only = @(),
   # secondary: another monitor without the focus, offscreen: outside every monitor
@@ -163,7 +166,7 @@ function Show-InTestArea([IntPtr]$H) {
 function Test-Sample([string]$Name, [scriptblock]$Scenario, [string]$VclForm) {
   if ($Only -and $Name -notin $Only) { return $true }
   Write-Host $Name
-  $Exe = Join-Path $RepoRoot "samples\$Name\Win64\$Config\$Name.exe"
+  $Exe = Join-Path $RepoRoot "samples\$Name\$Platform\$Config\$Name.exe"
   $Proc = if ($VclForm) { Get-Process -Id ([HiddenStart]::Start($Exe)) } else { Start-Process $Exe -PassThru }
   $null = $Proc.Handle # keeps ExitCode readable after exit
   $Win = $null
@@ -213,6 +216,9 @@ Set-ItemProperty 'HKCU:\Software\Quill' -Name Language -Value 'en-US'
 $EmberLanguage = (Get-ItemProperty 'HKCU:\Software\RADWinUI\Ember' -ErrorAction SilentlyContinue).Language
 if (-not (Test-Path 'HKCU:\Software\RADWinUI\Ember')) { New-Item 'HKCU:\Software\RADWinUI\Ember' -Force | Out-Null }
 Set-ItemProperty 'HKCU:\Software\RADWinUI\Ember' -Name Language -Value 'en-US'
+# Atelier keeps the theme and style picked by the user: start from the XAML's, give the user's back
+$AtelierChoice = (Get-ItemProperty 'HKCU:\Software\Atelier\Styler' -ErrorAction SilentlyContinue)
+Remove-Item 'HKCU:\Software\Atelier\Styler' -ErrorAction SilentlyContinue
 $Results = @(
   Test-Sample 'Counter' {
     param($Win)
@@ -479,6 +485,14 @@ $Results = @(
     foreach ($Page in 'Overview', 'Schedule', 'Patients', 'Authorizations', 'Exercises') { $null = Get-Named $Win $Page }
     Write-Host "  [ok] the sidebar lists the clinic's pages"
   }
+  Test-Sample 'Atelier' {
+    param($Win)
+    # The Styler fills its pickers, OnStyleChanged writes the status line, a swatch sets a manual accent
+    Expect-Name $Win 'StatusText' 'Fluent  |  System theme  |  Windows accent'
+    Invoke-Named $Win 'Sage'
+    Expect-Name $Win 'StatusText' 'Fluent  |  System theme  |  accent #4D7C0F'
+    Write-Host "  [ok] UseAccent from a swatch reaches the Styler and OnStyleChanged"
+  }
   Test-Sample 'Ember_VCL' -VclForm 'TOrdersForm' {
     param($Win)
     # The WinUI order card inside the VCL form follows the VCL grid's dataset
@@ -532,6 +546,11 @@ if ($null -ne $QuillLanguage) { Set-ItemProperty 'HKCU:\Software\Quill' -Name La
 else { Remove-ItemProperty 'HKCU:\Software\Quill' -Name Language -ErrorAction SilentlyContinue }
 if ($null -ne $EmberLanguage) { Set-ItemProperty 'HKCU:\Software\RADWinUI\Ember' -Name Language -Value $EmberLanguage }
 else { Remove-ItemProperty 'HKCU:\Software\RADWinUI\Ember' -Name Language -ErrorAction SilentlyContinue }
+Remove-Item 'HKCU:\Software\Atelier\Styler' -ErrorAction SilentlyContinue
+if ($AtelierChoice) {
+  New-Item 'HKCU:\Software\Atelier\Styler' -Force | Out-Null
+  foreach ($N in 'Theme', 'Preset') { if ($null -ne $AtelierChoice.$N) { Set-ItemProperty 'HKCU:\Software\Atelier\Styler' -Name $N -Value $AtelierChoice.$N -Type DWord } }
+}
 Write-Host 'Pages, navigation and user controls'
 & (Join-Path $PSScriptRoot 'Build.ps1') -Project 'tests\Pages\PagesTest.dpr' | Out-Null
 & (Join-Path $RepoRoot 'tests\Pages\Win64\Debug\PagesTest.exe') | Select-Object -Skip 1

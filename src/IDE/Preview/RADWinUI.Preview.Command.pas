@@ -543,18 +543,31 @@ const
   cmBack = 9; cmViewSource = 10; cmSplit = 11; cmEvent = 12; cmAddRow = 13; cmAddColumn = 14; cmHorizontal = 15;
   cmVertical = 16; cmAddItem = 17; cmEditItems = 18; cmEditText = 19; cmDesignStyle = 20;
 
-/// The host exe of the RADWinUI checkout: Release build, else Debug, '' when not built.
+/// The host exe of the RADWinUI checkout, '' when not built. The 64-bit and the 32-bit
+/// IDE both run it as a process of its own, so either build serves: a Release build
+/// wins over a Debug one, and of two Release builds the newer one, the build that
+/// knows the latest framework.
 function HostExe: string;
 var
-  Config: string;
+  Config, Platform, Exe: string;
+  Newest, Stamp: TDateTime;
 begin
   for Config in ['Release', 'Debug'] do
   begin
-    Result := TPath.Combine(RootFolder, 'src\IDE\Preview\Win64\' + Config + '\RADWinUIPreview.exe');
-    if FileExists(Result) then
+    Result := '';
+    Newest := 0;
+    for Platform in ['Win64', 'Win32'] do
+    begin
+      Exe := TPath.Combine(RootFolder, 'src\IDE\Preview\' + Platform + '\' + Config + '\RADWinUIPreview.exe');
+      if FileAge(Exe, Stamp) and ((Result = '') or (Stamp > Newest)) then
+      begin
+        Result := Exe;
+        Newest := Stamp;
+      end;
+    end;
+    if Result <> '' then
       Exit;
   end;
-  Result := '';
 end;
 
 /// The .xaml file that AFile belongs to, or ''.

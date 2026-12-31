@@ -7,7 +7,7 @@ unit RADWinUI.Wizard.Templates;
   result.
 
     <Name>.dpr            program: TWinUIApp.Run(TMainWindow)
-    <Name>.dproj          Win64 only, RADWinUI unit search path, pre-build
+    <Name>.dproj          Win64 (default) and Win32, RADWinUI unit search path, pre-build
                           runs XamlCodeGen, post-build copies the bootstrap DLL,
                           both through scripts\RADWinUI-*.cmd of the RADWinUI folder
     MainWindow.xaml       the window, edited by the user, DataContextType="TMainViewModel"
@@ -166,10 +166,11 @@ begin
     TPath.Combine(ARoot, 'src\Runtime') + ';' + TPath.Combine(ARoot, 'src\Framework');
 end;
 
-function BootstrapDll(const AProject: TWizardProject): string;
+/// The bootstrap DLL of the SDK for AArch, win-x64 or win-x86
+function BootstrapDll(const AProject: TWizardProject; const AArch: string): string;
 begin
   Result := TPath.Combine(AProject.Root, 'third_party\WindowsAppSDK\' + AProject.SdkRelease +
-    '\Microsoft.WindowsAppSDK.Foundation\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll');
+    '\Microsoft.WindowsAppSDK.Foundation\runtimes\' + AArch + '\native\Microsoft.WindowsAppRuntime.Bootstrap.dll');
 end;
 
 function ReadSdkRelease(const ARoot: string): string;
@@ -206,7 +207,8 @@ begin
     '  {$IFDEF DEBUG}',
     '  ReportMemoryLeaksOnShutdown := True;',
     '  // When the post-build copy did not run, load the bootstrap DLL from RADWinUI',
-    '  TWinAppRuntime.FallbackFolder := ''' + ExtractFileDir(BootstrapDll(AProject)) + ''';',
+    '  TWinAppRuntime.FallbackFolder := ''' + ExtractFileDir(ExtractFileDir(ExtractFileDir(BootstrapDll(AProject, 'win-x64')))) +
+      '\'' + {$IFDEF CPUX86}''win-x86''{$ELSE}''win-x64''{$ENDIF} + ''\native'';',
     '  {$ENDIF}',
     '  TWinUIApp.Run(TMainWindow);',
     'end.']);
@@ -338,19 +340,20 @@ begin
   // because the IDE joins event lines with "&&".
   PreBuild := 'if not exist "$(RADWinUIRoot)\scripts\RADWinUI-PreBuild.cmd" (echo ' + MissingRootError +
     ' & exit 1) else call "$(RADWinUIRoot)\scripts\RADWinUI-PreBuild.cmd" "$(MSBuildProjectDirectory)"';
-  // The DLL goes to the project's own exe folder, $(DCC_ExeOutput), created when missing
-  PostBuild := 'call "$(RADWinUIRoot)\scripts\RADWinUI-PostBuild.cmd" "$(MSBuildProjectDirectory)\$(DCC_ExeOutput)" "$(MSBuildProjectDirectory)"';
+  // The DLL goes to the project's own exe folder, $(DCC_ExeOutput), created when missing,
+  // in the architecture of $(Platform)
+  PostBuild := 'call "$(RADWinUIRoot)\scripts\RADWinUI-PostBuild.cmd" "$(MSBuildProjectDirectory)\$(DCC_ExeOutput)" "$(MSBuildProjectDirectory)" "$(Platform)"';
   Result := Lines([
     '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
     '    <PropertyGroup>',
     '        <ProjectGuid>' + TGUID.NewGuid.ToString + '</ProjectGuid>',
     '        <ProjectVersion>20.4</ProjectVersion>',
-    '        <FrameworkType>None</FrameworkType>',
+    '        <FrameworkType>VCL</FrameworkType>',
     '        <Base>True</Base>',
     '        <Config Condition="''$(Config)''==''''">Debug</Config>',
     '        <Platform Condition="''$(Platform)''==''''">Win64</Platform>',
     '        <ProjectName Condition="''$(ProjectName)''==''''">' + Name + '</ProjectName>',
-    '        <TargetedPlatforms>2</TargetedPlatforms>',
+    '        <TargetedPlatforms>3</TargetedPlatforms>',
     '        <AppType>Application</AppType>',
     '        <MainSource>' + Name + '.dpr</MainSource>',
     '    </PropertyGroup>',
@@ -359,6 +362,11 @@ begin
     '        <RADWinUIRoot Condition="''$(RADWinUIRoot)''==''''">' + XmlEscape(AProject.Root) + '</RADWinUIRoot>',
     '    </PropertyGroup>',
     '    <PropertyGroup Condition="''$(Config)''==''Base'' or ''$(Base)''!=''''">',
+    '        <Base>true</Base>',
+    '    </PropertyGroup>',
+    '    <PropertyGroup Condition="(''$(Platform)''==''Win32'' and ''$(Base)''==''true'') or ''$(Base_Win32)''!=''''">',
+    '        <Base_Win32>true</Base_Win32>',
+    '        <CfgParent>Base</CfgParent>',
     '        <Base>true</Base>',
     '    </PropertyGroup>',
     '    <PropertyGroup Condition="(''$(Platform)''==''Win64'' and ''$(Base)''==''true'') or ''$(Base_Win64)''!=''''">',
@@ -389,6 +397,10 @@ begin
     '        <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>',
     '        <PostBuildEvent><![CDATA[' + PostBuild + ']]></PostBuildEvent>',
     '        <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>',
+    '    </PropertyGroup>',
+    '    <PropertyGroup Condition="''$(Base_Win32)''!=''''">',
+    '        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>',
+    '        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>',
     '    </PropertyGroup>',
     '    <PropertyGroup Condition="''$(Base_Win64)''!=''''">',
     '        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>',
@@ -437,6 +449,7 @@ begin
     '                </Source>',
     '            </Delphi.Personality>',
     '            <Platforms>',
+    '                <Platform value="Win32">True</Platform>',
     '                <Platform value="Win64">True</Platform>',
     '            </Platforms>',
     '        </BorlandProject>',
@@ -769,7 +782,9 @@ function WriteProject(const AProject: TWizardProject): string;
 var
   Error: string;
   Utf8: TEncoding;
-  Config: string;
+  TargetPlatform, Config: string;
+const
+  Arch: array[Boolean] of string = ('win-x64', 'win-x86');
 begin
   Error := ValidateProject(AProject);
   if Error <> '' then
@@ -785,13 +800,14 @@ begin
     TFile.WriteAllText(Result, ProjectFile(AProject), Utf8);
     // The exe folders get the bootstrap DLL now, so a first Run works even when the IDE
     // does not run the post-build event (an up-to-date target).
-    for Config in ['Debug', 'Release'] do
-      if FileExists(BootstrapDll(AProject)) then
-      begin
-        ForceDirectories(TPath.Combine(AProject.Directory, 'Win64\' + Config));
-        TFile.Copy(BootstrapDll(AProject), TPath.Combine(AProject.Directory,
-          'Win64\' + Config + '\Microsoft.WindowsAppRuntime.Bootstrap.dll'), True);
-      end;
+    for TargetPlatform in ['Win64', 'Win32'] do
+      for Config in ['Debug', 'Release'] do
+        if FileExists(BootstrapDll(AProject, Arch[TargetPlatform = 'Win32'])) then
+        begin
+          ForceDirectories(TPath.Combine(AProject.Directory, TargetPlatform + '\' + Config));
+          TFile.Copy(BootstrapDll(AProject, Arch[TargetPlatform = 'Win32']), TPath.Combine(AProject.Directory,
+            TargetPlatform + '\' + Config + '\Microsoft.WindowsAppRuntime.Bootstrap.dll'), True);
+        end;
   finally
     Utf8.Free;
   end;

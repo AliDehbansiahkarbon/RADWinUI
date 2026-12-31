@@ -43,12 +43,14 @@ RADWinUI works the way a Delphi developer expects. File > New creates the projec
 - **Several languages.** `x:Uid` texts from `.resw` files, one language or many, right to left included, without MSIX.
 - **Accessible.** RADWinUI's own controls work with Narrator, NVDA, the keyboard and contrast themes like WinUI's, and the build warns about a button a screen reader cannot name.
 - **Visual designer in the IDE.** A Design view next to Code (F12 switches), drag and drop from the Tool Palette, selection, move, copy, paste, delete, undo and redo. The XAML text stays the single source of truth.
-- **Tool Palette.** 128 controls in seventeen categories (Standard, Layout, Input, Date and Time, Collections, Navigation, Text and Media, Status, Shapes, Overlay, Tab Bars, Action Buttons, Data Controls, Text Fields, Swipe Actions, Pagination, Progress Steps), named like VCL (`TWinUIButton`) with their own icons. The last eight categories hold controls written in Delphi: NotchPanel, GlowTile, HotKey, MediaSession, six animated tab bars whose tabs and icons you set in the Object Inspector, six animated buttons such as hold to confirm, a confetti burst and slide to confirm, seventeen data-aware controls such as a grid, a navigator and edits that bind to a `TDataSource` like the VCL's Data Controls, six text fields such as a one-time code, a card number and tag input, six swipe actions such as a card stack, swipe to pin and inline undo, eight pagers and six progress steps.
+- **Tool Palette.** 130 controls in eighteen categories (Standard, Layout, Input, Date and Time, Collections, Navigation, Text and Media, Status, Shapes, Overlay, Tab Bars, Action Buttons, Data Controls, Text Fields, Swipe Actions, Pagination, Progress Steps, Theming), named like VCL (`TWinUIButton`) with their own icons. The last nine categories hold controls written in Delphi: NotchPanel, GlowTile, HotKey, MediaSession, the Styler and the StyleBook, six animated tab bars whose tabs and icons you set in the Object Inspector, six animated buttons such as hold to confirm, a confetti burst and slide to confirm, seventeen data-aware controls such as a grid, a navigator and edits that bind to a `TDataSource` like the VCL's Data Controls, six text fields such as a one-time code, a card number and tag input, six swipe actions such as a card stack, swipe to pin and inline undo, eight pagers and six progress steps.
 - **Object Inspector and Structure view.** Edit WinUI properties and events in the native Object Inspector, see the control tree with icons in the Structure view.
 - **Design-time sample data.** `d:` values and sample rows show in the designer, never in the running app.
 - **XAML editor.** `.xaml` files open in Design first and get XML colouring in Code.
 - **Live preview.** Tools > RADWinUI Preview renders the window in its own process while you type.
 - **Modern Windows look.** Light, Dark and Windows themes, Mica and Acrylic backdrops, custom title bars, accent colours.
+- **App-wide styles with no code.** Drop a Styler on the main window and pick a theme and one of 20 styles, or design your own in the Style Designer with a StyleBook. WinUI's controls, the title bar and your `{ThemeResource Styler...}` brushes all follow, and the Styler can fill a theme and a style picker for the end user and remember the choice ([docs](docs/CUSTOM-CONTROLS.md#theming-the-styler-and-the-stylebook)).
+- **Non-visual components like the VCL's.** The Styler, the StyleBook, HotKey and MediaSession show as icons on the form in Design and stay hidden at run time. Every colour property has a **...** colour dialog in the Object Inspector.
 - **Deployment your way.** A small app (about 1 MB) for PCs with Microsoft's Windows App Runtime, or a self-contained folder with the runtime inside: nothing to install for the end user.
 - **Crash reports.** A native crash writes a report and a minidump instead of closing the app silently.
 - **Source only, no Python, no signing needed.** One project group per IDE builds everything RADWinUI needs on your machine.
@@ -171,6 +173,8 @@ Open `samples\RADWinUISamples.groupproj`, Build All, and run:
 - **[Tempo](docs/samples-Tempo.md):** a radio player with several windows: WinUI's TitleBar with a search box and a back button, a tool window, a modal dialog window with a result, a compact overlay mini player, full screen, and a window that opens where you left it.
 - **[Ember](docs/samples-Ember.md):** a coffee roastery's app that brings it all together: a dashboard, FireDAC orders in the data controls, a live roast curve, a compact overlay mini roaster, notifications you answer, and English, German and Persian. Ember_VCL puts the same orders on a VCL form, next to a WinUI card in a `TWinUIHost`.
 - **[Stride](docs/samples-Stride.md):** a physiotherapy clinic on frosted glass, with a day overview, a week schedule with booking, patient records with pain charts and treatment plans, insurer authorizations, an exercise library, billing, five colour scenes including the Windows accent, and light and dark themes.
+- **[Atelier](docs/samples-Atelier.md):** a style studio: one Styler and a StyleBook give the whole window its look, with theme and style pickers, the accent, backdrop, corners, density and title bar, and a page of cards and WinUI controls that follow every change.
+- **[Prism](docs/samples-Prism.md):** a sales workspace in ten gem themes plus the Windows accent, each dark and light, with a pipeline funnel, a deal board, conversations, contacts, companies, a calendar, reports and settings, and a sidebar that folds to icons or gives way to a floating dock.
 - **[Customers_VCL](docs/samples-Customers_VCL.md):** a classic VCL screen whose details panel is WinUI in a `TWinUIHost`, bound two-way to the selected customer.
 - **[AppServicesDemo](docs/samples-AppServicesDemo.md):** one button for each dialog, picker, notification and activation service, with a log of every result, to try them one at a time.
 
@@ -198,7 +202,7 @@ A small app needs Microsoft's free Windows App Runtime 2.6 installed once per PC
 
 ## Notes And Limitations
 
-- Applications are Win64 only. The IDE package works in both the 32-bit and the 64-bit IDE.
+- Applications build for Windows 64-bit and Windows 32-bit (add the Windows 32-bit platform in the Projects window). `scripts\Deploy-App.ps1` packages 64-bit builds only. The IDE package works in both the 32-bit and the 64-bit IDE.
 - RADWinUI targets RAD Studio 13 Florence and Windows App SDK 2.6.5.
 - Apps ship as a plain folder: a small app, or a self-contained one.
 - RADWinUI is not code-signed. Sign your own applications with your certificate.

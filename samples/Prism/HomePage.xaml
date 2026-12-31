@@ -1,0 +1,489 @@
+<Page
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    x:Class="THomePage">
+  <!-- The seller's morning: how the month goes, the pipeline as a funnel, an
+       assistant that answers questions about the numbers, the month's goal
+       with its calendar, and the deals that wait for a decision. -->
+  <Page.Resources>
+    <ResourceDictionary>
+      <!-- Prism's look, Sapphire dark as written here. PrismTheme.ApplyLook recolours
+           these brushes for the gem and the appearance picked in the theme menu. -->
+      <SolidColorBrush x:Key="BaseBrush" Color="#080B26"/>
+      <SolidColorBrush x:Key="PanelBrush" Color="#E6141842"/>
+      <SolidColorBrush x:Key="CardBrush" Color="#D91A1F55"/>
+      <SolidColorBrush x:Key="FieldBrush" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="PopupBrush" Color="#F7141842"/>
+      <SolidColorBrush x:Key="RimBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="LineBrush" Color="#0FFFFFFF"/>
+      <SolidColorBrush x:Key="TextBrush" Color="#F2FFFFFF"/>
+      <SolidColorBrush x:Key="MutedBrush" Color="#A6FFFFFF"/>
+      <SolidColorBrush x:Key="FaintBrush" Color="#6BFFFFFF"/>
+      <SolidColorBrush x:Key="Ink08" Color="#08FFFFFF"/>
+      <SolidColorBrush x:Key="Ink0D" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="Ink14" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="Ink1F" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="Ink33" Color="#33FFFFFF"/>
+      <SolidColorBrush x:Key="Ink80" Color="#80FFFFFF"/>
+      <SolidColorBrush x:Key="InkCC" Color="#CCFFFFFF"/>
+      <SolidColorBrush x:Key="Accent" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="AccentSoft" Color="#334F5BF5"/>
+      <SolidColorBrush x:Key="AccentFaint" Color="#1A4F5BF5"/>
+      <SolidColorBrush x:Key="AccentText" Color="#7B84F8"/>
+      <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+      <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8F98FF" Offset="0"/>
+        <GradientStop Color="#4F5BF5" Offset="0.55"/>
+        <GradientStop Color="#2A33B8" Offset="1"/>
+      </LinearGradientBrush>
+      <!-- The pipeline funnel: strong at the lead end, fading towards won -->
+      <LinearGradientBrush x:Key="FunnelBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8C4F5BF5" Offset="0"/>
+        <GradientStop Color="#664F5BF5" Offset="0.55"/>
+        <GradientStop Color="#F24F5BF5" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="BarBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8F98FF" Offset="0"/>
+        <GradientStop Color="#4F5BF5" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="GoodBrush" Color="#4ADE9A"/>
+      <SolidColorBrush x:Key="GoodSoftBrush" Color="#244ADE9A"/>
+      <SolidColorBrush x:Key="WarmBrush" Color="#F5B84A"/>
+      <SolidColorBrush x:Key="WarmSoftBrush" Color="#24F5B84A"/>
+      <SolidColorBrush x:Key="HotBrush" Color="#FF6B7D"/>
+      <SolidColorBrush x:Key="HotSoftBrush" Color="#24FF6B7D"/>
+      <SolidColorBrush x:Key="ColdBrush" Color="#7CB2FF"/>
+      <SolidColorBrush x:Key="ColdSoftBrush" Color="#247CB2FF"/>
+      <!-- The controls' own state brushes, in the gem's colour -->
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent"/>
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBackground" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForeground" Color="#E6FFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFFFF"/>
+      <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#B3FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackground" Color="#00232A6A"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#00FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForeground" Color="#B3FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#2A33B8"/>
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#294F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#334F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#1F4F5BF5"/>
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="ProgressBarForeground" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#4F5BF5"/>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#8F98FF"/>
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBackground" Color="#B3232A6A"/>
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#CC232A6A"/>
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF1A1F55"/>
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="TextControlForeground" Color="#F2FFFFFF"/>
+      <!-- Shapes and type -->
+      <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource RimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Padding" Value="20,18"/>
+      </Style>
+      <Style x:Key="Field" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource RimBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,10"/>
+      </Style>
+      <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Headline" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Label" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+      </Style>
+      <Style x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource FaintBrush}"/>
+      </Style>
+      <Style x:Key="Overline" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CharacterSpacing" Value="110"/>
+        <Setter Property="Foreground" Value="{StaticResource FaintBrush}"/>
+      </Style>
+      <Style x:Key="Value" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Big" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="40"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      </Style>
+      <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{StaticResource AccentSoft}"/>
+      </Style>
+      <Style x:Key="AvatarText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentText}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+      <Style x:Key="PillText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="Chip" TargetType="Button">
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="FontSize" Value="12"/>
+      </Style>
+      <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="Ghost" TargetType="Button">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,8"/>
+      </Style>
+      <Style x:Key="Square" TargetType="Button">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="11"/>
+      </Style>
+      <Style x:Key="Segment" TargetType="ToggleButton">
+        <Setter Property="Padding" Value="14,6"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="BorderThickness" Value="0"/>
+      </Style>
+    </ResourceDictionary>
+  </Page.Resources>
+  <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14" Padding="2,4,10,24" MaxWidth="1500">
+
+      <!-- The greeting -->
+      <Grid x:Name="Header" Margin="4,6,0,4">
+        <StackPanel Spacing="4">
+          <TextBlock x:Name="GreetingText" Text="Nora, December is ahead of pace" Style="{StaticResource Headline}"/>
+          <TextBlock x:Name="SubText" Text="4 decisions are waiting for you and your next activity is at 10:30." Style="{StaticResource Label}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="FocusButton" Style="{StaticResource Square}" Click="FocusClick" AutomationProperties.Name="Focus mode" ToolTipService.ToolTip="Hide the amounts">
+            <FontIcon x:Name="FocusGlyph" Glyph="&#xE890;" FontSize="14"/>
+          </Button>
+          <Button Style="{StaticResource Square}" Click="ExportClick" AutomationProperties.Name="Export" ToolTipService.ToolTip="Export the month as CSV">
+            <FontIcon Glyph="&#xE896;" FontSize="14"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- The pipeline: five stages and the funnel they make -->
+      <Border x:Name="PipelineCard" Style="{StaticResource Card}" Padding="22,18,22,0">
+        <Grid RowSpacing="14">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="150"/>
+          </Grid.RowDefinitions>
+          <StackPanel>
+            <TextBlock Text="Pipeline" Style="{StaticResource CardTitle}"/>
+            <TextBlock Text="This month's deals by stage" Style="{StaticResource Caption}"/>
+          </StackPanel>
+          <Button Style="{StaticResource Ghost}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="NewDealClick">
+            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE710;" FontSize="11"/><TextBlock Text="New deal" FontSize="13"/></StackPanel>
+          </Button>
+          <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="Stage0" Spacing="2">
+              <TextBlock Text="Lead" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Count0" Text="142" Style="{StaticResource Value}"/>
+              <TextBlock x:Name="Money0" Text="$2.36M" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="Share0" Text="All new this month" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+            </StackPanel>
+            <StackPanel x:Name="Stage1" Grid.Column="1" Spacing="2">
+              <TextBlock Text="Qualified" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Count1" Text="71" Style="{StaticResource Value}"/>
+              <TextBlock x:Name="Money1" Text="$1.44M" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="Share1" Text="50% of Lead" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+            </StackPanel>
+            <StackPanel x:Name="Stage2" Grid.Column="2" Spacing="2">
+              <TextBlock Text="Proposal" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Count2" Text="36" Style="{StaticResource Value}"/>
+              <TextBlock x:Name="Money2" Text="$918k" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="Share2" Text="51% of Qualified" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+            </StackPanel>
+            <StackPanel x:Name="Stage3" Grid.Column="3" Spacing="2">
+              <TextBlock Text="Negotiation" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Count3" Text="17" Style="{StaticResource Value}"/>
+              <TextBlock x:Name="Money3" Text="$486k" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="Share3" Text="47% of Proposal" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+            </StackPanel>
+            <StackPanel x:Name="Stage4" Grid.Column="4" Spacing="2">
+              <TextBlock Text="Won" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Count4" Text="11" Style="{StaticResource Value}"/>
+              <TextBlock x:Name="Money4" Text="$317.5k" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="Share4" Text="65% of Negotiation" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
+            </StackPanel>
+          </Grid>
+          <!-- The funnel is drawn in code to the width of the card; the lines mark the stages -->
+          <Grid x:Name="FunnelHost" Grid.Row="2" Margin="-22,0,-22,0" SizeChanged="FunnelSizeChanged">
+            <Polygon x:Name="Funnel" Fill="{StaticResource FunnelBrush}"/>
+            <Polyline x:Name="FunnelEdge" Stroke="{StaticResource Accent}" StrokeThickness="1.5" Opacity="0.6"/>
+            <Rectangle x:Name="Mark1" Width="1" HorizontalAlignment="Left" Fill="{StaticResource LineBrush}" IsHitTestVisible="False"/>
+            <Rectangle x:Name="Mark2" Width="1" HorizontalAlignment="Left" Fill="{StaticResource LineBrush}" IsHitTestVisible="False"/>
+            <Rectangle x:Name="Mark3" Width="1" HorizontalAlignment="Left" Fill="{StaticResource LineBrush}" IsHitTestVisible="False"/>
+            <Rectangle x:Name="Mark4" Width="1" HorizontalAlignment="Left" Fill="{StaticResource LineBrush}" IsHitTestVisible="False"/>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- The assistant -->
+      <Border x:Name="AskCard" Style="{StaticResource Card}" Padding="10">
+        <StackPanel Spacing="10">
+          <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="AskOrb" Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentGradient}">
+              <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{StaticResource OnAccent}"/>
+            </Border>
+            <TextBox x:Name="AskBox" Grid.Column="1" VerticalAlignment="Center" BorderThickness="0" Background="Transparent"
+                     PlaceholderText="Ask the AI: &quot;summarize stuck deals&quot;" KeyDown="AskKeyDown"
+                     AutomationProperties.Name="Ask a question about your sales"/>
+            <Button Grid.Column="2" Style="{StaticResource Primary}" Click="AskClick" Padding="14,8">
+              <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE724;" FontSize="12"/><TextBlock Text="Send"/></StackPanel>
+            </Button>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,2">
+            <Button Style="{StaticResource Chip}" Content="Summarize stuck deals" Tag="0" Click="ChipClick"/>
+            <Button Style="{StaticResource Chip}" Content="How is this month's goal going?" Tag="1" Click="ChipClick"/>
+            <Button Style="{StaticResource Chip}" Content="What's on my day?" Tag="2" Click="ChipClick"/>
+            <Button Style="{StaticResource Chip}" Content="Who should I call first?" Tag="3" Click="ChipClick"/>
+          </StackPanel>
+          <!-- The answer types itself out under the question -->
+          <Border x:Name="AnswerPanel" Style="{StaticResource Field}" Padding="16,14" Visibility="Collapsed" Margin="2,0,2,2">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{StaticResource AccentText}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock x:Name="AnswerQuestion" Text="Summarize stuck deals" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentText}"/>
+                <TextBlock x:Name="AnswerText" Text="" TextWrapping="Wrap" FontSize="13.5" LineHeight="21" Foreground="{StaticResource TextBrush}"/>
+              </StackPanel>
+              <Button Grid.Column="2" Style="{StaticResource Square}" Width="28" Height="28" VerticalAlignment="Top" Click="CloseAnswerClick"
+                      AutomationProperties.Name="Close the answer" ToolTipService.ToolTip="Close">
+                <FontIcon Glyph="&#xE711;" FontSize="10"/>
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- The goal of the month and its calendar -->
+      <Border x:Name="GoalCard" Style="{StaticResource Card}">
+        <Grid ColumnSpacing="28">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="GoalTitle" Text="December goal" Style="{StaticResource CardTitle}"/>
+            <TextBlock x:Name="GoalHint" Text="Invoiced through the 18th" Style="{StaticResource Caption}"/>
+            <TextBlock x:Name="GoalValue" Text="$317,480" Style="{StaticResource Big}" Margin="0,10,0,0"/>
+            <TextBlock x:Name="GoalShare" Text="58.8% of goal, with 13 days to go" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+            <!-- The bar: reached so far, a tick where the month should be today -->
+            <Grid x:Name="GoalTrack" Height="44" Margin="0,18,0,0" SizeChanged="GoalTrackSizeChanged">
+              <Border Height="10" VerticalAlignment="Top" CornerRadius="5" Background="{StaticResource Ink14}"/>
+              <Border x:Name="GoalFill" Height="10" Width="300" VerticalAlignment="Top" HorizontalAlignment="Left" CornerRadius="5" Background="{StaticResource BarBrush}"/>
+              <Rectangle x:Name="ExpectedTick" Width="2" Height="18" Margin="0,-4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{StaticResource TextBrush}" RadiusX="1" RadiusY="1"/>
+              <TextBlock x:Name="ExpectedText" Text="Expected today" FontSize="11" HorizontalAlignment="Left" VerticalAlignment="Bottom" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock x:Name="GoalText" Text="Goal $540k" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{StaticResource FaintBrush}"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,8,0,8"/>
+            <Grid>
+              <TextBlock x:Name="ForecastLabel" Text="Forecast for the 31st" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="ForecastValue" Text="$560.3k" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{StaticResource TextBrush}"/>
+            </Grid>
+            <Grid>
+              <TextBlock x:Name="PaceLabel" Text="Best day so far, the 17th" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+              <TextBlock x:Name="PaceValue" Text="$41.2k" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{StaticResource GoodBrush}"/>
+            </Grid>
+          </StackPanel>
+          <!-- The month: the darker a day, the more was invoiced; today has a ring -->
+          <StackPanel Grid.Column="1" Spacing="8">
+            <Grid>
+              <TextBlock x:Name="CalMonth" Text="December 2026" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+            </Grid>
+            <Grid x:Name="CalGrid" ColumnSpacing="5" RowSpacing="5">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="32"/><ColumnDefinition Width="32"/><ColumnDefinition Width="32"/><ColumnDefinition Width="32"/>
+                <ColumnDefinition Width="32"/><ColumnDefinition Width="32"/><ColumnDefinition Width="32"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="20"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/>
+                <RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/>
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Column="0" Text="M" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="1" Text="T" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="2" Text="W" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="3" Text="T" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="4" Text="F" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="5" Text="S" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <TextBlock Grid.Column="6" Text="S" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+              <Border x:Name="Cal0" Grid.Row="1" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT0" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal1" Grid.Row="1" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT1" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal2" Grid.Row="1" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT2" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal3" Grid.Row="1" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT3" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal4" Grid.Row="1" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT4" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal5" Grid.Row="1" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT5" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal6" Grid.Row="1" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT6" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal7" Grid.Row="2" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT7" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal8" Grid.Row="2" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT8" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal9" Grid.Row="2" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT9" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal10" Grid.Row="2" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT10" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal11" Grid.Row="2" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT11" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal12" Grid.Row="2" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT12" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal13" Grid.Row="2" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT13" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal14" Grid.Row="3" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT14" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal15" Grid.Row="3" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT15" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal16" Grid.Row="3" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT16" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal17" Grid.Row="3" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT17" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal18" Grid.Row="3" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT18" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal19" Grid.Row="3" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT19" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal20" Grid.Row="3" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT20" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal21" Grid.Row="4" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT21" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal22" Grid.Row="4" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT22" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal23" Grid.Row="4" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT23" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal24" Grid.Row="4" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT24" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal25" Grid.Row="4" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT25" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal26" Grid.Row="4" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT26" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal27" Grid.Row="4" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT27" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal28" Grid.Row="5" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT28" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal29" Grid.Row="5" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT29" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal30" Grid.Row="5" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT30" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal31" Grid.Row="5" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT31" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal32" Grid.Row="5" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT32" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal33" Grid.Row="5" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT33" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal34" Grid.Row="5" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT34" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal35" Grid.Row="6" Grid.Column="0" CornerRadius="9"><TextBlock x:Name="CalT35" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal36" Grid.Row="6" Grid.Column="1" CornerRadius="9"><TextBlock x:Name="CalT36" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal37" Grid.Row="6" Grid.Column="2" CornerRadius="9"><TextBlock x:Name="CalT37" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal38" Grid.Row="6" Grid.Column="3" CornerRadius="9"><TextBlock x:Name="CalT38" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal39" Grid.Row="6" Grid.Column="4" CornerRadius="9"><TextBlock x:Name="CalT39" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal40" Grid.Row="6" Grid.Column="5" CornerRadius="9"><TextBlock x:Name="CalT40" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <Border x:Name="Cal41" Grid.Row="6" Grid.Column="6" CornerRadius="9"><TextBlock x:Name="CalT41" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Deals that wait for a decision -->
+      <StackPanel x:Name="DecisionsPanel" Spacing="10">
+        <TextBlock Text="Waiting for your decision" Style="{StaticResource CardTitle}" Margin="4,4,0,0"/>
+        <ItemsControl x:Name="DecisionList">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="2" ItemWidth="560"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="TDecision">
+              <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,12,12">
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Width="36" Height="36" CornerRadius="11" Background="{StaticResource AccentSoft}">
+                    <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{StaticResource AccentText}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Company}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{StaticResource FaintBrush}"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Amount}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                  <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource FaintBrush}" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

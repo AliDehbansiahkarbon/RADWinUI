@@ -25,11 +25,18 @@ unit RADWinUI.Styler;
     StylerCardBrush, StylerFieldBrush, StylerTextBrush, StylerMutedBrush,
     StylerFaintBrush, StylerLineBrush, StylerGoodBrush, StylerWarningBrush,
     StylerErrorBrush, StylerInfoBrush
-    and the colours StylerAccentColor, StylerGradientFromColor, StylerGradientToColor.
+    and the colours StylerAccentColor, StylerGradientFromColor, StylerGradientToColor,
+    and StylerCardCornerRadius, the corners of cards and panels.
 
   Use them with {ThemeResource StylerCardBrush}: a change of the style builds
   the dictionary again and every window looks its {ThemeResource} up again,
   at design time, after a hot reload and while the app runs.
+
+  Over a Mica, Mica Alt or Acrylic backdrop (the Styler's Backdrop, or the
+  window's own when Backdrop is Default) StylerBaseBrush and the page
+  background keys are see-through, so the backdrop shows behind the page.
+  CornerStyle (or the StyleBook's CornerSize) also changes the corners of the
+  controls already on screen.
 
   ThemePicker and PresetPicker name a ComboBox, ListBox or RadioButtons (a
   ToggleSwitch for the theme: on is dark) that the Styler fills and follows,
@@ -153,6 +160,8 @@ type
     // The preset names the Styler wrote into the preset picker, empty when the XAML gave its own items
     FPresetFilled: string;
     function IsFluent: Boolean;
+    function SeeThrough: Boolean;
+    function CornerRoots: TArray<IDependencyObject>;
     function GetTheme: TWinUIStylerTheme;
     procedure SetTheme(AValue: TWinUIStylerTheme);
     function GetPreset: TWinUIStylerPreset;
@@ -248,6 +257,7 @@ implementation
 uses
   Winapi.Windows,
   System.Math,
+  System.Generics.Collections,
   RADWinUI.Runtime.Application;
 
 const
@@ -602,24 +612,119 @@ begin
   Result.Glow3 := WindowsAccent[1];
 end;
 
+type
+  // ControlCornerRadius and OverlayCornerRadius
+  TStyleCorners = array[0..1] of Double;
+
+const
+  WinUICorners: TStyleCorners = (4, 8);
+
+var
+  // The corners that the controls on screen have from their styles
+  ShownCorners: TStyleCorners = (4, 8);
+  // The controls whose CornerRadius the Styler set, by COM identity
+  CornerTouched: TDictionary<Pointer, Byte>;
+  // The backdrop each window had before the Styler gave it another
+  OwnBackdrops: TDictionary<TWinUIWindow, TWinUIBackdrop>;
+
+function SameObject(const A, B: IInspectable): Boolean;
+begin
+  Result := (A <> nil) and (B <> nil) and (Pointer(A as IUnknown) = Pointer(B as IUnknown));
+end;
+
+/// WinUI's styles read ControlCornerRadius and OverlayCornerRadius once, when a
+/// control is made: the controls under ARoots that still have the corners of the
+/// last style get those of the new one. A CornerRadius set in XAML or code stays.
+/// shortcut: a control that a square style made keeps square corners when another style comes, since
+/// 0 is also the corner of controls that have none; only controls the Styler itself squared follow.
+procedure FollowCorners(const ARoots: TArray<IDependencyObject>; const ACorners: TStyleCorners);
+var
+  Unset: IInspectable;
+  Touched: TDictionary<Pointer, Byte>;
+  Root: IDependencyObject;
+
+  procedure Walk(const AObject: IDependencyObject);
+  var
+    Control: IControl;
+    Radius: CornerRadius;
+    Identity: Pointer;
+    I: Integer;
+  begin
+    if Supports(AObject, IControl, Control) then
+    begin
+      Radius := Control.CornerRadius;
+      Identity := Pointer(AObject as IUnknown);
+      if (Radius.TopLeft = Radius.TopRight) and (Radius.TopLeft = Radius.BottomRight) and
+        (Radius.TopLeft = Radius.BottomLeft) and (((CornerTouched <> nil) and CornerTouched.ContainsKey(Identity)) or
+        ((Radius.TopLeft > 0) and SameObject(AObject.ReadLocalValue(RADWinUI.Abi.Control.CornerRadiusProperty), Unset))) then
+        for I := 0 to High(ShownCorners) do
+          if SameValue(Radius.TopLeft, ShownCorners[I]) then
+          begin
+            Radius.TopLeft := ACorners[I];
+            Radius.TopRight := ACorners[I];
+            Radius.BottomRight := ACorners[I];
+            Radius.BottomLeft := ACorners[I];
+            Control.CornerRadius := Radius;
+            Touched.AddOrSetValue(Identity, 0);
+            Break;
+          end;
+    end;
+    // Parents first: template parts bound to the control's CornerRadius follow it by themselves
+    for I := 0 to VisualTreeHelper.GetChildrenCount(AObject) - 1 do
+      Walk(VisualTreeHelper.GetChild(AObject, I));
+  end;
+
+begin
+  if (ACorners[0] = ShownCorners[0]) and (ACorners[1] = ShownCorners[1]) then
+    Exit;
+  Unset := DependencyProperty.UnsetValue;
+  Touched := TDictionary<Pointer, Byte>.Create;
+  try
+    for Root in ARoots do
+      if Root <> nil then
+        Walk(Root);
+  except
+    on Exception do
+      // A tree that is being torn down: the next style change finds the controls again
+      ;
+  end;
+  CornerTouched.Free;
+  CornerTouched := Touched;
+  ShownCorners := ACorners;
+end;
+
+function StyleCorners(ACornerStyle: TWinUICornerStyle; ABook: TWinUIStyleBook): TStyleCorners;
+const
+  Corners: array[TWinUICornerStyle] of TStyleCorners = ((4, 8), (0, 0), (8, 12), (16, 16));
+begin
+  Result := Corners[ACornerStyle];
+  if (ABook <> nil) and (ABook.CornerSize >= 0) then
+  begin
+    Result[0] := ABook.CornerSize;
+    Result[1] := ABook.CornerSize + 4;
+  end;
+end;
+
 /// The dictionary of a style as XAML. AWinUIKeys: also WinUI's own accent and control keys.
 /// ARoom: the style's room for the surfaces. ARamp: the SystemAccentColor ramp, nil to leave Windows' own.
+/// ASeeThrough: the page background lets the window's backdrop show.
 function StyleXaml(const P: TWinUIStylePalette; AWinUIKeys, ARoom: Boolean; ARamp: PAccentRamp;
-  ACornerStyle: TWinUICornerStyle; ABook: TWinUIStyleBook; const AFont: string): string;
+  ACornerStyle: TWinUICornerStyle; ABook: TWinUIStyleBook; const AFont: string; ASeeThrough: Boolean = False): string;
 const
   ThemeKeys: array[0..2] of string = ('Light', 'Dark', 'Default');
-  Corners: array[TWinUICornerStyle] of array[0..1] of Double = ((4, 8), (0, 0), (8, 12), (16, 16));
+  // The alpha of the room's base colour over a backdrop: the backdrop shows, the style still reads
+  SeeThroughAlpha = '99';
   RampKeys: array[0..6] of string = ('SystemAccentColorDark3', 'SystemAccentColorDark2', 'SystemAccentColorDark1',
     'SystemAccentColor', 'SystemAccentColorLight1', 'SystemAccentColorLight2', 'SystemAccentColorLight3');
   // The first entries of AccentBrushes and RoomBrushes are the Styler's own keys
   OwnAccentKeys = 18;
   OwnRoomKeys = 4;
 var
-  Xaml, Key, ThemeKey, Font: string;
+  Xaml, Key, ThemeKey, Font, Alpha: string;
   Light: Boolean;
   I, J, Last: Integer;
   Colour: Cardinal;
-  Corner: array[0..1] of Double;
+  Corner: TStyleCorners;
   OverrideKey: string;
   OverrideLight, OverrideDark: Cardinal;
   HasLight, HasDark: Boolean;
@@ -640,13 +745,7 @@ begin
     for I := 0 to High(RampKeys) do
       Xaml := Xaml + '<Color x:Key="' + RampKeys[I] + '">' + Hex(ARamp^[I]) + '</Color>';
   // Corners and font
-  Corner[0] := Corners[ACornerStyle][0];
-  Corner[1] := Corners[ACornerStyle][1];
-  if (ABook <> nil) and (ABook.CornerSize >= 0) then
-  begin
-    Corner[0] := ABook.CornerSize;
-    Corner[1] := ABook.CornerSize + 4;
-  end;
+  Corner := StyleCorners(ACornerStyle, ABook);
   if (ACornerStyle <> TWinUICornerStyle.Default) or ((ABook <> nil) and (ABook.CornerSize >= 0)) then
     Xaml := Xaml +
       '<CornerRadius x:Key="ControlCornerRadius">' + FloatToStr(Corner[0], Fs) + '</CornerRadius>' +
@@ -665,6 +764,8 @@ begin
   begin
     Light := ThemeKey = 'Light';
     Xaml := Xaml + '<ResourceDictionary x:Key="' + ThemeKey + '">';
+    // In the theme sets so that {ThemeResource StylerCardCornerRadius} follows each rebuild
+    Xaml := Xaml + '<CornerRadius x:Key="StylerCardCornerRadius">' + FloatToStr(Corner[1], Fs) + '</CornerRadius>';
     Taken := '|';
     if ABook <> nil then
       for J := 0 to ABook.OverrideCount - 1 do
@@ -704,13 +805,23 @@ begin
         Last := OwnRoomKeys - 1;
       for I := 0 to Last do
         if Own(RoomBrushes[I][0]) then
-          Xaml := Xaml + SolidXaml(RoomBrushes[I][0], StyleRoleColor(P, Light, RoomBrushes[I][1][1]), RoomBrushes[I][2]);
+        begin
+          Alpha := RoomBrushes[I][2];
+          if ASeeThrough and (RoomBrushes[I][1] = 'B') then
+            Alpha := SeeThroughAlpha;
+          Xaml := Xaml + SolidXaml(RoomBrushes[I][0], StyleRoleColor(P, Light, RoomBrushes[I][1][1]), Alpha);
+        end;
     end
     else
       for I := 0 to High(PlainRoomBrushes) do
         if Own(PlainRoomBrushes[I][0]) then
-          Xaml := Xaml + '<SolidColorBrush x:Key="' + PlainRoomBrushes[I][0] + '" Color="' +
-            PlainRoomBrushes[I][1 + Ord(not Light)] + '"/>';
+        begin
+          Key := PlainRoomBrushes[I][1 + Ord(not Light)];
+          // Fluent over a backdrop: the page is the backdrop itself, as in WinUI's own apps
+          if ASeeThrough and (I = 0) then
+            Key := '#00' + Copy(Key, 4, 6);
+          Xaml := Xaml + '<SolidColorBrush x:Key="' + PlainRoomBrushes[I][0] + '" Color="' + Key + '"/>';
+        end;
     Done := '|';
     if ABook <> nil then
       for J := 0 to ABook.OverrideCount - 1 do
@@ -781,6 +892,9 @@ end;
 /// The XAML runtime is gone after the app ends: its objects must be released before that
 procedure ReleaseResources;
 begin
+  FreeAndNil(CornerTouched);
+  FreeAndNil(OwnBackdrops);
+  ShownCorners := WinUICorners;
   Dictionary := nil;
   BaseDictionary := nil;
   UISettings := nil;
@@ -1305,6 +1419,7 @@ begin
   // Each step on its own, so one that fails while the app shuts down leaves the others done.
   try
     InstallDictionary(BaseDictionary);
+    FollowCorners(CornerRoots, WinUICorners);
   except
     on Exception do
       ;
@@ -1389,7 +1504,7 @@ begin
     for I := 0 to High(Ramp) do
       Ramp[I] := WindowsAccent[I];
   NewDictionary := LoadStyle(StyleXaml(P, True, P.HasRoom and StyledSurfaces, @Ramp, CornerStyle, StyleBookFound,
-    AppFont));
+    AppFont, SeeThrough));
   if Density = TWinUIDensity.Compact then
     try
       Compact := RADWinUI.Abi.ResourceDictionary.New;
@@ -1402,6 +1517,7 @@ begin
     end;
   if not InstallDictionary(NewDictionary) then
     Exit;
+  FollowCorners(CornerRoots, StyleCorners(CornerStyle, StyleBookFound));
   ApplyTheme;
   ApplyBackdrops;
   ApplyTitleBars;
@@ -1426,15 +1542,77 @@ begin
     FScopeRoot.RequestedTheme := Themes[Theme];
 end;
 
+// The backdrop the window has of its own, before the Styler gave it another
+function OwnBackdrop(AWindow: TWinUIWindow): TWinUIBackdrop;
+begin
+  if (OwnBackdrops = nil) or not OwnBackdrops.TryGetValue(AWindow, Result) then
+    Result := AWindow.Backdrop;
+end;
+
 procedure TWinUIStyler.ApplyBackdrop(AWindow: TWinUIWindow);
 const
   Backdrops: array[TWinUIStylerBackdrop] of TWinUIBackdrop = (TWinUIBackdrop.Mica, TWinUIBackdrop.None,
     TWinUIBackdrop.Mica, TWinUIBackdrop.MicaAlt, TWinUIBackdrop.Acrylic);
+var
+  Own: TWinUIBackdrop;
 begin
   // An overlay or see-through window keeps its own
-  if (Backdrop <> TWinUIStylerBackdrop.Default) and (AWindow.Backdrop <> TWinUIBackdrop.Transparent) and
-    (AWindow.WindowStyle = TWinUIWindowStyle.Normal) then
+  if (AWindow.Backdrop = TWinUIBackdrop.Transparent) or (AWindow.WindowStyle <> TWinUIWindowStyle.Normal) then
+    Exit;
+  if Backdrop <> TWinUIStylerBackdrop.Default then
+  begin
+    if OwnBackdrops = nil then
+      OwnBackdrops := TDictionary<TWinUIWindow, TWinUIBackdrop>.Create;
+    if not OwnBackdrops.ContainsKey(AWindow) then
+      OwnBackdrops.Add(AWindow, AWindow.Backdrop);
     AWindow.Backdrop := Backdrops[Backdrop];
+  end
+  // Default again: the window's own backdrop comes back
+  else if (OwnBackdrops <> nil) and OwnBackdrops.TryGetValue(AWindow, Own) then
+  begin
+    OwnBackdrops.Remove(AWindow);
+    AWindow.Backdrop := Own;
+  end;
+end;
+
+/// True when the window shows a Mica, Mica Alt or Acrylic backdrop, so the page background lets it show
+function TWinUIStyler.SeeThrough: Boolean;
+var
+  Window: TWinUIWindow;
+  Shown: TWinUIBackdrop;
+begin
+  // The designer and VCL forms have no backdrop to show
+  Result := False;
+  if not WindowHosted then
+    Exit;
+  Window := TWinUIWindow(OwnerWindow);
+  if (Window.WindowStyle <> TWinUIWindowStyle.Normal) or not Window.Transparency then
+    Exit;
+  case Backdrop of
+    TWinUIStylerBackdrop.Default:
+      Shown := OwnBackdrop(Window);
+    TWinUIStylerBackdrop.None:
+      Shown := TWinUIBackdrop.None;
+  else
+    Shown := TWinUIBackdrop.Mica;
+  end;
+  Result := Shown in [TWinUIBackdrop.Mica, TWinUIBackdrop.MicaAlt, TWinUIBackdrop.Acrylic];
+end;
+
+/// The tops of the XAML whose controls follow the corners of the style
+function TWinUIStyler.CornerRoots: TArray<IDependencyObject>;
+var
+  Window: TWinUIWindow;
+begin
+  Result := nil;
+  if WindowHosted then
+  begin
+    for Window in TWinUIWindow.Windows do
+      if Window.Content <> nil then
+        Result := Result + [TWinUIObject.IntfOf(Window.Content, IDependencyObject) as IDependencyObject];
+  end
+  else if FScopeRoot <> nil then
+    Result := [TWinUIObject.IntfOf(FScopeRoot, IDependencyObject) as IDependencyObject];
 end;
 
 type
@@ -1661,12 +1839,6 @@ begin
           Fire(0);
         end;
         SaveChoice;
-      end;
-    PBackdrop:
-      if FActive and (Current = Self) then
-      begin
-        ApplyBackdrops;
-        Fire(0);
       end;
     PThemePicker, PPresetPicker:
       BindPickers;
@@ -1925,14 +2097,19 @@ end;
 
 procedure TWinUIStyler.RestoreChoice;
 var
-  Value: Integer;
+  ThemeValue, PresetValue: Integer;
+  HasTheme, HasPreset: Boolean;
 begin
   if not RememberChoice or CustomXamlDesignTime then
     Exit;
-  if ReadChoice('Theme', Value) and (Value >= 0) and (Value <= Ord(High(TWinUIStylerTheme))) then
-    Theme := TWinUIStylerTheme(Value);
-  if ReadChoice('Preset', Value) and (Value >= 0) and (Value <= Ord(High(TWinUIStylerPreset))) then
-    Preset := TWinUIStylerPreset(Value);
+  // Both are read first: setting the theme saves the choice, preset included, over the kept one
+  HasTheme := ReadChoice('Theme', ThemeValue) and (ThemeValue >= 0) and (ThemeValue <= Ord(High(TWinUIStylerTheme)));
+  HasPreset := ReadChoice('Preset', PresetValue) and (PresetValue >= 0) and
+    (PresetValue <= Ord(High(TWinUIStylerPreset)));
+  if HasTheme then
+    Theme := TWinUIStylerTheme(ThemeValue);
+  if HasPreset then
+    Preset := TWinUIStylerPreset(PresetValue);
 end;
 
 // Windows opened later get the theme and the backdrop of the app
