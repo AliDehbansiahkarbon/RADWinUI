@@ -17,6 +17,7 @@
 "RADWinUI.Controls.HotKey": {
 "base": "Microsoft.UI.Xaml.Controls.ContentControl",
 "events": {"Pressed": ["TWinUIWinValueEventHandler", "TWinValue"]},
+"nonvisual": true,
 "props": {"Keys": "string", "IsActive": "bool"},
 "unit": "RADWinUI.Controls",
 "wrapper": "TWinUIHotKey"
@@ -24,6 +25,7 @@
 "RADWinUI.Controls.MediaSession": {
 "base": "Microsoft.UI.Xaml.Controls.ContentControl",
 "events": {"Changed": ["TWinUIWinValueEventHandler", "TWinValue"]},
+"nonvisual": true,
 "props": {"Title": "string", "Artist": "string", "AlbumTitle": "string", "SourceApp": "string", "IsPlaying": "bool", "HasSession": "bool"},
 "unit": "RADWinUI.Controls",
 "wrapper": "TWinUIMediaSession"
@@ -412,6 +414,22 @@
 "props": {"AccentFrom": "brush", "AccentTo": "brush", "Items": "tabitems", "Step": "int", "Title": "string", "Subtitle": "string"},
 "unit": "RADWinUI.ProgressSteps",
 "wrapper": "TWinUIRingSteps"
+},
+"RADWinUI.Controls.Styler": {
+"base": "Microsoft.UI.Xaml.Controls.ContentControl",
+"events": {"StyleChanged": ["TWinUIWinValueEventHandler", "TWinValue"]},
+"nonvisual": true,
+"props": {"Theme": "enum:SystemDefault|Dark|Light", "Preset": "enum:Fluent|Sapphire|Emerald|Rubellite|Topaz|Amethyst|Aquamarine|Peridot|Tourmaline|Onyx|Diamond|Coral|Lagoon|Iris|Amber|Violet|Sunset|Mint|Aurora|Ocean|Custom", "AccentMode": "enum:Automatic|Manual", "AccentColor": "brush", "StyledSurfaces": "bool", "Backdrop": "enum:Default|None|Mica|MicaAlt|Acrylic", "CornerStyle": "enum:Default|Square|Rounded|Pill", "Density": "enum:Standard|Compact", "AppFont": "string", "StyleBook": "stylebook", "ThemePicker": "picker", "PresetPicker": "picker", "RememberChoice": "bool", "StyledTitleBar": "bool"},
+"unit": "RADWinUI.Styler",
+"wrapper": "TWinUIStyler"
+},
+"RADWinUI.Controls.StyleBook": {
+"base": "Microsoft.UI.Xaml.Controls.ContentControl",
+"events": {},
+"nonvisual": true,
+"props": {"Title": "string", "AccentLight": "brush", "AccentDark": "brush", "Bright": "brush", "Deep": "brush", "OnAccentLight": "brush", "OnAccentDark": "brush", "BaseLight": "brush", "BaseDark": "brush", "TintSurfaces": "bool", "GradientFrom": "brush", "GradientTo": "brush", "Glow1": "brush", "Glow2": "brush", "Glow3": "brush", "CornerSize": "number", "AppFont": "string", "Overrides": "string"},
+"unit": "RADWinUI.Styler",
+"wrapper": "TWinUIStyleBook"
 }
 },
 "namespace": "using:RADWinUI.Controls",
@@ -474,7 +492,9 @@
 {"category": "Progress Steps", "name": "CheckoutSteps", "runtime": "RADWinUI.Controls.CheckoutSteps"},
 {"category": "Progress Steps", "name": "OrderTrackingSteps", "runtime": "RADWinUI.Controls.OrderTrackingSteps"},
 {"category": "Progress Steps", "name": "BreadcrumbSteps", "runtime": "RADWinUI.Controls.BreadcrumbSteps"},
-{"category": "Progress Steps", "name": "RingSteps", "runtime": "RADWinUI.Controls.RingSteps"}
+{"category": "Progress Steps", "name": "RingSteps", "runtime": "RADWinUI.Controls.RingSteps"},
+{"category": "Theming", "name": "Styler", "runtime": "RADWinUI.Controls.Styler"},
+{"category": "Theming", "name": "StyleBook", "runtime": "RADWinUI.Controls.StyleBook"}
 ],
 "types": {
 "NotchPanel": "RADWinUI.Controls.NotchPanel",
@@ -535,6 +555,8 @@
 "CheckoutSteps": "RADWinUI.Controls.CheckoutSteps",
 "OrderTrackingSteps": "RADWinUI.Controls.OrderTrackingSteps",
 "BreadcrumbSteps": "RADWinUI.Controls.BreadcrumbSteps",
-"RingSteps": "RADWinUI.Controls.RingSteps"
+"RingSteps": "RADWinUI.Controls.RingSteps",
+"Styler": "RADWinUI.Controls.Styler",
+"StyleBook": "RADWinUI.Controls.StyleBook"
 }
 }

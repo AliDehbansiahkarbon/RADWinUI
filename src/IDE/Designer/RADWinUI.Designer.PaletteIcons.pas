@@ -751,7 +751,22 @@ begin
   ACanvas.Brush.Style := bsClear;
   ACanvas.Pen.Color := RGB(32, 122, 216);
   ACanvas.Pen.Width := 6;
-  if (Name = 'textblock') or (Name = 'richtextblock') then
+  if Name = 'styler' then
+  begin
+    // Light and dark: a circle with one half filled
+    Circle(3, 3, 21, 21);
+    ACanvas.Brush.Style := bsSolid;
+    ACanvas.Brush.Color := RGB(32, 122, 216);
+    ACanvas.Pie(12, 12, 84, 84, 48, 84, 48, 12);
+    ACanvas.Brush.Style := bsClear;
+  end
+  else if Name = 'stylebook' then
+  begin
+    // A book of colour swatches
+    Box(4, 2, 20, 22); Line(8, 2, 8, 22);
+    Circle(11, 5, 17, 11); Circle(11, 13, 17, 19);
+  end
+  else if (Name = 'textblock') or (Name = 'richtextblock') then
   begin
     // A label, like VCL's TLabel: text without a box
     ACanvas.Font.Name := 'Segoe UI';

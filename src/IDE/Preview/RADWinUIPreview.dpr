@@ -12,6 +12,7 @@ uses
   RADWinUI.SwipeActions,
   RADWinUI.Pagination,
   RADWinUI.ProgressSteps,
+  RADWinUI.Styler,
   RADWinUI.Runtime.Application,
   RADWinUI.Designer.Palette in '..\Designer\RADWinUI.Designer.Palette.pas',
   RADWinUI.Designer.Snap in '..\Designer\RADWinUI.Designer.Snap.pas',

@@ -474,6 +474,21 @@ begin
   Check(ToolboxXaml('PillsPager', 0, 0) = '<rw:PillsPager PageCount="9"/>', 'a pager comes with its page count');
   Check(ToolboxXaml('NumberedSteps', 0, 0) = '<rw:NumberedSteps Items="Cart:Cart, Address:Location, Payment:Card, Done:Check"/>',
     'progress steps come with their steps written out');
+  Check((PaletteCategoryOf('Styler') = 'Theming') and (PaletteCategoryOf('StyleBook') = 'Theming'),
+    'the Styler and the StyleBook are in Theming');
+  Check(ToolboxXaml('Styler', 0, 0) = '<rw:Styler Theme="SystemDefault" Preset="Fluent"/>',
+    'a Styler comes with its theme and preset written out');
+  Raised := False;
+  try
+    ApplyDesignerEvent('<Grid xmlns:rw="using:RADWinUI.Controls">' + NL + '<rw:Styler/>' + NL + '</Grid>',
+      'INSERT Styler 1 1 0 -1 -1');
+  except
+    on EXamlEdit do
+      Raised := True;
+  end;
+  Check(Raised, 'a second Styler is refused');
+  Check(ApplyDesignerEvent('<Grid xmlns:rw="using:RADWinUI.Controls">' + NL + '<rw:Styler/>' + NL + '</Grid>',
+    'INSERT StyleBook 1 1 0 -1 -1').Contains('<rw:StyleBook'), 'a StyleBook goes beside the Styler');
   if Failures > 0 then
   begin
     Writeln('XAML edit test FAILED (', Failures, ')');

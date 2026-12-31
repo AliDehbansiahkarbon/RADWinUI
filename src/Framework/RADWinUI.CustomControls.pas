@@ -68,6 +68,7 @@ type
     FCategory: string;
     FXamlType: IXamlType;
     FRegistered: Boolean;
+    FNonVisual: Boolean;
     function GetFullName: string;
     function GetProperty(AIndex: Integer): TWinUICustomProperty;
   public
@@ -94,6 +95,11 @@ type
     property ControlClass: TWinUICustomControlClass read FControlClass;
     property Properties[AIndex: Integer]: TWinUICustomProperty read GetProperty;
     property Events: TArray<string> read FEvents;
+    /// <summary>
+    ///   A component with no look of its own (a Styler, a hot key). Set in DefineType: the
+    ///   designer then offers only the component's own properties, events and commands.
+    /// </summary>
+    property NonVisual: Boolean read FNonVisual write FNonVisual;
   end;
 
   /// <summary>
@@ -150,6 +156,13 @@ type
     procedure UseTemplate(const AXaml: string);
     /// <summary>A named element of the template (x:Name), nil before the template is applied.</summary>
     function TemplatePart(const AName: string): IDependencyObject;
+    /// <summary>
+    ///   For a component with no look (a Styler, a hot key): hidden while the app
+    ///   runs, a 32-DIP tile with the Segoe Fluent Icons glyph AGlyph in the
+    ///   designer, like a VCL non-visual component. The tile takes no room in its
+    ///   panel, a Margin in the XAML places it. Call from Initialize.
+    /// </summary>
+    procedure NonVisual(AGlyph: Word);
     { Accessibility: what screen readers and UI Automation see. A control with a role
       other than Custom, or with patterns, gets an automation peer of its own. }
     /// <summary>The role: Button, Tab, Group... Custom (the default) gives the control no peer of its own.</summary>
@@ -250,6 +263,7 @@ implementation
 uses
   Winapi.Windows,
   Winapi.ActiveX,
+  System.StrUtils,
   RADWinUI.Runtime.Application;
 
 type
@@ -1959,6 +1973,39 @@ begin
   (IntfOf(Self, IControl) as IControl).Template := Template as IControlTemplate;
 end;
 
+procedure TWinUICustomControl.NonVisual(AGlyph: Word);
+const
+  TileSize = 32;
+var
+  Element: IFrameworkElement;
+  Room: RADWinUI.Abi.Thickness;
+begin
+  IsTabStop := False;
+  if not CustomXamlDesignTime then
+  begin
+    Visibility := TWinUIVisibility.Collapsed;
+    Exit;
+  end;
+  (IntfOf(Self, IContentControl) as IContentControl).Content := XamlReader.Load(WinStr(
+    '<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="32" Height="32" ' +
+    'CornerRadius="4" BorderThickness="1" Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" ' +
+    'BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}">' +
+    '<FontIcon FontFamily="Segoe Fluent Icons" FontSize="18" Glyph="&#x' + IntToHex(AGlyph, 4) + ';" ' +
+    'Foreground="{ThemeResource TextFillColorPrimaryBrush}"/></Border>'));
+  Element := IntfOf(Self, IFrameworkElement) as IFrameworkElement;
+  Element.Width := TileSize;
+  Element.Height := TileSize;
+  Element.HorizontalAlignment := RADWinUI.Abi.HorizontalAlignment.Left;
+  Element.VerticalAlignment := RADWinUI.Abi.VerticalAlignment.Top;
+  // Negative right and bottom margins: the tile overlaps what follows, the layout stays the app's
+  Room.Left := 0;
+  Room.Top := 0;
+  Room.Right := -TileSize;
+  Room.Bottom := -TileSize;
+  Element.Margin := Room;
+  RADWinUI.Abi.Canvas.SetZIndex(Element as IUIElement, 10000);
+end;
+
 function TWinUICustomControl.TemplatePart(const AName: string): IDependencyObject;
 begin
   Result := (IntfOf(Self, IControlProtected) as IControlProtected).GetTemplateChild(WinStr(AName));
@@ -2579,6 +2626,7 @@ begin
     Lines := Lines + [JsonText(CustomType.FullName) + ': {' + sLineBreak +
       '"base": "Microsoft.UI.Xaml.Controls.ContentControl",' + sLineBreak +
       '"events": {' + string.Join(', ', Events) + '},' + sLineBreak +
+      IfThen(CustomType.NonVisual, '"nonvisual": true,' + sLineBreak) +
       '"props": {' + string.Join(', ', Props) + '},' + sLineBreak +
       '"unit": ' + JsonText(CustomType.ControlClass.UnitName) + ',' + sLineBreak +
       '"wrapper": ' + JsonText(CustomType.ControlClass.ClassName) + sLineBreak + '}'];

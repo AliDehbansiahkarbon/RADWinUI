@@ -133,6 +133,8 @@ type
     // x:Uid -> ' Text="..."' attributes from the default Resources.resw beside the XAML
     FUidTexts: TDictionary<string, string>;
     FMarkers: TArray<string>;
+    FStylerHolder: TWinUIStackPanel; // the project's Styler, for pages that have none of their own
+    FProjectStyler: string;
     FEvents: TArray<string>; // pending event-pipe messages, oldest first
     FEventLock: TRTLCriticalSection;
     FEventReady: THandle;
@@ -233,6 +235,7 @@ type
     procedure Close; reintroduce;
     /// <summary>Shows AXaml (the text of APath), returns '' or the error it shows.</summary>
     function Load(const APath, AXaml: string): string;
+    procedure UpdateProjectStyler(const APath, AXaml: string);
     /// <summary>RENDER: the loaded XAML drawn into a .bmp file, reported by a RENDERED event.</summary>
     function Render: string;
     /// <summary>Runs one pipe request (LOAD, HIT, TOOL, DRAG, or test EVENT).</summary>
@@ -722,9 +725,10 @@ begin
         for I := 0 to Tag.Count - 1 do
         begin
           Name := Tag.AttrName(Result, I);
-          if not Name.Contains('.') and not Name.Contains(':') and not MatchStr(Name, ['', 'Name', 'Tag',
-            'Margin', 'Padding', 'Width', 'Height', 'MinWidth', 'MinHeight', 'MaxWidth', 'MaxHeight',
-            'HorizontalAlignment', 'VerticalAlignment', 'Visibility', 'Background', 'Opacity']) then
+          // x:Uid too: the TitleBar's localized Title and Subtitle do not exist on a Grid
+          if (Name = 'x:Uid') or not Name.Contains('.') and not Name.Contains(':') and
+            not MatchStr(Name, ['', 'Name', 'Tag', 'Margin', 'Padding', 'Width', 'Height', 'MinWidth', 'MinHeight',
+            'MaxWidth', 'MaxHeight', 'HorizontalAlignment', 'VerticalAlignment', 'Visibility', 'Background', 'Opacity']) then
             Overwrite(Result, Tag.Attributes[I].Start,
               Blank(Copy(Result, Tag.Attributes[I].Start, Tag.Attributes[I].Length)));
         end;
@@ -819,6 +823,7 @@ begin
     '<ScrollViewer x:Name="PreviewScroll" Grid.Row="1" Grid.Column="1" HorizontalScrollBarVisibility="Auto" ' +
     'VerticalScrollBarVisibility="Auto"><Grid x:Name="PreviewArea">' +
     '<Border x:Name="PreviewHost"/>' +
+    '<StackPanel x:Name="PreviewStyler" Visibility="Collapsed"/>' +
     '<Canvas x:Name="Adorner" Background="Transparent">' +
     '<Rectangle x:Name="SelectionBox" Visibility="Collapsed" Stroke="#FF0078D4" StrokeThickness="2"/>' +
     '<Rectangle x:Name="DropMark" Visibility="Collapsed" Fill="#C00078D4" RadiusX="2" RadiusY="2"/>' +
@@ -851,6 +856,7 @@ begin
   FErrorBar := FindElement<TWinUIBorder>('ErrorBar');
   FErrorText := FindElement<TWinUITextBlock>('ErrorText');
   FHost := FindElement<TWinUIBorder>('PreviewHost');
+  FStylerHolder := FindElement<TWinUIStackPanel>('PreviewStyler');
   FAdorner := FindElement<TWinUICanvas>('Adorner');
   (TWinUIObject.IntfOf(FAdorner, IUIElement) as IUIElement).IsTabStop := True;
   FSelectionBox := FindElement<TWinUIRectangle>('SelectionBox');
@@ -1015,6 +1021,8 @@ begin
   (TWinUIObject.IntfOf(FAdorner, IUIElement) as IUIElement).add_PointerPressed(TPointerEventHandler.Create(
     procedure(ASender: IInspectable; AArgs: IPointerRoutedEventArgs)
     begin
+      // A menu the IDE has open closes, as a click anywhere else in the IDE closes it
+      Queue('PRESS');
       (TWinUIObject.IntfOf(FAdorner, IUIElement) as IUIElement).Focus(RADWinUI.Abi.FocusState.Pointer);
       HideHover;
       FPressAt := AArgs.GetCurrentPoint(nil).Position;
@@ -1408,6 +1416,71 @@ begin
   inherited;
 end;
 
+/// The Styler and StyleBooks of the project's other .xaml files, ready to load, '' when
+/// AXaml has a Styler of its own or the folder has none
+function ProjectStylerXaml(const APath, AXaml: string): string;
+var
+  FileName, Text, Found: string;
+  M: TMatch;
+begin
+  Result := '';
+  if AXaml.Contains('<rw:Styler') or (APath = '') or not TDirectory.Exists(ExtractFileDir(APath)) then
+    Exit;
+  Found := '';
+  for FileName in TDirectory.GetFiles(ExtractFileDir(APath), '*.xaml') do
+  begin
+    if SameText(FileName, APath) then
+      Continue;
+    try
+      Text := TFile.ReadAllText(FileName, TEncoding.UTF8);
+    except
+      on Exception do
+        Continue;
+    end;
+    M := TRegEx.Match(Text, '<rw:Styler\b[^>]*?/>');
+    if not M.Success then
+      Continue;
+    Found := M.Value;
+    for M in TRegEx.Matches(Text, '<rw:StyleBook\b[^>]*?/>') do
+      Found := Found + M.Value;
+    Break;
+  end;
+  if Found = '' then
+    Exit;
+  // Handlers and pickers belong to the window that has them
+  Found := TRegEx.Replace(Found, '\s(StyleChanged|ThemePicker|PresetPicker)\s*=\s*"[^"]*"', '');
+  Result := '<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ' +
+    'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:rw="using:RADWinUI.Controls">' + Found +
+    '</StackPanel>';
+end;
+
+/// A page without a Styler shows in the project's style, as it does at run time
+procedure TPreviewWindow.UpdateProjectStyler(const APath, AXaml: string);
+var
+  Text: string;
+  Holder: IPanel;
+  Loaded: IUIElement;
+begin
+  if FStylerHolder = nil then
+    Exit;
+  Text := ProjectStylerXaml(APath, AXaml);
+  if Text = FProjectStyler then
+    Exit;
+  FProjectStyler := Text;
+  Holder := TWinUIObject.IntfOf(FStylerHolder, IPanel) as IPanel;
+  Holder.Children.Clear;
+  if Text = '' then
+    Exit;
+  try
+    if Supports(RADWinUI.Abi.XamlReader.Load(WinStr(Text)), IUIElement, Loaded) then
+      Holder.Children.Append(Loaded);
+  except
+    on Exception do
+      // A Styler the other window cannot load shows its error there
+      FProjectStyler := '';
+  end;
+end;
+
 function TPreviewWindow.Load(const APath, AXaml: string): string;
 var
   Text, Window, Caption, Kept: string;
@@ -1418,6 +1491,7 @@ begin
   try
     AddMissingConverters(AXaml);
     ReadUidTexts(APath);
+    UpdateProjectStyler(APath, AXaml);
     Text := NameElements(AXaml, PreviewXaml(AXaml, Window));
     if not Supports(RADWinUI.Abi.XamlReader.Load(WinStr(Text)), IUIElement, Element) then
       raise Exception.Create('The root must be a UI element (a panel or a control)');

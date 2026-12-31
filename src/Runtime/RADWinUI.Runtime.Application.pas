@@ -61,6 +61,14 @@ procedure OnApplicationStart(const AProc: TProc);
 /// <summary>Runs AProc when the app ends, before WinRT shuts down.</summary>
 procedure OnApplicationShutdown(const AProc: TProc);
 /// <summary>
+///   Runs AProc once the XAML application has its resources (WinUI's control
+///   styles), before the first window loads: for units that add app resources,
+///   such as RADWinUI.Styler.
+/// </summary>
+procedure OnResourcesReady(const AProc: TProc);
+/// <summary>Runs the OnResourcesReady procedures. The app and the VCL host call it.</summary>
+procedure ResourcesReady;
+/// <summary>
 ///   Keeps the WinUI DLLs loaded until the process ends: call it before RoUninitialize
 ///   when WinUI was started without Run (XAML islands in a VCL app).
 /// </summary>
@@ -119,7 +127,7 @@ uses
 
 var
   ApplicationFactoryCache: IInspectable;
-  StartProcs, ShutdownProcs: TArray<TProc>;
+  StartProcs, ShutdownProcs, ResourcesProcs: TArray<TProc>;
 
 procedure OnApplicationStart(const AProc: TProc);
 begin
@@ -129,6 +137,11 @@ end;
 procedure OnApplicationShutdown(const AProc: TProc);
 begin
   ShutdownProcs := ShutdownProcs + [AProc];
+end;
+
+procedure OnResourcesReady(const AProc: TProc);
+begin
+  ResourcesProcs := ResourcesProcs + [AProc];
 end;
 
 procedure RunAll(const AProcs: TArray<TProc>);
@@ -142,6 +155,11 @@ begin
     on E: Exception do
       OutputDebugString(PChar(E.ClassName + ': ' + E.Message));
   end;
+end;
+
+procedure ResourcesReady;
+begin
+  RunAll(ResourcesProcs);
 end;
 
 /// Keeps the WinUI DLLs loaded until the process ends. RoUninitialize lets
@@ -245,6 +263,7 @@ end;
 procedure TWinUIApplication.HandleLaunched(AArgs: ILaunchActivatedEventArgs);
 begin
   MergeControlsResources;
+  ResourcesReady;
   OnLaunched(AArgs);
 end;
 

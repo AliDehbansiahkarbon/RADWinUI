@@ -218,6 +218,7 @@ begin
   Resources := ResourceDictionary.New;
   Resources.MergedDictionaries.Append(XamlControlsResources.New as IResourceDictionary);
   App.Instance.Resources := Resources;
+  ResourcesReady;
   Core := GetModuleHandle('Microsoft.UI.Windowing.Core.dll');
   if Core = 0 then
     Core := LoadLibrary('Microsoft.UI.Windowing.Core.dll');

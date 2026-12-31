@@ -53,6 +53,7 @@ type
     FProps: TObjectDictionary<string, TList<TDesignerProperty>>;
     FEvents: TObjectDictionary<string, TList<TDesignerEvent>>;
     FTagCase: TDictionary<string, string>; // lower case -> as written, built on first use
+    FNonVisual: TDictionary<string, Boolean>; // classes of non-visual components ("nonvisual": true)
     function Chain(const ATag: string): TArray<string>;
     procedure Load(const AJsonFile, APrefix: string);
   public
@@ -70,6 +71,8 @@ type
     /// <summary>The event opened by a double click on a designer control.</summary>
     function DefaultEventOf(const ATag: string): string;
     function IsVisual(const ATag: string): Boolean;
+    /// <summary>A component with no look, like a VCL TTimer: only its own properties and events count.</summary>
+    function IsNonVisual(const ATag: string): Boolean;
     /// <summary>ATag as XAML spells it ('button' gives 'Button', 'rw:sendbutton' gives
     /// 'rw:SendButton'), '' when no type has that name.</summary>
     function ExactTag(const ATag: string): string;
@@ -161,6 +164,7 @@ begin
   FBases := TDictionary<string, string>.Create;
   FProps := TObjectDictionary<string, TList<TDesignerProperty>>.Create([doOwnsValues]);
   FEvents := TObjectDictionary<string, TList<TDesignerEvent>>.Create([doOwnsValues]);
+  FNonVisual := TDictionary<string, Boolean>.Create;
   Load(AJsonFile, '');
   // src\Generated\RADWinUI.Xaml.json -> src\Framework\RADWinUI.Controls.json
   Own := TPath.Combine(ExtractFileDir(ExtractFileDir(TPath.GetFullPath(AJsonFile))), 'Framework\RADWinUI.Controls.json');
@@ -189,6 +193,8 @@ begin
     begin
       Info := Pair.JsonValue as TJSONObject;
       FBases.Add(Pair.JsonString.Value, Info.GetValue('base').Value);
+      if Info.GetValue('nonvisual') is TJSONTrue then
+        FNonVisual.AddOrSetValue(Pair.JsonString.Value, True);
       FProps.Add(Pair.JsonString.Value, TList<TDesignerProperty>.Create);
       if Info.GetValue('props') is TJSONObject then
         for Item in Info.GetValue('props') as TJSONObject do
@@ -213,6 +219,7 @@ end;
 destructor TDesignerTypeIndex.Destroy;
 begin
   FTagCase.Free;
+  FNonVisual.Free;
   FTypes.Free;
   FBases.Free;
   FProps.Free;
@@ -302,6 +309,18 @@ begin
       for Prop in FProps[Cls] do
         if not Seen.ContainsKey(Prop.Name) then
           Seen.Add(Prop.Name, Prop);
+    // A non-visual component: its name and its own properties, no layout or look
+    if IsNonVisual(ATag) then
+      for Name in Seen.Keys.ToArray do
+        if Name <> 'Name' then
+        begin
+          I := -1;
+          for Prop in FProps[Chain(ATag)[0]] do
+            if Prop.Name = Name then
+              I := 0;
+          if I < 0 then
+            Seen.Remove(Name);
+        end;
     if ATag = 'Window' then
       for Attribute in WindowAttributes do
       begin
@@ -348,7 +367,8 @@ begin
   try
     for Cls in Chain(ATag) do
       for Event in FEvents[Cls] do
-        if not Seen.ContainsKey(Event.Name) then
+        // A non-visual component has only its own events, none of a UIElement's
+        if not Seen.ContainsKey(Event.Name) and (not IsNonVisual(ATag) or (Cls = Chain(ATag)[0])) then
         begin
           Seen.Add(Event.Name, True);
           List.Add(Event);
@@ -377,6 +397,14 @@ begin
   Result := False;
 end;
 
+function TDesignerTypeIndex.IsNonVisual(const ATag: string): Boolean;
+var
+  Classes: TArray<string>;
+begin
+  Classes := Chain(ATag);
+  Result := (Length(Classes) > 0) and FNonVisual.ContainsKey(Classes[0]);
+end;
+
 function TDesignerTypeIndex.DefaultEventOf(const ATag: string): string;
 var
   Preferred: string;
@@ -384,6 +412,13 @@ var
   Events: TArray<TDesignerEvent>;
 begin
   Events := EventsOf(ATag);
+  // A non-visual component's first own event, as a TTimer's OnTimer
+  if IsNonVisual(ATag) then
+  begin
+    if Length(Events) > 0 then
+      Exit(Events[0].Name);
+    Exit('');
+  end;
   for Preferred in ['Click', 'SelectionChanged', 'TextChanged', 'ColorChanged',
     'ValueChanged', 'Toggled', 'DateChanged', 'TimeChanged', 'DoubleTapped'] do
     for Event in Events do

@@ -958,6 +958,11 @@ begin
     Result := '<rw:NotchPanel'
   else if Tag = 'rw:HotKey' then
     Result := '<rw:HotKey Keys="Ctrl+Alt+T"'
+  // The Styler with its look written out, so the Object Inspector starts from it
+  else if Tag = 'rw:Styler' then
+    Result := '<rw:Styler Theme="SystemDefault" Preset="Fluent"'
+  else if Tag = 'rw:StyleBook' then
+    Result := '<rw:StyleBook Title="My style" AccentLight="#0F6E8C" AccentDark="#38BDF8"'
   else if Tag.StartsWith('rw:') and Tag.EndsWith('TabBar') then
     // The tabs written out, so the Object Inspector shows them and the editor starts from them
     Result := '<' + Tag + ' Items="Home:Home, Search:Search, Likes:Heart, Profile:Contact"'
@@ -1294,6 +1299,22 @@ begin
     NL + Indent + '</' + Holder + '>');
 end;
 
+/// The Styler and the StyleBook theme the whole app: one of each is enough
+procedure CheckSingleInstance(const AXaml, ATag: string);
+var
+  Tag: string;
+  Element: TXamlElement;
+begin
+  Tag := ATag;
+  if not Tag.Contains(':') then
+    Tag := PaletteXamlTag(Tag);
+  if (Tag <> 'rw:Styler') and (Tag <> 'rw:StyleBook') then
+    Exit;
+  for Element in XamlElements(AXaml) do
+    if Element.Tag = Tag then
+      raise EXamlEdit.CreateFmt('There is a %s here already: one themes the whole app', [Tag.Substring(3)]);
+end;
+
 function ApplyDesignerEvent(AXaml: string; const AEvent: string): string;
 var
   P, Fields: TArray<string>;
@@ -1322,6 +1343,8 @@ begin
   if (Length(P) = 10) and (P[0] = 'PLACE') then
     Exit(PlaceElement(AXaml, P[1].ToInteger, P[2].ToInteger, P[3].ToInteger, P[4].ToInteger, P[5],
       P[6].ToInteger, P[7].ToInteger, P[8].ToInteger, P[9].ToInteger));
+  if ((Length(P) = 9) and (P[0] = 'INSERTAT')) or ((Length(P) = 7) and (P[0] = 'INSERT')) then
+    CheckSingleInstance(AXaml, P[1]);
   if (Length(P) = 9) and (P[0] = 'INSERTAT') then
     Exit(WithNamespaceFor(InsertChild(AXaml, P[2].ToInteger, P[3].ToInteger, MaxInt,
       Positioned(NamedToolboxXaml(AXaml, P[1], 0, 0), P[4], P[5].ToInteger, P[6].ToInteger, P[7].ToInteger, P[8].ToInteger)),

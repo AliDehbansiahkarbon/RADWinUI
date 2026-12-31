@@ -9,11 +9,11 @@ unit RADWinUI.Designer.Palette;
   *Item, Thumb, ...) are left out, they still work when written in XAML.
   Names are the XAML element names the palette inserts (Button, not
   TWinUIButton). The Overlay, Tab Bars, Action Buttons, Data Controls, Text
-  Fields, Swipe Actions, Pagination and Progress Steps categories hold
-  RADWinUI's own controls (RADWinUI.Controls, RADWinUI.TabBars,
+  Fields, Swipe Actions, Pagination, Progress Steps and Theming categories
+  hold RADWinUI's own controls (RADWinUI.Controls, RADWinUI.TabBars,
   RADWinUI.ActionButtons, RADWinUI.DBControls, RADWinUI.TextFields,
-  RADWinUI.SwipeActions, RADWinUI.Pagination, RADWinUI.ProgressSteps), which
-  XAML writes with the rw: prefix. No ToolsAPI, VCL or WinUI here.
+  RADWinUI.SwipeActions, RADWinUI.Pagination, RADWinUI.ProgressSteps,
+  RADWinUI.Styler), which XAML writes with the rw: prefix. No ToolsAPI, VCL or WinUI here.
 }
 
 interface
@@ -45,11 +45,11 @@ uses
   System.SysUtils;
 
 const
-  Categories: array[0..16] of string = ('Standard', 'Layout', 'Input', 'Date and Time', 'Collections',
+  Categories: array[0..17] of string = ('Standard', 'Layout', 'Input', 'Date and Time', 'Collections',
     'Navigation', 'Text and Media', 'Status', 'Shapes', 'Overlay', 'Tab Bars', 'Action Buttons',
-    'Data Controls', 'Text Fields', 'Swipe Actions', 'Pagination', 'Progress Steps');
+    'Data Controls', 'Text Fields', 'Swipe Actions', 'Pagination', 'Progress Steps', 'Theming');
   // One string per category above, same order
-  Members: array[0..16] of string = (
+  Members: array[0..17] of string = (
     'Button TextBlock TextBox CheckBox RadioButton ComboBox ListBox ToggleSwitch Slider ProgressBar Image ' +
       'HyperlinkButton',
     'Grid StackPanel Canvas Border ScrollViewer RelativePanel Viewbox SplitView Expander',
@@ -71,14 +71,15 @@ const
     'OtpCodeField CardNumberField StrengthMeterField AutoGrowField TagInputField GhostCompleteField',
     'SwipeCardStack PinSwipeList PeekSwipeList LiquidDeleteList SnoozeSwipeList UndoSwipeList',
     'ClassicPager PillsPager DotsPager BorderedPager TrackPager SegmentedPager ProgressPager StepsPager',
-    'NumberedSteps SegmentBarSteps CheckoutSteps OrderTrackingSteps BreadcrumbSteps RingSteps');
+    'NumberedSteps SegmentBarSteps CheckoutSteps OrderTrackingSteps BreadcrumbSteps RingSteps',
+    'Styler StyleBook');
 
 /// The categories of RADWinUI's own controls
 function IsOwnCategory(const ACategory: string): Boolean;
 begin
   Result := (ACategory = 'Overlay') or (ACategory = 'Tab Bars') or (ACategory = 'Action Buttons') or
     (ACategory = 'Data Controls') or (ACategory = 'Text Fields') or (ACategory = 'Swipe Actions') or
-    (ACategory = 'Pagination') or (ACategory = 'Progress Steps');
+    (ACategory = 'Pagination') or (ACategory = 'Progress Steps') or (ACategory = 'Theming');
 end;
 
 function PaletteEntries: TArray<TPaletteEntry>;

@@ -30,7 +30,8 @@ uses
   RADWinUI.TextFields,
   RADWinUI.SwipeActions,
   RADWinUI.Pagination,
-  RADWinUI.ProgressSteps;
+  RADWinUI.ProgressSteps,
+  RADWinUI.Styler;
 
 type
   TTestWindow = class(TWinUIWindow)

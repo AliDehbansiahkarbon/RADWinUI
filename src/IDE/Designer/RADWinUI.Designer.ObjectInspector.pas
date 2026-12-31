@@ -8,10 +8,10 @@ unit RADWinUI.Designer.ObjectInspector;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.TypInfo,
+  System.SysUtils, System.Classes, System.TypInfo, System.StrUtils,
   ToolsAPI, DesignIntf, PropInspAPI,
   RADWinUI.Designer.Model, RADWinUI.Designer.XamlEdit, RADWinUI.Designer.TabItemsEditor,
-  RADWinUI.Designer.DataModules;
+  RADWinUI.Designer.DataModules, RADWinUI.Designer.StyleDesigner;
 
 type
   TInspectorEditKind = (ieProperty, ieEvent, ieClearEvent, ieSelect);
@@ -107,7 +107,7 @@ type
     FDefault: string;
     FValues: TArray<string>;
     FEvent: Boolean;
-    // A special editor behind the '...' button: 'tabitems' for a tab bar's Items
+    // A special editor behind the '...' button: 'tabitems' for a tab bar's Items, 'brush' the colour dialog
     FEditor: string;
   public
     constructor Create(AContext: TInspectorContext; const AName, AValue, ADescription: string;
@@ -255,6 +255,12 @@ begin
   begin
     Text := FValue;
     if EditTabItems(Text) then
+      SetValue(Text);
+  end
+  else if FEditor = 'brush' then
+  begin
+    Text := Shown;
+    if PickColour(Text) then
       SetValue(Text);
   end
   else if FEvent then
@@ -464,6 +470,19 @@ begin
   FContext.Pending := FContext.Pending + [Edit];
 end;
 
+/// The x:Names of the StyleBooks, or of the controls a Styler can bind as pickers
+function ElementNames(const AElements: TArray<TXamlElement>; APickers: Boolean): TArray<string>;
+var
+  Element: TXamlElement;
+begin
+  Result := nil;
+  for Element in AElements do
+    if (Element.Name <> '') and not Element.DesignOnly and
+      (not APickers and (Element.Tag = 'rw:StyleBook') or APickers and MatchStr(Element.Tag,
+      ['ComboBox', 'ListBox', 'RadioButtons', 'ToggleSwitch'])) then
+      Result := Result + [Element.Name];
+end;
+
 constructor TXamlInspectorSelection.Create(AContext: TInspectorContext; const ATitle: string;
   const AProps: TArray<TDesignerProperty>; const AValue: TFunc<string, string>;
   const AEvents: TArray<TDesignerEvent>; const AHandler: TFunc<string, string>;
@@ -493,16 +512,29 @@ begin
     else if Prop.Kind = 'datafield' then
       Values := DataFieldNames(ProjectFolders, AValue('DataSource'))
     else if Prop.Kind = 'listfield' then
-      Values := DataFieldNames(ProjectFolders, AValue('ListSource'));
+      Values := DataFieldNames(ProjectFolders, AValue('ListSource'))
+    // The Styler: the window's StyleBooks, and the controls that can pick a theme or a style
+    else if (Prop.Kind = 'stylebook') or (Prop.Kind = 'picker') then
+      Values := ElementNames(AElements, Prop.Kind = 'picker');
     if (Prop.Kind = 'datasource') or (Prop.Kind = 'datafield') or (Prop.Kind = 'listfield') or
       (Prop.Kind = 'datafields') then
       FProperties[I] := TXamlProperty.Create(AContext, Prop.Name, AValue(Prop.Name),
         'The name of a TDataSource or field. The list shows those of the project''s data modules (.dfm), ' +
         'any name can be typed.', Values, False)
+    else if (Prop.Kind = 'stylebook') or (Prop.Kind = 'picker') then
+      FProperties[I] := TXamlProperty.Create(AContext, Prop.Name, AValue(Prop.Name),
+        IfThen(Prop.Kind = 'stylebook', 'The x:Name of the StyleBook that Preset Custom uses. Empty uses the ' +
+        'only one there is.', 'The x:Name of a ComboBox, ListBox, RadioButtons or ToggleSwitch that lets the ' +
+        'user pick. It fills itself when it has no items.'), Values, False)
     else if Prop.Kind = 'tabitems' then
       FProperties[I] := TXamlProperty.Create(AContext, Prop.Name, AValue(Prop.Name),
         'The tabs, Label:Icon separated by commas. Click ... to add, reorder and pick icons.', nil, False,
         Prop.Kind)
+    // Every colour: typed (#RRGGBB, #AARRGGBB, a name, {ThemeResource ...}) or picked with '...'
+    else if Prop.Kind = 'brush' then
+      FProperties[I] := TXamlProperty.Create(AContext, Prop.Name, AValue(Prop.Name),
+        'brush XAML attribute: #RRGGBB, #AARRGGBB, a colour name or {ThemeResource ...}. Click ... to pick a ' +
+        'colour. Clear the value to use its default.', Values, False, 'brush', Prop.Default)
     else
       FProperties[I] := TXamlProperty.Create(AContext, Prop.Name, AValue(Prop.Name),
         Prop.Kind + ' XAML attribute. Clear the value to use its default.', Values, False, '', Prop.Default);

@@ -69,6 +69,7 @@ uses
   RADWinUI.Designer.Structure,
   RADWinUI.Designer.ObjectInspector,
   RADWinUI.Designer.TabItemsEditor,
+  RADWinUI.Designer.StyleDesigner,
   RADWinUI.Designer.Dialogs,
   RADWinUI.Designer.AICompletion,
   RADWinUI.Designer.Settings,
@@ -471,6 +472,7 @@ type
     procedure ShowInspector;
     procedure PropertyChange(AName, AValue: string);
     procedure EventHandler(AEvent, AHandler: string);
+    procedure DesignStyleBook;
     procedure EventCleared(AEvent: string);
     function FindXaml: string;
     procedure Execute(Sender: TObject);
@@ -539,7 +541,7 @@ const
   // Commands of the designer's context menu (TMenuItem.Tag)
   cmUndo = 1; cmRedo = 2; cmCut = 3; cmCopy = 4; cmPaste = 5; cmDelete = 6; cmSelectParent = 7; cmFront = 8;
   cmBack = 9; cmViewSource = 10; cmSplit = 11; cmEvent = 12; cmAddRow = 13; cmAddColumn = 14; cmHorizontal = 15;
-  cmVertical = 16; cmAddItem = 17; cmEditItems = 18; cmEditText = 19;
+  cmVertical = 16; cmAddItem = 17; cmEditItems = 18; cmEditText = 19; cmDesignStyle = 20;
 
 /// The host exe of the RADWinUI checkout: Release build, else Debug, '' when not built.
 function HostExe: string;
@@ -4068,6 +4070,16 @@ begin
   Tick(nil);
 end;
 
+/// A menu of the IDE is open: its modal loop runs in this thread
+function IdeMenuOpen: Boolean;
+var
+  Info: TGUIThreadInfo;
+begin
+  FillChar(Info, SizeOf(Info), 0);
+  Info.cbSize := SizeOf(Info);
+  Result := GetGUIThreadInfo(GetCurrentThreadId, Info) and (Info.flags and GUI_INMENUMODE <> 0);
+end;
+
 procedure TPreviewCommand.Tick(Sender: TObject);
 var
   Compiler: IOTACompileServices;
@@ -4168,7 +4180,18 @@ begin
       // An event can navigate to Pascal/Code and hide Design. Input still queued
       // for that hidden surface must not immediately navigate back to XAML.
       while (FClient <> nil) and (not WasDesign or FDesignViewActive) and FClient.TakeEvent(Xaml) do
-        if Xaml = 'CODEVIEW' then
+        // A click in the designer, another process: the IDE's open menu would stay open without this
+        if Xaml = 'PRESS' then
+        begin
+          // The menu's loop ends once this tick returns: the events after the press (a right
+          // click's own menu) wait for the next tick, or that menu would open inside the old one
+          if IdeMenuOpen then
+          begin
+            EndMenu;
+            Break;
+          end;
+        end
+        else if Xaml = 'CODEVIEW' then
           ShowXamlCode
         else if (Xaml = 'RUN') or (Xaml = 'COMPILE') or (Xaml = 'BUILD') or (Xaml = 'RUNNODEBUG') then
         begin
@@ -4242,9 +4265,15 @@ begin
           FSelection := Selection;
           FSelectionPath := FXamlPath;
           ShowInspector;
-          Xaml := FIndex.DefaultEventOf(FSelection.Tag);
-          if Xaml <> '' then
-            EventHandler(Xaml, '');
+          // A StyleBook opens the Style Designer, other elements their default event
+          if (FSelection.Tag = 'rw:StyleBook') or (FSelection.Tag = 'StyleBook') then
+            DesignStyleBook
+          else
+          begin
+            Xaml := FIndex.DefaultEventOf(FSelection.Tag);
+            if Xaml <> '' then
+              EventHandler(Xaml, '');
+          end;
         end
         else if TDesignerSelection.Parse(Xaml, Selection) then
         begin
@@ -4900,6 +4929,16 @@ begin
       FContextProperty := Prop.Name;
       AddContextItem(Items, 'Edit Items...', cmEditItems, True);
     end;
+  // A non-visual component: its handler and, for a StyleBook, the Style Designer
+  if FIndex.IsNonVisual(Element.Tag) then
+  begin
+    if (Element.Tag = 'rw:StyleBook') or (Element.Tag = 'StyleBook') then
+      AddContextItem(Items, 'Design Style...', cmDesignStyle, True);
+    if Items.Count = Count then
+      while Items.Count > First do
+        Items[Items.Count - 1].Free;
+    Exit;
+  end;
   // Text or Content as an attribute only while the element has no content of its own
   HasChildren := False;
   for I := 0 to High(AElements) do
@@ -4961,10 +5000,14 @@ begin
     AddContextItem(Items, '-', 0, True);
     AddContextItem(Items, 'Select P&arent', cmSelectParent, (I >= 0) and (ParentElement(Elements, I) >= 0),
       ShortCut(VK_ESCAPE, []));
-    AddContextItem(Items, 'Bring to &Front', cmFront, (I >= 0) and
-      CanReorderElement(Xaml, Elements[I].Line, Elements[I].Column, True));
-    AddContextItem(Items, 'Send to &Back', cmBack, (I >= 0) and
-      CanReorderElement(Xaml, Elements[I].Line, Elements[I].Column, False));
+    // The icon of a non-visual component always lies on top: no order to change
+    if (I < 0) or not FIndex.IsNonVisual(Elements[I].Tag) then
+    begin
+      AddContextItem(Items, 'Bring to &Front', cmFront, (I >= 0) and
+        CanReorderElement(Xaml, Elements[I].Line, Elements[I].Column, True));
+      AddContextItem(Items, 'Send to &Back', cmBack, (I >= 0) and
+        CanReorderElement(Xaml, Elements[I].Line, Elements[I].Column, False));
+    end;
     AddContextItem(Items, '-', 0, True);
     AddContextItem(Items, '&View Source', cmViewSource, True, ShortCut(VK_F12, []));
     AddContextItem(Items, '&Split View', cmSplit, True).Checked := SplitActive;
@@ -4997,6 +5040,7 @@ begin
       cmAddRow, cmAddColumn, cmAddItem: EditSelection((Sender as TMenuItem).Tag);
       cmHorizontal: PropertyChange('Orientation', 'Horizontal');
       cmVertical: PropertyChange('Orientation', 'Vertical');
+      cmDesignStyle: DesignStyleBook;
       cmEditItems, cmEditText:
         begin
           Xaml := SourceText(FXamlPath);
@@ -5427,6 +5471,41 @@ begin
   except
     on E: Exception do
       ThemedMessageDlg('RADWinUI: ' + E.Message, mtWarning, [mbOK]);
+  end;
+end;
+
+procedure TPreviewCommand.DesignStyleBook;
+var
+  Xaml, Updated, Name, Value: string;
+  Attributes: TStringList;
+begin
+  try
+    Xaml := SourceText(FXamlPath);
+    Attributes := TStringList.Create;
+    try
+      for Name in StyleBookAttributes do
+        if GetAttribute(Xaml, FSelection.Line, FSelection.Column, Name, Value) then
+          Attributes.Add(Name + '=' + Value);
+      if not EditStyleBook(Attributes) then
+        Exit;
+      // The start tag stays where it is: every attribute is set at the same position
+      Updated := Xaml;
+      for Name in StyleBookAttributes do
+        if Attributes.Values[Name] = '' then
+          Updated := RemoveAttribute(Updated, FSelection.Line, FSelection.Column, Name)
+        else
+          Updated := SetAttribute(Updated, FSelection.Line, FSelection.Column, Name, Attributes.Values[Name]);
+    finally
+      Attributes.Free;
+    end;
+    if Updated <> Xaml then
+    begin
+      ApplyText(FXamlPath, Xaml, Updated);
+      FInspectorDirty := True;
+    end;
+  except
+    on E: Exception do
+      ThemedMessageDlg(E.Message, mtError, [mbOK]);
   end;
 end;
 

@@ -56,6 +56,8 @@ contains
   RADWinUI.TabBarIcons in '..\src\Framework\RADWinUI.TabBarIcons.pas',
   RADWinUI.Designer.Dialogs in '..\src\IDE\Designer\RADWinUI.Designer.Dialogs.pas',
   RADWinUI.Designer.TabItemsEditor in '..\src\IDE\Designer\RADWinUI.Designer.TabItemsEditor.pas',
+  RADWinUI.StylePalettes in '..\src\Framework\RADWinUI.StylePalettes.pas',
+  RADWinUI.Designer.StyleDesigner in '..\src\IDE\Designer\RADWinUI.Designer.StyleDesigner.pas',
   RADWinUI.Designer.DataModules in '..\src\IDE\Designer\RADWinUI.Designer.DataModules.pas',
   RADWinUI.Designer.ObjectInspector in '..\src\IDE\Designer\RADWinUI.Designer.ObjectInspector.pas',
   RADWinUI.Designer.Retention in '..\src\IDE\Designer\RADWinUI.Designer.Retention.pas',

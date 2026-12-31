@@ -97,6 +97,7 @@ type
     FBlurBehind: Boolean;
     FDarkRoot: Boolean;
     FRootTheme: TWinUIElementTheme;
+    FTheme: TWinUIElementTheme;
     FThemedChildren: TArray<TWinUIFrameworkElement>;
     FClassBrush: NativeInt;
     FClassBrushSet: Boolean;
@@ -164,6 +165,8 @@ type
     procedure SetAlwaysOnTop(AValue: Boolean);
     procedure UpdateFrame;
     procedure UpdateSeeThroughTheme;
+    procedure SetTheme(AValue: TWinUIElementTheme);
+    procedure ApplyContentTheme;
     procedure UpdateExStyle;
     procedure KeepOnTop;
     procedure ApplyDock;
@@ -249,6 +252,11 @@ type
     ///   when Windows itself has transparency off.
     /// </summary>
     procedure BindTransparencySwitch(ASwitch: TWinUIToggleSwitch);
+    /// <summary>
+    ///   Makes the content look up every {ThemeResource} again, after the app's
+    ///   resources changed (RADWinUI.Styler does this when the style changes).
+    /// </summary>
+    procedure RefreshThemeResources;
   protected
     /// <summary>
     ///   The published method AName of this window, for event wiring by
@@ -269,6 +277,11 @@ type
     ///   A Transparent backdrop ignores it, the content decides what shows there.
     /// </summary>
     property Transparency: Boolean read FTransparency write SetTransparency;
+    /// <summary>
+    ///   The theme of the content and the title bar: Default follows Windows,
+    ///   Light and Dark keep it. Kept through LoadContent (a hot reload too).
+    /// </summary>
+    property Theme: TWinUIElementTheme read FTheme write SetTheme;
     /// <summary>
     ///   The DataContext of the content, for {Binding} in the window's XAML:
     ///   DataContext := FViewModel (a TWinUIBindableObject).
@@ -472,6 +485,13 @@ type
     /// </summary>
     class property Language: string read GetLanguage write SetLanguage;
   end;
+
+var
+  /// <summary>
+  ///   Called at the start of every TWinUIWindow.Show, before the window
+  ///   appears. RADWinUI.Styler gives windows opened later the app's theme and backdrop.
+  /// </summary>
+  WindowShowHook: procedure(AWindow: TWinUIWindow) = nil;
 
 implementation
 
@@ -1188,6 +1208,67 @@ begin
     Element.RequestedTheme := Theme;
 end;
 
+procedure TWinUIWindow.SetTheme(AValue: TWinUIElementTheme);
+const
+  TitleThemes: array[TWinUIElementTheme] of TWinUITitleBarTheme = (TWinUITitleBarTheme.UseDefaultAppMode,
+    TWinUITitleBarTheme.Light, TWinUITitleBarTheme.Dark);
+begin
+  if AValue = FTheme then
+    Exit;
+  FTheme := AValue;
+  AppWindow.TitleBar.PreferredTheme := TitleThemes[FTheme];
+  ApplyContentTheme;
+end;
+
+// Under blur behind the root stays dark (UpdateSeeThroughTheme): the theme goes to its children
+procedure TWinUIWindow.ApplyContentTheme;
+var
+  Element: TWinUIFrameworkElement;
+  Resolved: TWinUIElementTheme;
+begin
+  if not (Content is TWinUIFrameworkElement) then
+    Exit;
+  if not FDarkRoot then
+  begin
+    TWinUIFrameworkElement(Content).RequestedTheme := FTheme;
+    Exit;
+  end;
+  FRootTheme := FTheme;
+  Resolved := FTheme;
+  if Resolved = TWinUIElementTheme.Default then
+    if SystemUsesLightTheme then
+      Resolved := TWinUIElementTheme.Light
+    else
+      Resolved := TWinUIElementTheme.Dark;
+  for Element in FThemedChildren do
+    Element.RequestedTheme := Resolved;
+end;
+
+// A {ThemeResource} is looked up again when the theme of its element changes, so the
+// theme goes to the other one and back. Both happen before the next frame is drawn.
+procedure TWinUIWindow.RefreshThemeResources;
+const
+  Opposite: array[TWinUIElementTheme] of TWinUIElementTheme = (TWinUIElementTheme.Light,
+    TWinUIElementTheme.Dark, TWinUIElementTheme.Light);
+var
+  Targets: TArray<TWinUIFrameworkElement>;
+  Element: TWinUIFrameworkElement;
+  Kept: TWinUIElementTheme;
+begin
+  if not (Content is TWinUIFrameworkElement) then
+    Exit;
+  if FDarkRoot then
+    Targets := FThemedChildren
+  else
+    Targets := [TWinUIFrameworkElement(Content)];
+  for Element in Targets do
+  begin
+    Kept := Element.RequestedTheme;
+    Element.RequestedTheme := Opposite[Element.ActualTheme];
+    Element.RequestedTheme := Kept;
+  end;
+end;
+
 procedure TWinUIWindow.SetShowActivated(AValue: Boolean);
 begin
   FShowActivated := AValue;
@@ -1524,6 +1605,8 @@ var
   Size: SizeInt32;
   Pos: PointInt32;
 begin
+  if Assigned(WindowShowHook) then
+    WindowShowHook(Self);
   UpdateSeeThroughTheme;
   if not TestMonitorWorkArea(Area) then
   begin
@@ -1630,6 +1713,8 @@ begin
   if TWinUIApp.RightToLeft then
     Result.FlowDirection := TWinUIFlowDirection.RightToLeft;
   Content := Result;
+  if FTheme <> TWinUIElementTheme.Default then
+    Result.RequestedTheme := FTheme;
   if not Kept.IsEmpty and Result.DataContext.IsEmpty then
     Result.DataContext := Kept;
 end;

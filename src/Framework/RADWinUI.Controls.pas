@@ -908,6 +908,7 @@ const
 class procedure TWinUIHotKey.DefineType(AType: TWinUICustomType);
 begin
   inherited;
+  AType.NonVisual := True;
   AType.AddProperty('Keys', TWinUIPropertyKind.Text);
   AType.AddProperty('IsActive', TWinUIPropertyKind.Boolean, 'True');
   AType.AddEvent('Pressed');
@@ -915,7 +916,7 @@ end;
 
 procedure TWinUIHotKey.Initialize;
 begin
-  Visibility := TWinUIVisibility.Collapsed;
+  NonVisual($E92E);
   // A hidden window of our own receives WM_HOTKEY. It lives on the UI thread,
   // so the app's message loop delivers it.
   FWindow := AllocateHWnd(WndProc);
@@ -1015,6 +1016,7 @@ type
 class procedure TWinUIMediaSession.DefineType(AType: TWinUICustomType);
 begin
   inherited;
+  AType.NonVisual := True;
   AType.AddProperty('Title', TWinUIPropertyKind.Text);
   AType.AddProperty('Artist', TWinUIPropertyKind.Text);
   AType.AddProperty('AlbumTitle', TWinUIPropertyKind.Text);
@@ -1030,7 +1032,7 @@ var
   Op: IAsyncOperation_GlobalSystemMediaTransportControlsSessionManager;
   Me: TWinUIMediaSession;
 begin
-  Visibility := TWinUIVisibility.Collapsed;
+  NonVisual($E8D6);
   FQueue := (IntfOf(Self, IDependencyObject) as IDependencyObject).DispatcherQueue;
   Flag := TAliveFlag.Create;
   Flag.Alive := True;

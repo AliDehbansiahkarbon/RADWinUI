@@ -9,6 +9,7 @@ uses
   // the controls the preview host links (src\IDE\Preview\RADWinUIPreview.dpr)
   RADWinUI.Controls, RADWinUI.TabBars, RADWinUI.ActionButtons, RADWinUI.DBControls,
   RADWinUI.TextFields, RADWinUI.SwipeActions, RADWinUI.Pagination, RADWinUI.ProgressSteps,
+  RADWinUI.Styler,
   RADWinUI.Designer.XamlEdit in '..\..\src\IDE\Designer\RADWinUI.Designer.XamlEdit.pas',
   RADWinUI.Designer.Palette in '..\..\src\IDE\Designer\RADWinUI.Designer.Palette.pas',
   RADWinUI.Designer.Snap in '..\..\src\IDE\Designer\RADWinUI.Designer.Snap.pas',
@@ -39,6 +40,11 @@ const
     '  <local:PersonCard x:Name="AdaCard" PersonName="Ada" Margin="4" Opened="CardOpened"/>' + #13#10 +
     '  <TextBlock x:Name="Caption" Text="Home" Foreground="{StaticResource Accent}"/>' + #13#10 +
     '</StackPanel></Page>';
+  StylerWindowXaml = '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ' +
+    'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:rw="using:RADWinUI.Controls" ' +
+    'x:Class="TMainWindow"><Grid><ComboBox x:Name="ThemeBox"/>' + #13#10 +
+    '<rw:Styler x:Name="AppStyler" Theme="Dark" Preset="Lagoon" ThemePicker="ThemeBox" ' +
+    'StyleChanged="AppStylerStyleChanged"/></Grid></Window>';
   TitleBarXaml = '<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">' + #13#10 +
     '<TitleBar Title="App" Subtitle="Preview" IsBackButtonVisible="True" Foreground="Red" Margin="4">' + #13#10 +
     '  <TitleBar.IconSource><FontIconSource Glyph="&#xE8D6;"/></TitleBar.IconSource>' + #13#10 +
@@ -162,7 +168,7 @@ var
   Root: TWinUIFrameworkElement;
   People: TWinUIListView;
   Element: TXamlElement;
-  Error: string;
+  Error, Folder: string;
 begin
   FCheck.Enabled := False;
   Inc(FStep);
@@ -174,6 +180,31 @@ begin
       HasText(TWinUIObject.IntfOf(Root, IDependencyObject) as IDependencyObject, 'Home'),
       'the user control shows as a labelled placeholder, the rest of the page as written');
     PreviewEverySample;
+    // A page of a project whose main window has a Styler shows in that style
+    Folder := TPath.Combine(TPath.GetTempPath, 'RADWinUI\StylerPreview');
+    TDirectory.CreateDirectory(Folder);
+    TFile.WriteAllText(TPath.Combine(Folder, 'MainWindow.xaml'), StylerWindowXaml, TEncoding.UTF8);
+    TFile.WriteAllText(TPath.Combine(Folder, 'HomePage.xaml'), PageXaml, TEncoding.UTF8);
+    Error := Load(TPath.Combine(Folder, 'HomePage.xaml'), PageXaml);
+    Check(Error = '', 'a page of a project with a Styler loads ' + Error);
+    FCheck.Enabled := True;
+    Exit;
+  end;
+  if FStep = 3 then
+  begin
+    Check((TWinUIStyler.Current <> nil) and (TWinUIStyler.Current.Preset = TWinUIStylerPreset.Lagoon),
+      'the project''s Styler styles a page that has none');
+    Check(FindElement<TWinUIGrid>('PreviewArea').RequestedTheme = TWinUIElementTheme.Dark,
+      'and gives the preview its theme');
+    Load('', PageXaml);
+    FCheck.Enabled := True;
+    Exit;
+  end;
+  if FStep = 4 then
+  begin
+    Check(TWinUIStyler.Current = nil, 'a page outside the project shows without it');
+    Check(FindElement<TWinUIGrid>('PreviewArea').RequestedTheme = TWinUIElementTheme.Default,
+      'and the preview has the designer''s theme again');
     Writeln('Preview data test PASSED');
     Flush(Output);
     Close;
