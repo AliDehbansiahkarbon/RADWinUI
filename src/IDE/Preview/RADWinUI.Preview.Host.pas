@@ -547,6 +547,19 @@ begin
     Result := Result and (S[I].IsLetterOrDigit or (S[I] = '_'));
 end;
 
+/// The first group of APattern's match in S, '' when it does not match
+/// (a failed TMatch has no group 1: Groups[1] raises "Index out of bounds (1)").
+function MatchGroup1(const S, APattern: string): string;
+var
+  M: TMatch;
+begin
+  M := TRegEx.Match(S, APattern);
+  if M.Success then
+    Result := M.Groups[1].Value
+  else
+    Result := '';
+end;
+
 /// One start tag of S, changed in place: see the unit comment.
 procedure PreviewTag(var S: string; const ATag: TXamlTag);
 var
@@ -580,7 +593,7 @@ begin
       Value := ATag.AttrValue(S, I);
       if not Value.StartsWith('{Binding') then
         Continue;
-      Path := TRegEx.Match(Value, '^\{Binding\s*(?:Path\s*=\s*)?([\w.]+)').Groups[1].Value;
+      Path := MatchGroup1(Value, '^\{Binding\s*(?:Path\s*=\s*)?([\w.]+)');
       if Path <> '' then
         Overwrite(S, A.ValueStart, (S[A.ValueStart] + '{}{' + Path + '}' + S[A.ValueStart]).PadRight(A.ValueLength));
     end;
@@ -621,12 +634,12 @@ begin
       Body := Copy(AXaml, Tag.Stop + 1, Stop - Tag.Stop - 1);
   end;
   // A font or symbol icon as it is, any other icon source as a generic glyph
-  Icon := TRegEx.Match(Body, '<TitleBar\.IconSource>\s*<FontIconSource\s[^>]*?\bGlyph="([^"]*)"').Groups[1].Value;
+  Icon := MatchGroup1(Body, '<TitleBar\.IconSource>\s*<FontIconSource\s[^>]*?\bGlyph="([^"]*)"');
   if Icon <> '' then
     Icon := '<FontIcon Glyph="' + Icon + '" FontSize="16"/>'
   else
   begin
-    Icon := TRegEx.Match(Body, '<TitleBar\.IconSource>\s*<SymbolIconSource\s[^>]*?\bSymbol="([^"]*)"').Groups[1].Value;
+    Icon := MatchGroup1(Body, '<TitleBar\.IconSource>\s*<SymbolIconSource\s[^>]*?\bSymbol="([^"]*)"');
     if Icon <> '' then
       Icon := '<SymbolIcon Symbol="' + Icon + '"/>'
     else if Body.Contains('<TitleBar.IconSource>') then

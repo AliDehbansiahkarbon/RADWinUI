@@ -4,7 +4,9 @@
 
 .DESCRIPTION
   Builds and runs tests\Wizard\WizardTest.exe, which writes a new project to
-  build\wizard-test\HelloWinUI with the wizard's template unit. Then builds
+  build\wizard-test\HelloWinUI with the wizard's template unit, and three more
+  with the wizard's options (NavigationView, TabView, a blank window with the
+  Styler and AI content), each built and opened at the end. Then builds
   the generated .dproj with MSBuild like the IDE does (pre-build XamlCodeGen,
   post-build bootstrap DLL copy), and drives the app with UI Automation:
   Increment shows 1, the window closes and the process exits with code 0.
@@ -251,5 +253,60 @@ try {
 } finally {
   if (-not $Proc.HasExited) { $Proc.Kill() }
 }
+
+# 7. The wizard's options: a NavigationView app (Styler, settings page, title bar, data module,
+#    languages, icon, Win64 only), a TabView app (dark, Acrylic) and a blank window with the
+#    Styler's fixed accent and AI-written content. Each builds, opens its window and exits cleanly.
+foreach ($Variant in 'navigation', 'tabs', 'blank-options') {
+  if ($Variant -eq 'navigation' -and $Platform -eq 'Win32') { continue } # Win64 only
+  $VName = 'Hello' + (Get-Culture).TextInfo.ToTitleCase($Variant).Replace('-', '')
+  $VDir = Join-Path $Out $VName
+  if (Test-Path $VDir) { Remove-Item -Recurse -Force $VDir }
+  & (Join-Path $RepoRoot 'tests\Wizard\Win64\Debug\WizardTest.exe') $RepoRoot $VDir $VName $Variant
+  if ($LASTEXITCODE -ne 0) { Fail "WizardTest reported failures for $Variant" }
+  $VLog = Join-Path $RepoRoot "build\logs\$VName-$Platform-msbuild.log"
+  cmd /c "`"$(Join-Path $Bds 'bin\rsvars.bat')`" && msbuild `"$VDir\$VName.dproj`" /t:Build /p:Config=$Config /p:Platform=$Platform /nologo /v:minimal" > $VLog 2>&1
+  if ($LASTEXITCODE -ne 0) { Get-Content $VLog | Select-Object -Last 20; Fail "MSBuild failed for $Variant (log: $VLog)" }
+  $VExe = Join-Path $VDir "$Platform\$Config\$VName.exe"
+  if (-not (Test-Path $VExe)) { Fail "no $VExe" }
+  $Proc = Start-Process $VExe -PassThru
+  $null = $Proc.Handle
+  try {
+    $VCond = New-Object Windows.Automation.AndCondition(
+      (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $Proc.Id)),
+      (New-Object Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'WinUIDesktopWin32WindowClass')))
+    $Deadline = (Get-Date).AddSeconds(20)
+    do { $Win = $AE::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $VCond); Start-Sleep -Milliseconds 200 } until ($Win -or $Proc.HasExited -or (Get-Date) -gt $Deadline)
+    if (-not $Win) { Fail "the $Variant window did not appear" }
+    if ($Win.Current.Name -ne "Variant $Variant") { Fail "the $Variant window is titled '$($Win.Current.Name)'" }
+    if ($Variant -ne 'blank-options') {
+      # The home page in its frame: the counter works as in the blank window
+      $Deadline = (Get-Date).AddSeconds(15)
+      do {
+        $Btn = $Win.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'IncrementButton')))
+        Start-Sleep -Milliseconds 200
+      } until ($Btn -or (Get-Date) -gt $Deadline)
+      if (-not $Btn) { Fail "the $Variant home page has no Increment button" }
+      $Btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+      $Deadline = (Get-Date).AddSeconds(15)
+      do {
+        $Text = $Win.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'CounterText')))
+        $Value = if ($Text) { $Text.Current.Name } else { '' }
+        Start-Sleep -Milliseconds 200
+      } until ($Value -eq 'Count: 1' -or (Get-Date) -gt $Deadline)
+      if ($Value -ne 'Count: 1') { Fail "the $Variant home page shows '$Value', expected 'Count: 1'" }
+    } else {
+      $Say = $Win.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'SayButton')))
+      if (-not $Say) { Fail 'the AI content is not shown' }
+      $Say.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    $Win.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
+    if (-not $Proc.WaitForExit(15000)) { Fail "the $Variant app did not exit after its window closed" }
+    if ($Proc.ExitCode -ne 0) { Fail "the $Variant app exited with code $($Proc.ExitCode)" }
+    Write-Host "  [ok] $Variant`: builds for $Platform, shows its window, closes with exit code 0"
+  } finally {
+    if (-not $Proc.HasExited) { $Proc.Kill() }
+  }
+}
 Write-Host 'Wizard test PASSED'
-exit 0
+exit 0

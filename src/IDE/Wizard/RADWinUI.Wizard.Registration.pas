@@ -4,8 +4,8 @@ unit RADWinUI.Wizard.Registration;
   File > New > Other > Delphi Projects > RADWinUI Application, and
   File > New > Other > Delphi Files > RADWinUI Window, Page and User Control.
 
-  Asks for a project name and a parent folder in a dialog drawn with the IDE
-  theme (RADWinUI.Wizard.Dialog), writes the project with
+  Asks for a project name, a parent folder and the project's options in a
+  dialog drawn with the IDE theme (RADWinUI.Wizard.Dialog), writes the project with
   RADWinUI.Wizard.Templates, runs XamlCodeGen once so MainWindow.Xaml.pas
   exists before the first build, and opens the project. Nothing of WinUI
   runs in the IDE: the wizard only writes files and starts XamlCodeGen.exe.
@@ -172,7 +172,8 @@ end;
 
 function TRADWinUIWizard.GetComment: string;
 begin
-  Result := 'A WinUI 3 application for Win64: MainWindow.xaml with its code in MainWindow.pas';
+  Result := 'A WinUI 3 application for Win64 and Win32: a blank window, NavigationView or TabView, with its ' +
+    'look, platforms, deployment and an optional AI prompt chosen in the wizard';
 end;
 
 function TRADWinUIWizard.GetPage: string;
@@ -203,17 +204,20 @@ end;
 procedure TRADWinUIWizard.Execute;
 var
   Project: TWizardProject;
-  Name, Parent, Error, DProj: string;
+  Error, DProj: string;
+  AddToGroup: Boolean;
 begin
+  Project := Default(TWizardProject);
   Project.Root := RootFolder;
-  Name := 'WinUIApp1';
-  Parent := LastProjectFolder;
-  if not AskNewProject(Name, Parent,
+  Project.Name := FreeProjectName(LastProjectFolder, 'WinUIApp');
+  Project.Directory := TPath.Combine(LastProjectFolder, Project.Name);
+  if not AskNewProject(Project, AddToGroup,
     function(const AName, ALocation: string): string
     var
       Candidate: TWizardProject;
     begin
-      Candidate := Project;
+      Candidate := Default(TWizardProject);
+      Candidate.Root := Project.Root;
       Candidate.Name := AName;
       try
         Candidate.Directory := TPath.Combine(ALocation, AName);
@@ -228,8 +232,6 @@ begin
         Result := 'The location ' + ALocation + ' does not exist.';
     end) then
     Exit;
-  Project.Name := Name;
-  Project.Directory := TPath.Combine(Parent, Name);
   Error := ValidateProject(Project);
   if Error <> '' then
   begin
@@ -239,10 +241,22 @@ begin
   Project.SdkRelease := ReadSdkRelease(Project.Root);
   DProj := WriteProject(Project);
   if not RunHidden(XamlCodeGenCommand(Project)) then
-    ShowWizardMessage(GetName, 'XamlCodeGen did not run', 'bin\XamlCodeGen.exe is missing or failed (Build All of ' +
-      RADWinUIGroup + ' makes it). The first build will try again to generate MainWindow.Xaml.pas.', True);
-  if (BorlandIDEServices as IOTAActionServices).OpenProject(DProj, True) then
+  begin
+    if Project.Options.AIContent <> '' then
+      ShowWizardMessage(GetName, 'XamlCodeGen reported a problem', 'The XAML that AI wrote for ' +
+        ContentUnit(Project.Options) + '.xaml does not build yet. Build the project to see the error, then fix the ' +
+        'XAML in the designer or the code editor.', True)
+    else
+      ShowWizardMessage(GetName, 'XamlCodeGen did not run', 'bin\XamlCodeGen.exe is missing or failed (Build All of ' +
+        RADWinUIGroup + ' makes it). The first build will try again to generate MainWindow.Xaml.pas.', True);
+  end;
+  // Into the open project group when asked, else in a group of its own
+  if (BorlandIDEServices as IOTAActionServices).OpenProject(DProj, not AddToGroup) then
+  begin
     OpenWindowDesigner(Project.Directory, 'MainWindow');
+    if ContentUnit(Project.Options) <> 'MainWindow' then
+      OpenWindowDesigner(Project.Directory, ContentUnit(Project.Options));
+  end;
 end;
 
 { TRADWinUIFileWizard }
@@ -339,6 +353,7 @@ begin
     ShowWizardMessage(GetName, 'No project is open', 'Open a RADWinUI application first.', False);
     Exit;
   end;
+  Target := Default(TWizardProject);
   Target.Directory := ExtractFileDir(Project.FileName);
   Target.Root := RootFolder;
   if not FileExists(TPath.Combine(Target.Directory, 'MainWindow.xaml')) and

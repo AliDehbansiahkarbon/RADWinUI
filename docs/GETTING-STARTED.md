@@ -45,7 +45,7 @@ The package adds File > New > RADWinUI Application, File > New > RADWinUI Window
 
 ## 2. A new application
 
-File > New > Other > Delphi Projects > **RADWinUI Application**. Give it a name and a parent folder. You get:
+File > New > Other > Delphi Projects > **RADWinUI Application**. Give it a name and a parent folder. The defaults make the plain project below. The same dialog also picks a template (a blank window, a NavigationView or a TabView with pages), the theme, the backdrop, a Styler with its style, the platforms, the deployment mode and more, see [the wizard's options](src-IDE-Wizard.md#the-options). You get:
 
 | File | What it is |
 | --- | --- |

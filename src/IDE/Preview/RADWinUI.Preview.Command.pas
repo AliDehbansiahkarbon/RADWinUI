@@ -18,8 +18,19 @@ unit RADWinUI.Preview.Command;
 
 interface
 
+uses
+  ToolsAPI.AI,
+  RADWinUI.Designer.AICompletion;
+
 /// <summary>Adds the menu item, RADWinUI.Wizard.Registration.Register calls it.</summary>
 procedure AddPreviewCommand;
+/// <summary>
+///   The AI plugin for the editor: the one chosen in the IDE's AI options, else the
+///   first enabled one that can chat. nil, with AProblem saying why, when there is none.
+/// </summary>
+function EditorAIPlugin(out AProblem: string): IOTAAIPlugin;
+/// <summary>The names AI answers may use in AXaml (AFile, which need not exist yet).</summary>
+function XamlVocabulary(const AFile, AXaml: string): IXamlVocabulary;
 
 implementation
 
@@ -32,6 +43,7 @@ uses
   System.IOUtils,
   System.UITypes,
   System.StrUtils,
+  System.RegularExpressions,
   System.Math,
   System.IniFiles,
   System.JSON,
@@ -52,7 +64,6 @@ uses
   Vcl.Themes,
   Vcl.Clipbrd,
   ToolsAPI,
-  ToolsAPI.AI,
   ToolsAPI.Editor,
   PaletteAPI,
   DesignIntf,
@@ -71,7 +82,6 @@ uses
   RADWinUI.Designer.TabItemsEditor,
   RADWinUI.Designer.StyleDesigner,
   RADWinUI.Designer.Dialogs,
-  RADWinUI.Designer.AICompletion,
   RADWinUI.Designer.Settings,
   RADWinUI.Designer.Vision,
   RADWinUI.Preview.PromptBox;
@@ -546,12 +556,20 @@ const
 /// The host exe of the RADWinUI checkout, '' when not built. The 64-bit and the 32-bit
 /// IDE both run it as a process of its own, so either build serves: a Release build
 /// wins over a Debug one, and of two Release builds the newer one, the build that
-/// knows the latest framework.
-function HostExe: string;
+/// knows the latest framework. APlatform (Win64 or Win32, from the project) comes
+/// first when it is built, '' takes any.
+function HostExe(const APlatform: string = ''): string;
 var
   Config, Platform, Exe: string;
   Newest, Stamp: TDateTime;
 begin
+  if APlatform <> '' then
+    for Config in ['Release', 'Debug'] do
+    begin
+      Result := TPath.Combine(RootFolder, 'src\IDE\Preview\' + APlatform + '\' + Config + '\RADWinUIPreview.exe');
+      if FileExists(Result) then
+        Exit;
+    end;
   for Config in ['Release', 'Debug'] do
   begin
     Result := '';
@@ -567,6 +585,41 @@ begin
     end;
     if Result <> '' then
       Exit;
+  end;
+end;
+
+/// The preview platform the project of AXaml asks for (RADWinUIPreviewPlatform in its
+/// .dproj, set by the New RADWinUI Application wizard): Win64, Win32 or '' for any.
+function PreviewPlatformOf(const AXaml: string): string;
+var
+  Project: IOTAProject;
+  Folder, DProj, FileName: string;
+  Match: TMatch;
+begin
+  Result := '';
+  Folder := ExtractFilePath(AXaml);
+  if Folder = '' then
+    Exit;
+  DProj := '';
+  Project := GetActiveProject;
+  if (Project <> nil) and SameText(ExtractFilePath(Project.FileName), Folder) and
+    SameText(ExtractFileExt(Project.FileName), '.dproj') then
+    DProj := Project.FileName
+  else if TDirectory.Exists(Folder) then
+    for FileName in TDirectory.GetFiles(Folder, '*.dproj') do
+    begin
+      DProj := FileName;
+      Break;
+    end;
+  if (DProj = '') or not FileExists(DProj) then
+    Exit;
+  try
+    Match := TRegEx.Match(TFile.ReadAllText(DProj), '<' + PreviewPlatformProperty + '>\s*(Win64|Win32)\s*<',
+      [roIgnoreCase]);
+    if Match.Success then
+      Result := Match.Groups[1].Value;
+  except
+    // A project file that cannot be read: any host
   end;
 end;
 
@@ -4011,7 +4064,7 @@ end;
 
 procedure TPreviewCommand.RunPreview(ADocked: Boolean);
 var
-  Exe, Xaml: string;
+  Exe, Xaml, Platform: string;
   ParentWindow: HWND;
 begin
   FDesignRestartPending := False;
@@ -4056,23 +4109,29 @@ begin
     end;
     Stop;
   end;
-  Exe := HostExe;
+  // The project may ask for the 64-bit or the 32-bit host, else the newest build serves
+  Platform := PreviewPlatformOf(Xaml);
+  Exe := HostExe(Platform);
+  if (Platform <> '') and (Exe <> '') and not ContainsText(Exe, '\' + Platform + '\') then
+    Log('the ' + Platform + ' preview host is not built, using ' + Exe);
   if Exe = '' then
   begin
+    if Platform = '' then
+      Platform := 'Win64';
     // Build All of the RADWinUI group builds the host, when only the package was built, build it on demand
     if ThemedMessageDlg('The preview host is not built yet (Build All of ' + RADWinUIGroup + ' builds it). ' +
       'Build it now (about 10 seconds)?', mtConfirmation,
       [mbYes, mbNo]) <> mrYes then
       Exit;
     if not RunHidden(Format('powershell -NoProfile -ExecutionPolicy Bypass -File "%s" ' +
-      '-Project src\IDE\Preview\RADWinUIPreview.dpr -Config Release',
-      [TPath.Combine(RootFolder, 'scripts\Build.ps1')])) or (HostExe = '') then
+      '-Project src\IDE\Preview\RADWinUIPreview.dpr -Config Release -Platform %s',
+      [TPath.Combine(RootFolder, 'scripts\Build.ps1'), Platform])) or (HostExe(Platform) = '') then
     begin
       ThemedMessageDlg('Building the preview failed. See ' + TPath.Combine(RootFolder, 'build\logs\RADWinUIPreview.log') +
         ', or open ' + RADWinUIGroup + ' and use Build All.', mtError, [mbOK]);
       Exit;
     end;
-    Exe := HostExe;
+    Exe := HostExe(Platform);
   end;
   Log('starting ' + Exe);
   FClient := TPreviewClient.Create(Exe, ParentWindow, True);

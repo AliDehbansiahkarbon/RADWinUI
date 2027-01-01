@@ -145,6 +145,12 @@ try {
   $null = Wait-For { Find-Id $Win 'ResetButton' } 'ResetButton'
   $null = Wait-For { -not (Find-Id $Win 'PreviewError') } 'the error bar to go'
   Ok 'fixed XAML answers OK and renders'
+  # A TitleBar with no IconSource (as the wizard makes it) and a bare {Binding} text
+  $R = Send 'C:\Demo\MainWindow.xaml' ('<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ' +
+    'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TitleBar="AppTitleBar"><StackPanel>' +
+    '<TitleBar x:Name="AppTitleBar" Title="Demo"/><TextBlock Text="{Binding}"/></StackPanel></Window>')
+  if ($R -ne 'OK') { throw "TitleBar without IconSource answered: $R" }
+  Ok 'a TitleBar without IconSource and a bare {Binding} answer OK'
   $Client.Dispose()
   if (-not $Proc.WaitForExit(15000) -or $Proc.ExitCode -ne 0) { throw 'the host did not exit cleanly when the client disconnected' }
   Ok 'the host exits with code 0 when the client disconnects'
