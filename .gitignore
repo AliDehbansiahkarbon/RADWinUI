@@ -48,6 +48,7 @@ build/deploy/
 build/logs/
 build/temp/
 build/release/
+build/prism-shots/
 
 # Tools and OS
 .vs/
@@ -77,6 +78,7 @@ samples/AppServicesDemo/AppServicesDemo.res
 samples/Crew/Crew.res
 samples/Tempo/Tempo.res
 samples/Prism/Prism.res
+samples/Atelier/Atelier.res
 src/IDE/Preview/RADWinUIPreview.res
 tests/Designer/XamlEditTest.res
 tools/XamlCodeGen/XamlCodeGen.res
