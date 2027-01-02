@@ -1080,6 +1080,10 @@ begin
     '',
     '{$R *.dfm}',
     '',
+    'initialization',
+    '  // A WinUI app has no VCL: FireDAC shows its wait cursor through FireDAC.ConsoleUI.Wait',
+    '  FFDGUIxProvider := ''Console'';',
+    '',
     'end.']);
 end;
 
@@ -1574,7 +1578,8 @@ begin
     TFile.Copy(Default, Path);
     Exit;
   end;
-  Utf8 := TUTF8Encoding.Create(False);
+  // With a BOM: the IDE editor opens the file as UTF-8, so translations keep their letters
+  Utf8 := TUTF8Encoding.Create(True);
   try
     TFile.WriteAllText(Path, Lines([
       '<?xml version="1.0" encoding="utf-8"?>',

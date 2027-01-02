@@ -37,6 +37,18 @@ begin
   Result := FileExists(AFile) and (Pos(AText, TFile.ReadAllText(AFile)) > 0);
 end;
 
+function HasUtf8Bom(const AFile: string): Boolean;
+var
+  Bytes: TBytes;
+begin
+  Result := FileExists(AFile);
+  if Result then
+  begin
+    Bytes := TFile.ReadAllBytes(AFile);
+    Result := (Length(Bytes) >= 3) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF);
+  end;
+end;
+
 /// A project with the wizard's options: AVariant names the set
 procedure WriteVariant(const P: TWizardProject; const AVariant: string);
 var
@@ -113,8 +125,12 @@ begin
     Check(Contains(TPath.Combine(Dir, 'SettingsPage.pas'), 'TWinUIStyler.Current.Theme'), 'navigation: settings use the Styler');
     Check(FileExists(TPath.Combine(Dir, 'AppDataModule.dfm')) and Contains(ChangeFileExt(DProj, '.dpr'),
       '{AppData: TDataModule}'), 'navigation: the data module');
+    Check(Contains(TPath.Combine(Dir, 'AppDataModule.pas'), 'FFDGUIxProvider := ''Console'';'),
+      'navigation: the data module uses the console wait cursor');
     Check(FileExists(ResourceFilePath(Dir, 'en-US')) and FileExists(ResourceFilePath(Dir, 'de-DE')) and
       Contains(ResourceFilePath(Dir, 'de-DE'), 'IncrementButton.Content'), 'navigation: en-US and de-DE strings');
+    Check(HasUtf8Bom(ResourceFilePath(Dir, 'en-US')) and HasUtf8Bom(ResourceFilePath(Dir, 'de-DE')),
+      'navigation: the strings are UTF-8 with a BOM, so the IDE editor keeps their letters');
     Check(FileExists(TPath.Combine(Dir, P.Name + '_Icon.ico')) and Contains(DProj, '<Icon_MainIcon>' + P.Name +
       '_Icon.ico</Icon_MainIcon>'), 'navigation: the app icon');
     Check(Contains(DProj, '<Platform value="Win32">False</Platform>') and Contains(DProj,
